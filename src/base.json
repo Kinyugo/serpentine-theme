@@ -11,7 +11,7 @@
         "string meta.template.expression"
       ],
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {
@@ -242,7 +242,7 @@
         "comment.line"
       ],
       "settings": {
-        "foreground": "#738091"
+        "foreground": "#7D8899"
       }
     },
     {
@@ -544,7 +544,7 @@
     "method.defaultLibrary": "#4F9A7B",
     "method.builtin": "#4D9376",
     "macro": "#9C86BD",
-    "variable": "#D6D6D0",
+    "variable": "#C8C8C2",
     "variable.defaultLibrary": "#B8B6AC",
     "variable.readonly": "#F29E5C",
     "parameter": "#D9C679",

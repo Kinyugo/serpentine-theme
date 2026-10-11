@@ -86,7 +86,7 @@
         "text.html.derivative"
       ],
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {
@@ -175,7 +175,7 @@
         "constant.other.scss"
       ],
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {
@@ -607,7 +607,7 @@
         "meta.template.expression.jsx"
       ],
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {
@@ -1473,7 +1473,7 @@
         "markup.strikethrough.markdown"
       ],
       "settings": {
-        "foreground": "#738091",
+        "foreground": "#7D8899",
         "fontStyle": "strikethrough"
       }
     },
@@ -1594,7 +1594,7 @@
         "markup.list.numbered.markdown"
       ],
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {
@@ -1649,7 +1649,7 @@
         "punctuation.definition.end.frontmatter"
       ],
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {
@@ -1734,7 +1734,7 @@
         "string.unquoted.argument.shell variable"
       ],
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {

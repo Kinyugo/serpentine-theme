@@ -4,7 +4,7 @@
       "name": "Default text",
       "scope": "source.python",
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {
@@ -59,7 +59,7 @@
       "name": "Call arguments reset to default",
       "scope": "meta.function-call.arguments.python",
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {
@@ -222,7 +222,7 @@
         "meta.template.expression.python"
       ],
       "settings": {
-        "foreground": "#D6D6D0"
+        "foreground": "#C8C8C2"
       }
     },
     {
@@ -349,7 +349,7 @@
       "name": "Regex comments",
       "scope": "comment.regexp",
       "settings": {
-        "foreground": "#738091"
+        "foreground": "#7D8899"
       }
     },
     {
@@ -363,7 +363,7 @@
         "comment.typehint.variable.notation.python"
       ],
       "settings": {
-        "foreground": "#738091"
+        "foreground": "#7D8899"
       }
     },
     {
@@ -519,8 +519,8 @@
     "parameter.declaration:python": "#D9C679",
     "selfParameter:python": "#948D69",
     "clsParameter:python": "#948D69",
-    "variable:python": "#D6D6D0",
-    "variable.declaration:python": "#D6D6D0",
+    "variable:python": "#C8C8C2",
+    "variable.declaration:python": "#C8C8C2",
     "variable.readonly:python": "#F29E5C",
     "variable.constant:python": "#F29E5C",
     "variable.readonly.defaultLibrary:python": "#F29E5C",
