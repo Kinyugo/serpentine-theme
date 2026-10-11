@@ -17,7 +17,7 @@
         "storage.modifier.declaration.python"
       ],
       "settings": {
-        "foreground": "#6F85B3"
+        "foreground": "#8690A6"
       }
     },
     {
@@ -151,7 +151,7 @@
         "meta.function.decorator.python support.type.exception.python"
       ],
       "settings": {
-        "foreground": "#6A92B3"
+        "foreground": "#8C7BAE"
       }
     },
     {
@@ -162,7 +162,7 @@
         "constant.other.ellipsis.python"
       ],
       "settings": {
-        "foreground": "#E8955C"
+        "foreground": "#6B9AE0"
       }
     },
     {
@@ -173,7 +173,7 @@
         "storage.type.imaginary.number.python"
       ],
       "settings": {
-        "foreground": "#F6AB6B"
+        "foreground": "#79ACF2"
       }
     },
     {
@@ -201,7 +201,7 @@
         "string.quoted constant.language.python"
       ],
       "settings": {
-        "foreground": "#7FB4BF"
+        "foreground": "#79ACF2"
       }
     },
     {
@@ -213,7 +213,7 @@
         "punctuation.definition.template-expression.end.python"
       ],
       "settings": {
-        "foreground": "#F6AB6B"
+        "foreground": "#79ACF2"
       }
     },
     {
@@ -234,7 +234,7 @@
         "string.quoted.docstring storage.type.string.python"
       ],
       "settings": {
-        "foreground": "#76969C"
+        "foreground": "#5E9EAD"
       }
     },
     {
@@ -246,7 +246,7 @@
         "source.regexp.python"
       ],
       "settings": {
-        "foreground": "#CFAE78"
+        "foreground": "#5CC6DB"
       }
     },
     {
@@ -269,7 +269,7 @@
         "support.other.parenthesis.regexp"
       ],
       "settings": {
-        "foreground": "#CFAE78"
+        "foreground": "#6B9AE0"
       }
     },
     {
@@ -284,7 +284,7 @@
         "keyword.operator.negation.regexp"
       ],
       "settings": {
-        "foreground": "#CFAE78"
+        "foreground": "#6B9AE0"
       }
     },
     {
@@ -295,7 +295,7 @@
         "constant.character.unicode.regexp"
       ],
       "settings": {
-        "foreground": "#CFAE78"
+        "foreground": "#6B9AE0"
       }
     },
     {
@@ -305,14 +305,14 @@
         "punctuation.character.set.end.regexp"
       ],
       "settings": {
-        "foreground": "#CFAE78"
+        "foreground": "#6B9AE0"
       }
     },
     {
       "name": "Regex quantifiers",
       "scope": "keyword.operator.quantifier.regexp",
       "settings": {
-        "foreground": "#CFAE78"
+        "foreground": "#6B9AE0"
       }
     },
     {
@@ -324,14 +324,14 @@
         "storage.modifier.flag.regexp"
       ],
       "settings": {
-        "foreground": "#CFAE78"
+        "foreground": "#6B9AE0"
       }
     },
     {
       "name": "Regex alternation",
       "scope": "keyword.operator.disjunction.regexp",
       "settings": {
-        "foreground": "#CFAE78"
+        "foreground": "#6B9AE0"
       }
     },
     {
@@ -342,14 +342,14 @@
         "entity.name.tag.named.backreference.regexp"
       ],
       "settings": {
-        "foreground": "#CFAE78"
+        "foreground": "#6B9AE0"
       }
     },
     {
       "name": "Regex comments",
       "scope": "comment.regexp",
       "settings": {
-        "foreground": "#7D8899"
+        "foreground": "#8B8781"
       }
     },
     {
@@ -363,7 +363,7 @@
         "comment.typehint.variable.notation.python"
       ],
       "settings": {
-        "foreground": "#7D8899"
+        "foreground": "#8B8781"
       }
     },
     {
@@ -510,17 +510,17 @@
     "method.magic:python": "#9D86C4",
     "property:python": "#C9BC80",
     "property.declaration:python": "#C9BC80",
-    "decorator:python": "#6A92B3",
+    "decorator:python": "#8C7BAE",
     "parameter:python": "#AFA46A",
     "parameter.declaration:python": "#EBD47A",
     "selfParameter:python": "#8F8A66",
     "clsParameter:python": "#8F8A66",
     "variable:python": "#B9B9B3",
     "variable.declaration:python": "#B9B9B3",
-    "variable.readonly:python": "#E8955C",
-    "variable.constant:python": "#E8955C",
-    "variable.readonly.defaultLibrary:python": "#E8955C",
-    "enumMember:python": "#E8955C",
+    "variable.readonly:python": "#6B9AE0",
+    "variable.constant:python": "#6B9AE0",
+    "variable.readonly.defaultLibrary:python": "#6B9AE0",
+    "enumMember:python": "#6B9AE0",
     "module:python": "#8FB3B6",
     "namespace:python": "#8FB3B6",
     "selfParameter.declaration:python": "#8F8A66",
