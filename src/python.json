@@ -4,7 +4,7 @@
       "name": "Default text",
       "scope": "source.python",
       "settings": {
-        "foreground": "#C8C8C2"
+        "foreground": "#B9B9B3"
       }
     },
     {
@@ -52,14 +52,14 @@
       "name": "Function call",
       "scope": "meta.function-call.generic.python",
       "settings": {
-        "foreground": "#5BB08D"
+        "foreground": "#64BE98"
       }
     },
     {
       "name": "Call arguments reset to default",
       "scope": "meta.function-call.arguments.python",
       "settings": {
-        "foreground": "#C8C8C2"
+        "foreground": "#B9B9B3"
       }
     },
     {
@@ -222,7 +222,7 @@
         "meta.template.expression.python"
       ],
       "settings": {
-        "foreground": "#C8C8C2"
+        "foreground": "#B9B9B3"
       }
     },
     {
@@ -394,7 +394,7 @@
         "punctuation.separator.annotation.result.python"
       ],
       "settings": {
-        "foreground": "#A8A8A4"
+        "foreground": "#949490"
       }
     },
     {
@@ -493,13 +493,13 @@
     "class.defaultLibrary.declaration:python": "#9E7064",
     "typeParameter:python": "#9D86C4",
     "typeParameter.declaration:python": "#9D86C4",
-    "function:python": "#5BB08D",
+    "function:python": "#64BE98",
     "function.declaration:python": "#8BF0C6",
     "function.definition:python": "#8BF0C6",
     "function.defaultLibrary:python": "#4D9376",
     "function.builtin:python": "#4D9376",
     "function.defaultLibrary.builtin:python": "#4D9376",
-    "method:python": "#5BB08D",
+    "method:python": "#64BE98",
     "method.declaration:python": "#8BF0C6",
     "method.definition:python": "#8BF0C6",
     "method.defaultLibrary:python": "#4D9376",
@@ -515,8 +515,8 @@
     "parameter.declaration:python": "#EBD47A",
     "selfParameter:python": "#8F8A66",
     "clsParameter:python": "#8F8A66",
-    "variable:python": "#C8C8C2",
-    "variable.declaration:python": "#C8C8C2",
+    "variable:python": "#B9B9B3",
+    "variable.declaration:python": "#B9B9B3",
     "variable.readonly:python": "#E8955C",
     "variable.constant:python": "#E8955C",
     "variable.readonly.defaultLibrary:python": "#E8955C",
