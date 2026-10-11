@@ -38,7 +38,7 @@
       "name": "Logical operator keywords: and or not in is",
       "scope": "keyword.operator.logical.python",
       "settings": {
-        "foreground": "#B07BA2"
+        "foreground": "#C4689F"
       }
     },
     {
@@ -485,10 +485,6 @@
     "type:python": "#AE7664",
     "type.declaration:python": "#FFA68B",
     "variable.typeHint:python": "#AE7664",
-    "class.library:python": "#A06F61",
-    "type.library:python": "#A06F61",
-    "function.library:python": "#4F9A7B",
-    "method.library:python": "#4F9A7B",
     "class.defaultLibrary:python": "#9B6B5E",
     "class.builtin:python": "#9B6B5E",
     "type.defaultLibrary:python": "#9B6B5E",
@@ -515,8 +511,8 @@
     "property:python": "#B3AC8C",
     "property.declaration:python": "#B3AC8C",
     "decorator:python": "#5A8EBF",
-    "parameter:python": "#D9C679",
-    "parameter.declaration:python": "#D9C679",
+    "parameter:python": "#B5A86A",
+    "parameter.declaration:python": "#EBD47A",
     "selfParameter:python": "#948D69",
     "clsParameter:python": "#948D69",
     "variable:python": "#C8C8C2",
@@ -526,6 +522,8 @@
     "variable.readonly.defaultLibrary:python": "#F29E5C",
     "enumMember:python": "#F29E5C",
     "module:python": "#7BA1A6",
-    "namespace:python": "#7BA1A6"
+    "namespace:python": "#7BA1A6",
+    "selfParameter.declaration:python": "#948D69",
+    "clsParameter.declaration:python": "#948D69"
   }
 }
