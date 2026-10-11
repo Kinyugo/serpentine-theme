@@ -104,7 +104,7 @@
         "storage.type"
       ],
       "settings": {
-        "foreground": "#5B739F"
+        "foreground": "#6F85B3"
       }
     },
     {
@@ -113,7 +113,7 @@
         "storage.modifier"
       ],
       "settings": {
-        "foreground": "#4E6390"
+        "foreground": "#7C87A0"
       }
     },
     {
@@ -158,7 +158,7 @@
         "keyword.control.require"
       ],
       "settings": {
-        "foreground": "#4E6390"
+        "foreground": "#7C87A0"
       }
     },
     {
@@ -328,7 +328,7 @@
         "entity.name.scope-resolution"
       ],
       "settings": {
-        "foreground": "#8C9BB5"
+        "foreground": "#8FB3B6"
       }
     },
     {
@@ -425,7 +425,7 @@
         "meta.annotation punctuation.definition.annotation"
       ],
       "settings": {
-        "foreground": "#4F7FA6"
+        "foreground": "#6A92B3"
       }
     },
     {
@@ -490,7 +490,7 @@
         "string.other.link"
       ],
       "settings": {
-        "foreground": "#4F7FA6",
+        "foreground": "#6A92B3",
         "fontStyle": "underline"
       }
     },
@@ -553,9 +553,9 @@
     "property.declaration": "#C9BC80",
     "property.readonly": "#E8955C",
     "enumMember": "#E8955C",
-    "namespace": "#8C9BB5",
-    "namespace.defaultLibrary": "#8C9BB5",
-    "decorator": "#4F7FA6",
+    "namespace": "#8FB3B6",
+    "namespace.defaultLibrary": "#8FB3B6",
+    "decorator": "#6A92B3",
     "*.defaultLibrary": "#949490",
     "*.deprecated": {
       "fontStyle": "strikethrough"

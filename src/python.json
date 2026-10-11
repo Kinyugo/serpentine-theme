@@ -17,7 +17,7 @@
         "storage.modifier.declaration.python"
       ],
       "settings": {
-        "foreground": "#5B739F"
+        "foreground": "#6F85B3"
       }
     },
     {
@@ -31,7 +31,7 @@
       "name": "Import keywords: import from as",
       "scope": "keyword.control.import.python",
       "settings": {
-        "foreground": "#4E6390"
+        "foreground": "#7C87A0"
       }
     },
     {
@@ -127,7 +127,7 @@
         "variable.parameter.class.python"
       ],
       "settings": {
-        "foreground": "#C9BC80"
+        "foreground": "#AFA46A"
       }
     },
     {
@@ -151,7 +151,7 @@
         "meta.function.decorator.python support.type.exception.python"
       ],
       "settings": {
-        "foreground": "#4F7FA6"
+        "foreground": "#6A92B3"
       }
     },
     {
@@ -510,7 +510,7 @@
     "method.magic:python": "#9D86C4",
     "property:python": "#C9BC80",
     "property.declaration:python": "#C9BC80",
-    "decorator:python": "#4F7FA6",
+    "decorator:python": "#6A92B3",
     "parameter:python": "#AFA46A",
     "parameter.declaration:python": "#EBD47A",
     "selfParameter:python": "#8F8A66",
@@ -521,8 +521,8 @@
     "variable.constant:python": "#E8955C",
     "variable.readonly.defaultLibrary:python": "#E8955C",
     "enumMember:python": "#E8955C",
-    "module:python": "#8C9BB5",
-    "namespace:python": "#8C9BB5",
+    "module:python": "#8FB3B6",
+    "namespace:python": "#8FB3B6",
     "selfParameter.declaration:python": "#8F8A66",
     "clsParameter.declaration:python": "#8F8A66"
   }
