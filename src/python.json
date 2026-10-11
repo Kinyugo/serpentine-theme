@@ -507,6 +507,15 @@
       "settings": {
         "foreground": "#F85149"
       }
+    },
+    {
+      "name": "PEP 695 false positive: return arrow after def f[T](...)",
+      "scope": [
+        "invalid.illegal.annotation.python"
+      ],
+      "settings": {
+        "foreground": "#949490"
+      }
     }
   ],
   "semanticTokenColors": {
@@ -518,26 +527,18 @@
     "type:python": "#C08A77",
     "type.declaration:python": "#FFA68B",
     "variable.typeHint:python": "#C08A77",
-    "class.defaultLibrary:python": "#9E7064",
     "class.builtin:python": "#9E7064",
-    "type.defaultLibrary:python": "#9E7064",
     "type.builtin:python": "#9E7064",
-    "class.defaultLibrary.builtin:python": "#9E7064",
-    "class.defaultLibrary.declaration:python": "#9E7064",
     "typeParameter:python": "#9D86C4",
     "typeParameter.declaration:python": "#9D86C4",
     "function:python": "#64BE98",
     "function.declaration:python": "#8BF0C6",
     "function.definition:python": "#8BF0C6",
-    "function.defaultLibrary:python": "#4D9376",
     "function.builtin:python": "#4D9376",
-    "function.defaultLibrary.builtin:python": "#4D9376",
     "method:python": "#64BE98",
     "method.declaration:python": "#8BF0C6",
     "method.definition:python": "#8BF0C6",
-    "method.defaultLibrary:python": "#4D9376",
     "method.builtin:python": "#4D9376",
-    "method.defaultLibrary.builtin:python": "#4D9376",
     "magicFunction:python": "#9D86C4",
     "function.magic:python": "#9D86C4",
     "method.magic:python": "#9D86C4",
@@ -551,28 +552,40 @@
     "variable.declaration:python": "#B9B9B3",
     "variable.readonly:python": "#8792D8",
     "variable.constant:python": "#8792D8",
-    "variable.readonly.defaultLibrary:python": "#8792D8",
     "enumMember:python": "#8792D8",
     "module:python": "#8FB3B6",
     "namespace:python": "#8FB3B6",
     "selfParameter.declaration:python": "#8F8A66",
     "clsParameter.declaration:python": "#8F8A66",
     "function.decorator:python": "#64BE98",
-    "function.defaultLibrary.decorator:python": "#4D9376",
     "function.builtin.decorator:python": "#4D9376",
-    "function.defaultLibrary.builtin.decorator:python": "#4D9376",
     "method.decorator:python": "#64BE98",
-    "method.defaultLibrary.decorator:python": "#4D9376",
     "method.builtin.decorator:python": "#4D9376",
-    "method.defaultLibrary.builtin.decorator:python": "#4D9376",
     "class.decorator:python": "#64BE98",
-    "class.defaultLibrary.decorator:python": "#4D9376",
     "class.builtin.decorator:python": "#4D9376",
-    "class.defaultLibrary.builtin.decorator:python": "#4D9376",
     "namespace.decorator:python": "#8FB3B6",
-    "namespace.defaultLibrary.decorator:python": "#8FB3B6",
     "namespace.builtin.decorator:python": "#8FB3B6",
-    "namespace.defaultLibrary.builtin.decorator:python": "#8FB3B6",
-    "*.decorator:python": "#64BE98"
+    "*.decorator:python": "#64BE98",
+    "class.library:python": "#A97868",
+    "enum.library:python": "#A97868",
+    "type.library:python": "#A97868",
+    "function.library:python": "#4F9A7B",
+    "method.library:python": "#4F9A7B",
+    "function.library.decorator:python": "#4F9A7B",
+    "method.library.decorator:python": "#4F9A7B",
+    "class.library.decorator:python": "#4F9A7B",
+    "variable.classMember:python": "#C9BC80",
+    "variable.classMember.declaration:python": "#C9BC80",
+    "variable.builtin:python": "#9D86C4",
+    "variable.builtin.classMember:python": "#9D86C4",
+    "variable.builtin.callable:python": "#8792D8",
+    "magicFunction.builtin:python": "#9D86C4",
+    "builtinConstant:python": "#8792D8",
+    "builtinConstant.typeHint:python": "#9E7064",
+    "variable.readonly.typeHint:python": "#9D86C4",
+    "variable.callable:python": "#64BE98",
+    "variable.callable.declaration:python": "#8BF0C6",
+    "variable.callable.readonly:python": "#8792D8",
+    "variable.callable.declaration.readonly:python": "#8792D8"
   }
 }
