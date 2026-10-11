@@ -94,7 +94,7 @@
         "keyword.other"
       ],
       "settings": {
-        "foreground": "#E680CC"
+        "foreground": "#D889C4"
       }
     },
     {
@@ -104,7 +104,7 @@
         "storage.type"
       ],
       "settings": {
-        "foreground": "#7FA2F2"
+        "foreground": "#6B8BC9"
       }
     },
     {
@@ -113,7 +113,7 @@
         "storage.modifier"
       ],
       "settings": {
-        "foreground": "#6F8CD0"
+        "foreground": "#5E78AE"
       }
     },
     {
@@ -127,7 +127,7 @@
         "keyword.operator.wordlike"
       ],
       "settings": {
-        "foreground": "#C4689F"
+        "foreground": "#B2719A"
       }
     },
     {
@@ -158,7 +158,7 @@
         "keyword.control.require"
       ],
       "settings": {
-        "foreground": "#6F8CD0"
+        "foreground": "#5E78AE"
       }
     },
     {
@@ -254,7 +254,7 @@
         "comment keyword.other.todo"
       ],
       "settings": {
-        "foreground": "#E680CC"
+        "foreground": "#D889C4"
       }
     },
     {

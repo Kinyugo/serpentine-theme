@@ -17,28 +17,28 @@
         "storage.modifier.declaration.python"
       ],
       "settings": {
-        "foreground": "#7FA2F2"
+        "foreground": "#6B8BC9"
       }
     },
     {
       "name": "Control keywords (if for return try raise await yield with match case)",
       "scope": "keyword.control.flow.python",
       "settings": {
-        "foreground": "#E680CC"
+        "foreground": "#D889C4"
       }
     },
     {
       "name": "Import keywords: import from as",
       "scope": "keyword.control.import.python",
       "settings": {
-        "foreground": "#6F8CD0"
+        "foreground": "#5E78AE"
       }
     },
     {
       "name": "Logical operator keywords: and or not in is",
       "scope": "keyword.operator.logical.python",
       "settings": {
-        "foreground": "#C4689F"
+        "foreground": "#B2719A"
       }
     },
     {
@@ -377,7 +377,7 @@
       "name": "TODO / FIXME tags",
       "scope": "keyword.codetag.notation.python",
       "settings": {
-        "foreground": "#E680CC"
+        "foreground": "#D889C4"
       }
     },
     {
