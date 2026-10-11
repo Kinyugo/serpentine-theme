@@ -269,7 +269,7 @@
         "keyword.control.at-rule.forward.scss"
       ],
       "settings": {
-        "foreground": "#D889C4"
+        "foreground": "#C681B4"
       }
     },
     {
@@ -391,7 +391,7 @@
         "keyword.control.type.jsx"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -437,7 +437,7 @@
         "storage.type.tsx"
       ],
       "settings": {
-        "foreground": "#6B8BC9"
+        "foreground": "#5B739F"
       }
     },
     {
@@ -449,7 +449,7 @@
         "storage.type.jsx"
       ],
       "settings": {
-        "foreground": "#6B8BC9"
+        "foreground": "#5B739F"
       }
     },
     {
@@ -517,7 +517,7 @@
         "keyword.operator.expression.extends.jsx"
       ],
       "settings": {
-        "foreground": "#B2719A"
+        "foreground": "#9E6A8A"
       }
     },
     {
@@ -533,7 +533,7 @@
         "storage.modifier.ts.jsx"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -752,7 +752,7 @@
         "tag.decorator.ts entity.name.tag.ts"
       ],
       "settings": {
-        "foreground": "#5A8EBF"
+        "foreground": "#4F7FA6"
       }
     },
     {
@@ -954,7 +954,7 @@
         "comment.block.documentation keyword.other"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -1225,7 +1225,7 @@
         "keyword.control.flow.tag.yaml"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -1237,7 +1237,7 @@
         "punctuation.definition.block.scalar.header.yaml"
       ],
       "settings": {
-        "foreground": "#D889C4"
+        "foreground": "#C681B4"
       }
     },
     {
@@ -1526,7 +1526,7 @@
         "markup.fenced_code.block.markdown fenced_code.block.language"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -1547,7 +1547,7 @@
         "markup.underline.link.image.markdown"
       ],
       "settings": {
-        "foreground": "#5A8EBF",
+        "foreground": "#4F7FA6",
         "fontStyle": "underline"
       }
     },
@@ -1584,7 +1584,7 @@
         "markup.list.unnumbered.bullet.markdown"
       ],
       "settings": {
-        "foreground": "#D889C4"
+        "foreground": "#C681B4"
       }
     },
     {
@@ -1614,7 +1614,7 @@
         "punctuation.definition.quote.begin.markdown"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -1711,7 +1711,7 @@
         "storage.type.function.shell"
       ],
       "settings": {
-        "foreground": "#D889C4"
+        "foreground": "#C681B4"
       }
     },
     {
@@ -1764,7 +1764,7 @@
         "punctuation.definition.heredoc.shell"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -1775,7 +1775,7 @@
         "meta.shebang.shell"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -1817,7 +1817,7 @@
         "keyword.other.unit.sql"
       ],
       "settings": {
-        "foreground": "#D889C4"
+        "foreground": "#C681B4"
       }
     },
     {
@@ -1832,7 +1832,7 @@
         "keyword.operator.logical.is.sql"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -1980,7 +1980,7 @@
         "meta.attribute.rust keyword.operator"
       ],
       "settings": {
-        "foreground": "#5A8EBF"
+        "foreground": "#4F7FA6"
       }
     },
     {
@@ -2041,7 +2041,7 @@
         "keyword.other.crate.rust"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -2065,7 +2065,7 @@
         "storage.modifier.rust"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -2094,7 +2094,7 @@
         "keyword.import.go"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -2111,7 +2111,7 @@
         "keyword.go"
       ],
       "settings": {
-        "foreground": "#6B8BC9"
+        "foreground": "#5B739F"
       }
     },
     {
@@ -2210,7 +2210,7 @@
         "storage.type.typedef.c"
       ],
       "settings": {
-        "foreground": "#6B8BC9"
+        "foreground": "#5B739F"
       }
     },
     {
@@ -2228,7 +2228,7 @@
         "meta.preprocessor.cpp"
       ],
       "settings": {
-        "foreground": "#6B8BC9"
+        "foreground": "#5B739F"
       }
     },
     {
@@ -2240,7 +2240,7 @@
         "meta.preprocessor.include punctuation.definition.directive"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -2351,7 +2351,7 @@
         "storage.type.annotation.java storage.type.java"
       ],
       "settings": {
-        "foreground": "#5A8EBF"
+        "foreground": "#4F7FA6"
       }
     },
     {
@@ -2361,7 +2361,7 @@
         "keyword.other.package.java"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -2404,7 +2404,7 @@
         "support.function.dockerfile"
       ],
       "settings": {
-        "foreground": "#D889C4"
+        "foreground": "#C681B4"
       }
     },
     {
@@ -2414,7 +2414,7 @@
         "keyword.other.from.dockerfile"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -2536,7 +2536,7 @@
         "comment.line.number-sign.diff"
       ],
       "settings": {
-        "foreground": "#5A8EBF"
+        "foreground": "#4F7FA6"
       }
     },
     {
@@ -2621,7 +2621,7 @@
         "keyword.control.documentclass.latex"
       ],
       "settings": {
-        "foreground": "#D889C4"
+        "foreground": "#C681B4"
       }
     },
     {
@@ -2633,7 +2633,7 @@
         "support.class.latex.documentclass"
       ],
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
@@ -2722,18 +2722,18 @@
     "lifetime": "#9D86C4",
     "builtinType": "#9E7064",
     "typeAlias": "#C08A77",
-    "attribute": "#5A8EBF",
-    "attributeBracket": "#5A8EBF",
-    "builtinAttribute": "#5A8EBF",
-    "derive": "#5A8EBF",
-    "deriveHelper": "#5A8EBF",
+    "attribute": "#4F7FA6",
+    "attributeBracket": "#4F7FA6",
+    "builtinAttribute": "#4F7FA6",
+    "derive": "#4F7FA6",
+    "deriveHelper": "#4F7FA6",
     "macro": "#9D86C4",
     "procMacro": "#9D86C4",
     "boolean": "#E8955C",
     "unresolvedReference": "#F85149",
     "formatSpecifier": "#F6AB6B",
     "escapeSequence": "#7FB4BF",
-    "keyword.controlFlow": "#D889C4",
+    "keyword.controlFlow": "#C681B4",
     "parenthesis": "#808286",
     "bracket": "#75787E",
     "brace": "#707379",
@@ -2745,7 +2745,7 @@
     "arithmetic": "#A8A8A4",
     "bitwise": "#A8A8A4",
     "comparison": "#A8A8A4",
-    "logical": "#5E78AE",
+    "logical": "#4E6390",
     "generic": "#9D86C4",
     "const": "#E8955C",
     "constParameter": "#E8955C",

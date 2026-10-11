@@ -17,28 +17,28 @@
         "storage.modifier.declaration.python"
       ],
       "settings": {
-        "foreground": "#6B8BC9"
+        "foreground": "#5B739F"
       }
     },
     {
       "name": "Control keywords (if for return try raise await yield with match case)",
       "scope": "keyword.control.flow.python",
       "settings": {
-        "foreground": "#D889C4"
+        "foreground": "#C681B4"
       }
     },
     {
       "name": "Import keywords: import from as",
       "scope": "keyword.control.import.python",
       "settings": {
-        "foreground": "#5E78AE"
+        "foreground": "#4E6390"
       }
     },
     {
       "name": "Logical operator keywords: and or not in is",
       "scope": "keyword.operator.logical.python",
       "settings": {
-        "foreground": "#B2719A"
+        "foreground": "#9E6A8A"
       }
     },
     {
@@ -151,7 +151,7 @@
         "meta.function.decorator.python support.type.exception.python"
       ],
       "settings": {
-        "foreground": "#5A8EBF"
+        "foreground": "#4F7FA6"
       }
     },
     {
@@ -377,7 +377,7 @@
       "name": "TODO / FIXME tags",
       "scope": "keyword.codetag.notation.python",
       "settings": {
-        "foreground": "#D889C4"
+        "foreground": "#C681B4"
       }
     },
     {
@@ -510,7 +510,7 @@
     "method.magic:python": "#9D86C4",
     "property:python": "#C9BC80",
     "property.declaration:python": "#C9BC80",
-    "decorator:python": "#5A8EBF",
+    "decorator:python": "#4F7FA6",
     "parameter:python": "#AFA46A",
     "parameter.declaration:python": "#EBD47A",
     "selfParameter:python": "#8F8A66",
