@@ -425,7 +425,7 @@
         "meta.annotation punctuation.definition.annotation"
       ],
       "settings": {
-        "foreground": "#8C7BAE"
+        "foreground": "#A07EB4"
       }
     },
     {
@@ -571,12 +571,13 @@
     "enumMember": "#8792D8",
     "namespace": "#8FB3B6",
     "namespace.defaultLibrary": "#8FB3B6",
-    "decorator": "#8C7BAE",
+    "decorator": "#A07EB4",
     "*.defaultLibrary": "#949490",
     "*.deprecated": {
       "fontStyle": "strikethrough"
     },
     "selfParameter": "#8F8A66",
-    "clsParameter": "#8F8A66"
+    "clsParameter": "#8F8A66",
+    "*.decorator": "#A07EB4"
   }
 }

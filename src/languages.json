@@ -752,7 +752,7 @@
         "tag.decorator.ts entity.name.tag.ts"
       ],
       "settings": {
-        "foreground": "#8C7BAE"
+        "foreground": "#A07EB4"
       }
     },
     {
@@ -1980,7 +1980,7 @@
         "meta.attribute.rust keyword.operator"
       ],
       "settings": {
-        "foreground": "#8C7BAE"
+        "foreground": "#A07EB4"
       }
     },
     {
@@ -2351,7 +2351,7 @@
         "storage.type.annotation.java storage.type.java"
       ],
       "settings": {
-        "foreground": "#8C7BAE"
+        "foreground": "#A07EB4"
       }
     },
     {
@@ -2536,7 +2536,7 @@
         "comment.line.number-sign.diff"
       ],
       "settings": {
-        "foreground": "#8C7BAE"
+        "foreground": "#A07EB4"
       }
     },
     {
@@ -2722,11 +2722,11 @@
     "lifetime": "#9D86C4",
     "builtinType": "#9E7064",
     "typeAlias": "#C08A77",
-    "attribute": "#8C7BAE",
-    "attributeBracket": "#8C7BAE",
-    "builtinAttribute": "#8C7BAE",
-    "derive": "#8C7BAE",
-    "deriveHelper": "#8C7BAE",
+    "attribute": "#A07EB4",
+    "attributeBracket": "#A07EB4",
+    "builtinAttribute": "#A07EB4",
+    "derive": "#A07EB4",
+    "deriveHelper": "#A07EB4",
     "macro": "#9D86C4",
     "procMacro": "#9D86C4",
     "boolean": "#8792D8",
