@@ -398,16 +398,24 @@
       }
     },
     {
-      "name": "Properties / attributes",
+      "name": "Member access (obj.attr): marked by the dot, so plain foreground",
       "scope": [
         "variable.other.property",
         "variable.other.object.property",
         "support.variable.property",
-        "meta.property.object",
-        "meta.object-literal.key",
         "variable.object.property",
         "entity.name.variable.field",
         "entity.name.variable.property"
+      ],
+      "settings": {
+        "foreground": "#B9B9B3"
+      }
+    },
+    {
+      "name": "Object-literal keys",
+      "scope": [
+        "meta.object-literal.key",
+        "meta.property.object"
       ],
       "settings": {
         "foreground": "#C9BC80"
@@ -581,8 +589,8 @@
     "variable.readonly": "#8792D8",
     "parameter": "#AFA46A",
     "parameter.declaration": "#EBD47A",
-    "property": "#C9BC80",
-    "property.declaration": "#C9BC80",
+    "property": "#B9B9B3",
+    "property.declaration": "#B9B9B3",
     "property.readonly": "#8792D8",
     "enumMember": "#8792D8",
     "namespace": "#8FB3B6",

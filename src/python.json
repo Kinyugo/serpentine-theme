@@ -137,7 +137,7 @@
         "meta.member.access.python meta.attribute.python"
       ],
       "settings": {
-        "foreground": "#C9BC80"
+        "foreground": "#B9B9B3"
       }
     },
     {
@@ -542,8 +542,8 @@
     "magicFunction:python": "#9D86C4",
     "function.magic:python": "#9D86C4",
     "method.magic:python": "#9D86C4",
-    "property:python": "#C9BC80",
-    "property.declaration:python": "#C9BC80",
+    "property:python": "#B9B9B3",
+    "property.declaration:python": "#B9B9B3",
     "parameter:python": "#AFA46A",
     "parameter.declaration:python": "#EBD47A",
     "selfParameter:python": "#8F8A66",
@@ -574,8 +574,8 @@
     "function.library.decorator:python": "#4F9A7B",
     "method.library.decorator:python": "#4F9A7B",
     "class.library.decorator:python": "#4F9A7B",
-    "variable.classMember:python": "#C9BC80",
-    "variable.classMember.declaration:python": "#C9BC80",
+    "variable.classMember:python": "#B9B9B3",
+    "variable.classMember.declaration:python": "#B9B9B3",
     "variable.builtin:python": "#9D86C4",
     "variable.builtin.classMember:python": "#9D86C4",
     "variable.builtin.callable:python": "#8792D8",
@@ -586,6 +586,7 @@
     "variable.callable:python": "#64BE98",
     "variable.callable.declaration:python": "#8BF0C6",
     "variable.callable.readonly:python": "#8792D8",
-    "variable.callable.declaration.readonly:python": "#8792D8"
+    "variable.callable.declaration.readonly:python": "#8792D8",
+    "property.decorator:python": "#B9B9B3"
   }
 }
