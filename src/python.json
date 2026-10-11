@@ -162,7 +162,7 @@
         "constant.other.ellipsis.python"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#8792D8"
       }
     },
     {
@@ -173,7 +173,7 @@
         "storage.type.imaginary.number.python"
       ],
       "settings": {
-        "foreground": "#79ACF2"
+        "foreground": "#9AA5E6"
       }
     },
     {
@@ -187,11 +187,19 @@
         "string.quoted.binary.multi.python",
         "string.quoted.raw.binary.single.python",
         "string.quoted.raw.binary.multi.python",
-        "string.interpolated.python",
-        "storage.type.string.python"
+        "string.interpolated.python"
       ],
       "settings": {
         "foreground": "#5CC6DB"
+      }
+    },
+    {
+      "name": "String prefixes (f, b, r, rb, u)",
+      "scope": [
+        "storage.type.string.python"
+      ],
+      "settings": {
+        "foreground": "#9AA5E6"
       }
     },
     {
@@ -201,7 +209,7 @@
         "string.quoted constant.language.python"
       ],
       "settings": {
-        "foreground": "#79ACF2"
+        "foreground": "#9AA5E6"
       }
     },
     {
@@ -213,7 +221,7 @@
         "punctuation.definition.template-expression.end.python"
       ],
       "settings": {
-        "foreground": "#79ACF2"
+        "foreground": "#9AA5E6"
       }
     },
     {
@@ -269,7 +277,7 @@
         "support.other.parenthesis.regexp"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#949490"
       }
     },
     {
@@ -284,7 +292,7 @@
         "keyword.operator.negation.regexp"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#949490"
       }
     },
     {
@@ -295,24 +303,25 @@
         "constant.character.unicode.regexp"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#9AA5E6"
       }
     },
     {
       "name": "Regex character sets",
       "scope": [
         "punctuation.character.set.begin.regexp",
-        "punctuation.character.set.end.regexp"
+        "punctuation.character.set.end.regexp",
+        "constant.other.set.regexp"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#949490"
       }
     },
     {
       "name": "Regex quantifiers",
       "scope": "keyword.operator.quantifier.regexp",
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#949490"
       }
     },
     {
@@ -324,14 +333,14 @@
         "storage.modifier.flag.regexp"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#949490"
       }
     },
     {
       "name": "Regex alternation",
       "scope": "keyword.operator.disjunction.regexp",
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#949490"
       }
     },
     {
@@ -342,7 +351,16 @@
         "entity.name.tag.named.backreference.regexp"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#9AA5E6"
+      }
+    },
+    {
+      "name": "Regex set contents",
+      "scope": [
+        "constant.character.set.regexp"
+      ],
+      "settings": {
+        "foreground": "#5CC6DB"
       }
     },
     {
@@ -517,10 +535,10 @@
     "clsParameter:python": "#8F8A66",
     "variable:python": "#B9B9B3",
     "variable.declaration:python": "#B9B9B3",
-    "variable.readonly:python": "#6B9AE0",
-    "variable.constant:python": "#6B9AE0",
-    "variable.readonly.defaultLibrary:python": "#6B9AE0",
-    "enumMember:python": "#6B9AE0",
+    "variable.readonly:python": "#8792D8",
+    "variable.constant:python": "#8792D8",
+    "variable.readonly.defaultLibrary:python": "#8792D8",
+    "enumMember:python": "#8792D8",
     "module:python": "#8FB3B6",
     "namespace:python": "#8FB3B6",
     "selfParameter.declaration:python": "#8F8A66",

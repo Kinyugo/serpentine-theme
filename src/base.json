@@ -172,7 +172,7 @@
         "constant.character"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#8792D8"
       }
     },
     {
@@ -184,7 +184,7 @@
         "constant.numeric.hex"
       ],
       "settings": {
-        "foreground": "#79ACF2"
+        "foreground": "#9AA5E6"
       }
     },
     {
@@ -216,7 +216,7 @@
         "constant.character.escape punctuation"
       ],
       "settings": {
-        "foreground": "#79ACF2"
+        "foreground": "#9AA5E6"
       }
     },
     {
@@ -230,7 +230,7 @@
         "meta.template.expression punctuation.definition"
       ],
       "settings": {
-        "foreground": "#79ACF2"
+        "foreground": "#9AA5E6"
       }
     },
     {
@@ -435,7 +435,7 @@
         "string.regexp punctuation.definition.string"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#5CC6DB"
       }
     },
     {
@@ -445,19 +445,35 @@
         "constant.character.escape.regexp"
       ],
       "settings": {
-        "foreground": "#79ACF2"
+        "foreground": "#9AA5E6"
       }
     },
     {
       "name": "Regex character class",
       "scope": [
-        "constant.other.character-class.set.regexp",
         "constant.character.character-class.regexp",
-        "constant.other.character-class.regexp",
+        "constant.other.character-class.regexp"
+      ],
+      "settings": {
+        "foreground": "#9AA5E6"
+      }
+    },
+    {
+      "name": "Regex set brackets",
+      "scope": [
         "punctuation.definition.character-class.regexp"
       ],
       "settings": {
-        "foreground": "#6B9AE0"
+        "foreground": "#949490"
+      }
+    },
+    {
+      "name": "Regex set contents",
+      "scope": [
+        "constant.other.character-class.set.regexp"
+      ],
+      "settings": {
+        "foreground": "#5CC6DB"
       }
     },
     {
@@ -468,7 +484,7 @@
         "keyword.operator.negation.regexp"
       ],
       "settings": {
-        "foreground": "#79ACF2"
+        "foreground": "#949490"
       }
     },
     {
@@ -490,7 +506,7 @@
         "string.other.link"
       ],
       "settings": {
-        "foreground": "#6B9AE0",
+        "foreground": "#8792D8",
         "fontStyle": "underline"
       }
     },
@@ -546,13 +562,13 @@
     "macro": "#9D86C4",
     "variable": "#B9B9B3",
     "variable.defaultLibrary": "#949490",
-    "variable.readonly": "#6B9AE0",
+    "variable.readonly": "#8792D8",
     "parameter": "#AFA46A",
     "parameter.declaration": "#EBD47A",
     "property": "#C9BC80",
     "property.declaration": "#C9BC80",
-    "property.readonly": "#6B9AE0",
-    "enumMember": "#6B9AE0",
+    "property.readonly": "#8792D8",
+    "enumMember": "#8792D8",
     "namespace": "#8FB3B6",
     "namespace.defaultLibrary": "#8FB3B6",
     "decorator": "#8C7BAE",
