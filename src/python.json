@@ -1,0 +1,531 @@
+{
+  "tokenColors": [
+    {
+      "name": "Default text",
+      "scope": "source.python",
+      "settings": {
+        "foreground": "#D4D2C8"
+      }
+    },
+    {
+      "name": "Declaration keywords: def class lambda async global nonlocal",
+      "scope": [
+        "storage.type.function.python",
+        "storage.type.class.python",
+        "storage.type.function.lambda.python",
+        "storage.type.function.async.python",
+        "storage.modifier.declaration.python"
+      ],
+      "settings": {
+        "foreground": "#B08B6A"
+      }
+    },
+    {
+      "name": "Control keywords (if for return try raise await yield with match case)",
+      "scope": "keyword.control.flow.python",
+      "settings": {
+        "foreground": "#CEA47F"
+      }
+    },
+    {
+      "name": "Import keywords: import from as",
+      "scope": "keyword.control.import.python",
+      "settings": {
+        "foreground": "#7F8EDB"
+      }
+    },
+    {
+      "name": "Logical operator keywords: and or not in is",
+      "scope": "keyword.operator.logical.python",
+      "settings": {
+        "foreground": "#98826F"
+      }
+    },
+    {
+      "name": "Function declaration",
+      "scope": "entity.name.function.python",
+      "settings": {
+        "foreground": "#6CC7A0"
+      }
+    },
+    {
+      "name": "Function call",
+      "scope": "meta.function-call.generic.python",
+      "settings": {
+        "foreground": "#5BB08D"
+      }
+    },
+    {
+      "name": "Call arguments reset to default",
+      "scope": "meta.function-call.arguments.python",
+      "settings": {
+        "foreground": "#D4D2C8"
+      }
+    },
+    {
+      "name": "Builtin function",
+      "scope": "support.function.builtin.python",
+      "settings": {
+        "foreground": "#4D9376"
+      }
+    },
+    {
+      "name": "Class declaration",
+      "scope": "entity.name.type.class.python",
+      "settings": {
+        "foreground": "#E39A84"
+      }
+    },
+    {
+      "name": "Base class / metaclass use",
+      "scope": [
+        "entity.other.inherited-class.python"
+      ],
+      "settings": {
+        "foreground": "#C98572"
+      }
+    },
+    {
+      "name": "Builtin types and exceptions",
+      "scope": [
+        "support.type.python",
+        "support.type.exception.python",
+        "support.type.metaclass.python"
+      ],
+      "settings": {
+        "foreground": "#A87C70"
+      }
+    },
+    {
+      "name": "Magic methods and variables",
+      "scope": [
+        "support.function.magic.python",
+        "support.variable.magic.python",
+        "variable.legacy.builtin.python"
+      ],
+      "settings": {
+        "foreground": "#B392D6"
+      }
+    },
+    {
+      "name": "self / cls",
+      "scope": [
+        "variable.parameter.function.language.special.self.python",
+        "variable.parameter.function.language.special.cls.python",
+        "variable.language.special.self.python",
+        "variable.language.special.cls.python"
+      ],
+      "settings": {
+        "foreground": "#A39A6E"
+      }
+    },
+    {
+      "name": "Parameters",
+      "scope": [
+        "variable.parameter.function.language.python",
+        "variable.parameter.function-call.python",
+        "variable.parameter.class.python"
+      ],
+      "settings": {
+        "foreground": "#D9C679"
+      }
+    },
+    {
+      "name": "Attribute access",
+      "scope": [
+        "meta.attribute.python",
+        "meta.member.access.python meta.attribute.python"
+      ],
+      "settings": {
+        "foreground": "#C9BE86"
+      }
+    },
+    {
+      "name": "Decorators",
+      "scope": [
+        "entity.name.function.decorator.python",
+        "punctuation.definition.decorator.python",
+        "meta.function.decorator.python",
+        "meta.function.decorator.python support.type.python",
+        "meta.function.decorator.python support.function.builtin.python",
+        "meta.function.decorator.python support.type.exception.python"
+      ],
+      "settings": {
+        "foreground": "#5C9BD1"
+      }
+    },
+    {
+      "name": "Constants",
+      "scope": [
+        "constant.language.python",
+        "constant.other.caps.python",
+        "constant.other.ellipsis.python"
+      ],
+      "settings": {
+        "foreground": "#7E8CEB"
+      }
+    },
+    {
+      "name": "Numbers",
+      "scope": [
+        "constant.numeric",
+        "storage.type.number.python",
+        "storage.type.imaginary.number.python"
+      ],
+      "settings": {
+        "foreground": "#609AD2"
+      }
+    },
+    {
+      "name": "Strings (single and double identical)",
+      "scope": [
+        "string.quoted.single.python",
+        "string.quoted.multi.python",
+        "string.quoted.raw.single.python",
+        "string.quoted.raw.multi.python",
+        "string.quoted.binary.single.python",
+        "string.quoted.binary.multi.python",
+        "string.quoted.raw.binary.single.python",
+        "string.quoted.raw.binary.multi.python",
+        "string.interpolated.python",
+        "storage.type.string.python"
+      ],
+      "settings": {
+        "foreground": "#60C0D2"
+      }
+    },
+    {
+      "name": "String escapes (and line continuation inside strings)",
+      "scope": [
+        "constant.character.escape.python",
+        "string.quoted constant.language.python"
+      ],
+      "settings": {
+        "foreground": "#7FB4BF"
+      }
+    },
+    {
+      "name": "Format placeholders %s {} and f-string braces",
+      "scope": [
+        "constant.character.format.placeholder.other.python",
+        "storage.type.format.python",
+        "punctuation.definition.template-expression.begin.python",
+        "punctuation.definition.template-expression.end.python"
+      ],
+      "settings": {
+        "foreground": "#E0AF68"
+      }
+    },
+    {
+      "name": "Template expression body (newer grammars)",
+      "scope": [
+        "meta.template.expression.python"
+      ],
+      "settings": {
+        "foreground": "#D4D2C8"
+      }
+    },
+    {
+      "name": "Docstrings",
+      "scope": [
+        "string.quoted.docstring",
+        "string.quoted.docstring constant.character.escape.python",
+        "string.quoted.docstring constant.character.format.placeholder.other.python",
+        "string.quoted.docstring storage.type.string.python"
+      ],
+      "settings": {
+        "foreground": "#76969C"
+      }
+    },
+    {
+      "name": "Regex body",
+      "scope": [
+        "string.regexp",
+        "string.regexp.quoted.single.python",
+        "string.regexp.quoted.multi.python",
+        "source.regexp.python"
+      ],
+      "settings": {
+        "foreground": "#D8B77E"
+      }
+    },
+    {
+      "name": "Regex groups",
+      "scope": [
+        "punctuation.parenthesis.begin.regexp",
+        "punctuation.parenthesis.end.regexp",
+        "punctuation.parenthesis.non-capturing.begin.regexp",
+        "punctuation.parenthesis.non-capturing.end.regexp",
+        "punctuation.parenthesis.named.begin.regexp",
+        "punctuation.parenthesis.named.end.regexp",
+        "punctuation.parenthesis.lookahead.begin.regexp",
+        "punctuation.parenthesis.lookahead.end.regexp",
+        "punctuation.parenthesis.lookbehind.begin.regexp",
+        "punctuation.parenthesis.lookbehind.end.regexp",
+        "punctuation.parenthesis.conditional.begin.regexp",
+        "punctuation.parenthesis.conditional.end.regexp",
+        "punctuation.parenthesis.backreference.named.begin.regexp",
+        "punctuation.parenthesis.backreference.named.end.regexp",
+        "support.other.parenthesis.regexp"
+      ],
+      "settings": {
+        "foreground": "#C4A06E"
+      }
+    },
+    {
+      "name": "Regex lookaround / conditional / negation operators",
+      "scope": [
+        "keyword.operator.lookahead.regexp",
+        "keyword.operator.lookahead.negative.regexp",
+        "keyword.operator.lookbehind.regexp",
+        "keyword.operator.lookbehind.negative.regexp",
+        "keyword.operator.conditional.regexp",
+        "keyword.operator.conditional.negative.regexp",
+        "keyword.operator.negation.regexp"
+      ],
+      "settings": {
+        "foreground": "#98826F"
+      }
+    },
+    {
+      "name": "Regex character classes and escapes",
+      "scope": [
+        "constant.character.escape.regexp",
+        "support.other.escape.special.regexp",
+        "constant.character.unicode.regexp"
+      ],
+      "settings": {
+        "foreground": "#7FB4BF"
+      }
+    },
+    {
+      "name": "Regex character sets",
+      "scope": [
+        "punctuation.character.set.begin.regexp",
+        "punctuation.character.set.end.regexp"
+      ],
+      "settings": {
+        "foreground": "#B9B9B5"
+      }
+    },
+    {
+      "name": "Regex quantifiers",
+      "scope": "keyword.operator.quantifier.regexp",
+      "settings": {
+        "foreground": "#E0AF68"
+      }
+    },
+    {
+      "name": "Regex anchors, any-char, flags",
+      "scope": [
+        "support.other.match.begin.regexp",
+        "support.other.match.end.regexp",
+        "support.other.match.any.regexp",
+        "storage.modifier.flag.regexp"
+      ],
+      "settings": {
+        "foreground": "#CEA47F"
+      }
+    },
+    {
+      "name": "Regex alternation",
+      "scope": "keyword.operator.disjunction.regexp",
+      "settings": {
+        "foreground": "#B9B9B5"
+      }
+    },
+    {
+      "name": "Regex group names and backreferences",
+      "scope": [
+        "entity.name.tag.named.group.regexp",
+        "entity.name.tag.backreference.regexp",
+        "entity.name.tag.named.backreference.regexp"
+      ],
+      "settings": {
+        "foreground": "#9BBCBE"
+      }
+    },
+    {
+      "name": "Regex comments",
+      "scope": "comment.regexp",
+      "settings": {
+        "foreground": "#738091"
+      }
+    },
+    {
+      "name": "Comments",
+      "scope": [
+        "comment.line.number-sign.python",
+        "punctuation.definition.comment.python",
+        "comment.typehint.directive.notation.python",
+        "comment.typehint.ignore.notation.python",
+        "comment.typehint.punctuation.notation.python",
+        "comment.typehint.variable.notation.python"
+      ],
+      "settings": {
+        "foreground": "#738091"
+      }
+    },
+    {
+      "name": "Type comment type",
+      "scope": "comment.typehint.type.notation.python",
+      "settings": {
+        "foreground": "#C98572"
+      }
+    },
+    {
+      "name": "TODO / FIXME tags",
+      "scope": "keyword.codetag.notation.python",
+      "settings": {
+        "foreground": "#CEA47F"
+      }
+    },
+    {
+      "name": "Operators",
+      "scope": [
+        "keyword.operator.python",
+        "keyword.operator.arithmetic.python",
+        "keyword.operator.assignment.python",
+        "keyword.operator.bitwise.python",
+        "keyword.operator.comparison.python",
+        "keyword.operator.unpacking.arguments.python",
+        "keyword.operator.unpacking.parameter.python",
+        "keyword.operator.positional.parameter.python",
+        "punctuation.separator.annotation.result.python"
+      ],
+      "settings": {
+        "foreground": "#B9B9B5"
+      }
+    },
+    {
+      "name": "Punctuation",
+      "scope": [
+        "punctuation.separator.arguments.python",
+        "punctuation.separator.parameters.python",
+        "punctuation.separator.element.python",
+        "punctuation.separator.dict.python",
+        "punctuation.separator.colon.python",
+        "punctuation.separator.annotation.python",
+        "punctuation.separator.inheritance.python",
+        "punctuation.separator.period.python",
+        "punctuation.separator.slice.python",
+        "punctuation.separator.continuation.line.python",
+        "punctuation.section.function.begin.python",
+        "punctuation.section.function.lambda.begin.python",
+        "punctuation.section.class.begin.python"
+      ],
+      "settings": {
+        "foreground": "#9C9D9D"
+      }
+    },
+    {
+      "name": "Parentheses ( )",
+      "scope": [
+        "punctuation.parenthesis.begin.python",
+        "punctuation.parenthesis.end.python",
+        "punctuation.definition.arguments.begin.python",
+        "punctuation.definition.arguments.end.python",
+        "punctuation.definition.parameters.begin.python",
+        "punctuation.definition.parameters.end.python",
+        "punctuation.definition.inheritance.begin.python",
+        "punctuation.definition.inheritance.end.python",
+        "source.python punctuation.parenthesis",
+        "source.python meta.brace.round"
+      ],
+      "settings": {
+        "foreground": "#8D8F93"
+      }
+    },
+    {
+      "name": "Brackets [ ]",
+      "scope": [
+        "punctuation.definition.list.begin.python",
+        "punctuation.definition.list.end.python",
+        "meta.item-access.python punctuation.definition.arguments.begin.python",
+        "meta.item-access.python punctuation.definition.arguments.end.python",
+        "meta.indexed-name.python punctuation.definition.arguments.begin.python",
+        "meta.indexed-name.python punctuation.definition.arguments.end.python",
+        "source.python punctuation.section.brackets",
+        "source.python meta.brace.square"
+      ],
+      "settings": {
+        "foreground": "#7E8187"
+      }
+    },
+    {
+      "name": "Braces { }",
+      "scope": [
+        "punctuation.definition.dict.begin.python",
+        "punctuation.definition.dict.end.python",
+        "source.python punctuation.section.braces",
+        "source.python meta.brace.curly"
+      ],
+      "settings": {
+        "foreground": "#72757C"
+      }
+    },
+    {
+      "name": "Invalid",
+      "scope": [
+        "invalid.illegal",
+        "invalid.deprecated",
+        "keyword.illegal.name.python"
+      ],
+      "settings": {
+        "foreground": "#F85149"
+      }
+    }
+  ],
+  "semanticTokenColors": {
+    "class:python": "#C98572",
+    "class.declaration:python": "#E39A84",
+    "class.definition:python": "#E39A84",
+    "enum:python": "#C98572",
+    "enum.declaration:python": "#E39A84",
+    "type:python": "#C98572",
+    "type.declaration:python": "#E39A84",
+    "variable.typeHint:python": "#C98572",
+    "class.library:python": "#B48072",
+    "type.library:python": "#B48072",
+    "function.library:python": "#4F9A7B",
+    "method.library:python": "#4F9A7B",
+    "class.defaultLibrary:python": "#A87C70",
+    "class.builtin:python": "#A87C70",
+    "type.defaultLibrary:python": "#A87C70",
+    "type.builtin:python": "#A87C70",
+    "class.defaultLibrary.builtin:python": "#A87C70",
+    "class.defaultLibrary.declaration:python": "#A87C70",
+    "typeParameter:python": "#9A7FB5",
+    "typeParameter.declaration:python": "#9A7FB5",
+    "function:python": "#5BB08D",
+    "function.declaration:python": "#6CC7A0",
+    "function.definition:python": "#6CC7A0",
+    "function.defaultLibrary:python": "#4D9376",
+    "function.builtin:python": "#4D9376",
+    "function.defaultLibrary.builtin:python": "#4D9376",
+    "method:python": "#5BB08D",
+    "method.declaration:python": "#6CC7A0",
+    "method.definition:python": "#6CC7A0",
+    "method.defaultLibrary:python": "#4D9376",
+    "method.builtin:python": "#4D9376",
+    "method.defaultLibrary.builtin:python": "#4D9376",
+    "magicFunction:python": "#B392D6",
+    "function.magic:python": "#B392D6",
+    "method.magic:python": "#B392D6",
+    "property:python": "#C9BE86",
+    "property.declaration:python": "#C9BE86",
+    "decorator:python": "#5C9BD1",
+    "parameter:python": "#D9C679",
+    "parameter.declaration:python": "#D9C679",
+    "selfParameter:python": "#A39A6E",
+    "clsParameter:python": "#A39A6E",
+    "variable:python": "#D4D2C8",
+    "variable.declaration:python": "#D4D2C8",
+    "variable.readonly:python": "#7E8CEB",
+    "variable.constant:python": "#7E8CEB",
+    "variable.readonly.defaultLibrary:python": "#7E8CEB",
+    "enumMember:python": "#7E8CEB",
+    "module:python": "#9BBCBE",
+    "namespace:python": "#9BBCBE"
+  }
+}
