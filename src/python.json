@@ -141,17 +141,32 @@
       }
     },
     {
-      "name": "Decorators",
+      "name": "Decorator names (callables; Pylance refines by ownership)",
       "scope": [
-        "entity.name.function.decorator.python",
-        "punctuation.definition.decorator.python",
-        "meta.function.decorator.python",
+        "entity.name.function.decorator.python"
+      ],
+      "settings": {
+        "foreground": "#64BE98"
+      }
+    },
+    {
+      "name": "Builtin decorators before semantic tokens (property, classmethod, ...)",
+      "scope": [
         "meta.function.decorator.python support.type.python",
         "meta.function.decorator.python support.function.builtin.python",
         "meta.function.decorator.python support.type.exception.python"
       ],
       "settings": {
-        "foreground": "#A07EB4"
+        "foreground": "#4D9376"
+      }
+    },
+    {
+      "name": "Decorator @",
+      "scope": [
+        "punctuation.definition.decorator.python"
+      ],
+      "settings": {
+        "foreground": "#8E8F90"
       }
     },
     {
@@ -528,7 +543,6 @@
     "method.magic:python": "#9D86C4",
     "property:python": "#C9BC80",
     "property.declaration:python": "#C9BC80",
-    "decorator:python": "#A07EB4",
     "parameter:python": "#AFA46A",
     "parameter.declaration:python": "#EBD47A",
     "selfParameter:python": "#8F8A66",
@@ -543,22 +557,22 @@
     "namespace:python": "#8FB3B6",
     "selfParameter.declaration:python": "#8F8A66",
     "clsParameter.declaration:python": "#8F8A66",
-    "function.decorator:python": "#A07EB4",
-    "function.defaultLibrary.decorator:python": "#A07EB4",
-    "function.builtin.decorator:python": "#A07EB4",
-    "function.defaultLibrary.builtin.decorator:python": "#A07EB4",
-    "method.decorator:python": "#A07EB4",
-    "method.defaultLibrary.decorator:python": "#A07EB4",
-    "method.builtin.decorator:python": "#A07EB4",
-    "method.defaultLibrary.builtin.decorator:python": "#A07EB4",
-    "class.decorator:python": "#A07EB4",
-    "class.defaultLibrary.decorator:python": "#A07EB4",
-    "class.builtin.decorator:python": "#A07EB4",
-    "class.defaultLibrary.builtin.decorator:python": "#A07EB4",
-    "namespace.decorator:python": "#A07EB4",
-    "namespace.defaultLibrary.decorator:python": "#A07EB4",
-    "namespace.builtin.decorator:python": "#A07EB4",
-    "namespace.defaultLibrary.builtin.decorator:python": "#A07EB4",
-    "*.decorator:python": "#A07EB4"
+    "function.decorator:python": "#64BE98",
+    "function.defaultLibrary.decorator:python": "#4D9376",
+    "function.builtin.decorator:python": "#4D9376",
+    "function.defaultLibrary.builtin.decorator:python": "#4D9376",
+    "method.decorator:python": "#64BE98",
+    "method.defaultLibrary.decorator:python": "#4D9376",
+    "method.builtin.decorator:python": "#4D9376",
+    "method.defaultLibrary.builtin.decorator:python": "#4D9376",
+    "class.decorator:python": "#64BE98",
+    "class.defaultLibrary.decorator:python": "#4D9376",
+    "class.builtin.decorator:python": "#4D9376",
+    "class.defaultLibrary.builtin.decorator:python": "#4D9376",
+    "namespace.decorator:python": "#8FB3B6",
+    "namespace.defaultLibrary.decorator:python": "#8FB3B6",
+    "namespace.builtin.decorator:python": "#8FB3B6",
+    "namespace.defaultLibrary.builtin.decorator:python": "#8FB3B6",
+    "*.decorator:python": "#64BE98"
   }
 }

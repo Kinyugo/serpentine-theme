@@ -414,18 +414,34 @@
       }
     },
     {
-      "name": "Decorators / annotations",
+      "name": "Decorator names",
       "scope": [
         "entity.name.function.decorator",
-        "punctuation.decorator",
-        "punctuation.definition.decorator",
-        "storage.type.annotation",
         "meta.decorator entity.name.function",
-        "meta.decorator variable.other.readwrite",
+        "meta.decorator variable.other.readwrite"
+      ],
+      "settings": {
+        "foreground": "#64BE98"
+      }
+    },
+    {
+      "name": "Decorator @",
+      "scope": [
+        "punctuation.decorator",
+        "punctuation.definition.decorator"
+      ],
+      "settings": {
+        "foreground": "#8E8F90"
+      }
+    },
+    {
+      "name": "Annotations (declarative metadata)",
+      "scope": [
+        "storage.type.annotation",
         "meta.annotation punctuation.definition.annotation"
       ],
       "settings": {
-        "foreground": "#A07EB4"
+        "foreground": "#9D86C4"
       }
     },
     {
@@ -571,13 +587,12 @@
     "enumMember": "#8792D8",
     "namespace": "#8FB3B6",
     "namespace.defaultLibrary": "#8FB3B6",
-    "decorator": "#A07EB4",
     "*.defaultLibrary": "#949490",
     "*.deprecated": {
       "fontStyle": "strikethrough"
     },
     "selfParameter": "#8F8A66",
     "clsParameter": "#8F8A66",
-    "*.decorator": "#A07EB4"
+    "*.decorator": "#64BE98"
   }
 }
