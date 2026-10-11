@@ -1282,7 +1282,6 @@
       "name": "TOML tables",
       "scope": [
         "support.type.property-name.table.toml",
-        "support.type.property-name.array.toml",
         "entity.name.section.group-title.toml",
         "entity.other.attribute-name.table.toml",
         "entity.other.attribute-name.table.array.toml",
@@ -1310,7 +1309,8 @@
         "support.type.property-name.toml",
         "entity.name.tag.toml",
         "variable.other.key.toml",
-        "keyword.key.toml"
+        "keyword.key.toml",
+        "support.type.property-name.array.toml"
       ],
       "settings": {
         "foreground": "#C9BC80"
@@ -1790,10 +1790,9 @@
       }
     },
     {
-      "name": "SQL keywords",
+      "name": "SQL keywords (DDL, constraints, clauses): furniture",
       "scope": [
         "keyword.other.sql",
-        "keyword.other.DML.sql",
         "keyword.other.DDL.sql",
         "keyword.other.create.sql",
         "keyword.other.alias.sql",
@@ -1815,7 +1814,17 @@
         "keyword.other.create.sql",
         "keyword.control.sql",
         "keyword.other.begin-end.sql",
-        "keyword.other.unit.sql"
+        "keyword.other.unit.sql",
+        "keyword.other.pgsql"
+      ],
+      "settings": {
+        "foreground": "#8690A6"
+      }
+    },
+    {
+      "name": "SQL DML verbs (SELECT/INSERT/UPDATE/DELETE): the statement's skeleton",
+      "scope": [
+        "keyword.other.DML.sql"
       ],
       "settings": {
         "foreground": "#C681B4"
@@ -1833,7 +1842,7 @@
         "keyword.operator.logical.is.sql"
       ],
       "settings": {
-        "foreground": "#7C87A0"
+        "foreground": "#9E6A8A"
       }
     },
     {
@@ -2757,6 +2766,6 @@
     "enumMember.readonly": "#8792D8",
     "property.declaration.readonly": "#8792D8",
     "tomlTableKey": "#FFA68B",
-    "tomlArrayKey": "#FFA68B"
+    "tomlArrayKey": "#C9BC80"
   }
 }
