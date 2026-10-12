@@ -17,7 +17,7 @@
         "storage.modifier.declaration.python"
       ],
       "settings": {
-        "foreground": "#8690A6"
+        "foreground": "#747A87"
       }
     },
     {
@@ -31,7 +31,7 @@
       "name": "Import keywords: import from as",
       "scope": "keyword.control.import.python",
       "settings": {
-        "foreground": "#7C87A0"
+        "foreground": "#6A707C"
       }
     },
     {
@@ -553,8 +553,8 @@
     "variable.readonly:python": "#8792D8",
     "variable.constant:python": "#8792D8",
     "enumMember:python": "#8792D8",
-    "module:python": "#8FB3B6",
-    "namespace:python": "#8FB3B6",
+    "module:python": "#839B9D",
+    "namespace:python": "#839B9D",
     "selfParameter.declaration:python": "#8F8A66",
     "clsParameter.declaration:python": "#8F8A66",
     "function.decorator:python": "#64BE98",
@@ -563,8 +563,8 @@
     "method.builtin.decorator:python": "#4D9376",
     "class.decorator:python": "#64BE98",
     "class.builtin.decorator:python": "#4D9376",
-    "namespace.decorator:python": "#8FB3B6",
-    "namespace.builtin.decorator:python": "#8FB3B6",
+    "namespace.decorator:python": "#839B9D",
+    "namespace.builtin.decorator:python": "#839B9D",
     "*.decorator:python": "#64BE98",
     "class.library:python": "#A97868",
     "enum.library:python": "#A97868",
