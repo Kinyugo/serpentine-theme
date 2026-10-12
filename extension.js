@@ -2,30 +2,76 @@
 // Pylance only says `library` ("declared in another file"), so it can't tell your other modules from the stdlib or
 // site-packages. A definition lookup can: this script asks where each `library` name is defined and, when that is
 // inside the workspace (and not an installed environment), paints it with the project step over the theme's colour.
+// It also gives plain-assignment type aliases the type colours Pylance doesn't (see `python` below).
 // It only paints while Serpentine is the active theme and `serpentine.ownership.enabled` is on.
 const vscode = require("vscode");
 const fs = require("fs");
 
 const THEME = "Serpentine Dark";
 
-// Per language: which semantic tokens name something whose owner matters, and which ladder (call / type) they use.
-// Tokens without `library` are defined in this file and keep the theme's brightest step.
+// Token kinds a language table can return, and how each is painted once its owner is known
+// ("local" = defined in this file, "project" = another workspace file, "external" = anything else).
+//   library          a name the language server already marks as declared elsewhere: only the project step needs paint
+//   alias            a type alias the server reports as a plain variable: every owner needs the type colour
+//   aliasDeclaration a type alias's definition: the type-declaration colour, no lookup
+const PAINT = {
+  library: { call: { project: "projectCall" }, type: { project: "projectType" } },
+  alias: { type: { local: "localType", project: "projectType", external: "externalType" } },
+  aliasDeclaration: { type: { local: "typeDeclaration" } },
+};
+
+// Per language: which semantic tokens name something whose owner matters, with their kind and ladder.
 const LANGUAGES = {
-  python: (type, modifiers) => {
-    if (!modifiers.includes("library")) return null;
-    if (type === "function" || type === "method") return "call";
-    if (type === "class" || type === "enum" || type === "type") return "type";
-    return null;
+  python: (tokens, textOf, lineOf) => {
+    // Plain-assignment aliases (`Response = Success | Error`) are variables to Pylance: `variable` at the import,
+    // `variable.typeHint` in annotations, and no `library` even when imported. A name used as a type hint anywhere in
+    // the file, or assigned nothing but types, is an alias, and all of its occurrences take the type ladder.
+    // (`type X = ...` and `X: TypeAlias = ...` already arrive as classes.)
+    const aliases = new Set();
+    const declarations = new Set();
+    tokens.forEach((token, index) => {
+      if (token.type !== "variable" || token.modifiers.includes("readonly")) return;
+      if (token.modifiers.includes("typeHint")) aliases.add(textOf(token));
+      if (token.modifiers.includes("declaration") && assignsOnlyTypes(tokens, index, lineOf)) {
+        aliases.add(textOf(token));
+        declarations.add(token);
+      }
+    });
+    return tokens.flatMap((token) => {
+      if (declarations.has(token)) return [{ token, kind: "aliasDeclaration", ladder: "type" }];
+      if (token.type === "variable" && !token.modifiers.includes("readonly") && aliases.has(textOf(token))) {
+        return [{ token, kind: "alias", ladder: "type" }];
+      }
+      if (!token.modifiers.includes("library")) return [];
+      if (token.type === "function" || token.type === "method") return [{ token, kind: "library", ladder: "call" }];
+      if (token.type === "class" || token.type === "enum" || token.type === "type") {
+        return [{ token, kind: "library", ladder: "type" }];
+      }
+      return [];
+    });
   },
 };
+
+// `Name = A | B[C, None]` on one line: the right-hand side holds only type names (at least one) and type punctuation.
+function assignsOnlyTypes(tokens, index, lineOf) {
+  const declared = tokens[index];
+  const rest = lineOf(declared.line).slice(declared.char + declared.length);
+  if (!/^\s*=\s*[\w\s|.\[\],]+?\s*(#.*)?$/.test(rest)) return false;
+  const right = tokens.filter((token) => token.line === declared.line && token.char > declared.char);
+  const isType = (token) =>
+    ["class", "enum", "type"].includes(token.type) || (token.type === "variable" && token.modifiers.includes("typeHint"));
+  return right.some(isType) && right.every((token) => isType(token) || ["module", "builtinConstant"].includes(token.type));
+}
 
 // Path segments that mean "installed here, not written here", even inside a workspace folder.
 const INSTALLED = /[\\/](\.?venv|env|site-packages|dist-packages|node_modules|typeshed[^\\/]*|\.tox|\.nox)[\\/]/;
 
-const decorations = {
-  call: vscode.window.createTextEditorDecorationType({ color: new vscode.ThemeColor("serpentine.ownership.projectCall") }),
-  type: vscode.window.createTextEditorDecorationType({ color: new vscode.ThemeColor("serpentine.ownership.projectType") }),
-};
+const decorations = Object.fromEntries(
+  ["projectCall", "projectType", "externalType", "localType", "typeDeclaration"].map((name) => [
+    name,
+    vscode.window.createTextEditorDecorationType({ color: new vscode.ThemeColor(`serpentine.ownership.${name}`) }),
+  ])
+);
 
 // Definition lookups keyed by the token's line text and column, so unchanged lines stay cached across edits.
 const owners = new Map();
@@ -46,8 +92,11 @@ function enabled() {
   return serpentineActive() && vscode.workspace.getConfiguration("serpentine.ownership").get("enabled", true);
 }
 
-function isProject(uri) {
-  return uri.scheme === "file" && !INSTALLED.test(uri.fsPath) && vscode.workspace.getWorkspaceFolder(uri) !== undefined;
+function ownerOfUri(target, document) {
+  if (target.toString() === document.uri.toString()) return "local";
+  const project =
+    target.scheme === "file" && !INSTALLED.test(target.fsPath) && vscode.workspace.getWorkspaceFolder(target) !== undefined;
+  return project ? "project" : "external";
 }
 
 async function semanticTokens(uri) {
@@ -81,7 +130,7 @@ async function ownerOf(document, token) {
         .executeCommand("vscode.executeDefinitionProvider", document.uri, new vscode.Position(token.line, token.char))
         .then((found) => {
           const target = found?.[0]?.targetUri ?? found?.[0]?.uri;
-          return target && isProject(target) ? "project" : "external";
+          return target ? ownerOfUri(target, document) : "external";
         }, () => "external")
     );
   }
@@ -106,11 +155,13 @@ function clear(editor) {
   for (const decoration of Object.values(decorations)) editor.setDecorations(decoration, []);
 }
 
+const rangeOf = (token) => new vscode.Range(token.line, token.char, token.line, token.char + token.length);
+
 // Returns false when the language server has no tokens yet, so the caller retries.
 async function paint(editor) {
   const document = editor.document;
-  const ladderOf = LANGUAGES[document.languageId];
-  if (!ladderOf || document.uri.scheme !== "file") return true;
+  const candidatesOf = LANGUAGES[document.languageId];
+  if (!candidatesOf || document.uri.scheme !== "file") return true;
   if (!enabled()) {
     clear(editor);
     return true;
@@ -119,27 +170,28 @@ async function paint(editor) {
   const started = Date.now();
   const tokens = await semanticTokens(document.uri);
   if (!tokens) return false;
-  const candidates = tokens.map((token) => ({ token, ladder: ladderOf(token.type, token.modifiers) })).filter((c) => c.ladder);
-  const verdicts = await pooled(candidates, 8, (c) => ownerOf(document, c.token));
+  const lineOf = (line) => document.lineAt(line).text;
+  const textOf = (token) => lineOf(token.line).slice(token.char, token.char + token.length);
+  const candidates = candidatesOf(tokens, textOf, lineOf);
+  const verdicts = await pooled(candidates, 8, (c) => (c.kind === "aliasDeclaration" ? "local" : ownerOf(document, c.token)));
   if (document.version !== version || !enabled()) return true;
-  const ranges = { call: [], type: [] };
+  const ranges = Object.fromEntries(Object.keys(decorations).map((name) => [name, []]));
   candidates.forEach((c, index) => {
-    if (verdicts[index] === "project") {
-      ranges[c.ladder].push(new vscode.Range(c.token.line, c.token.char, c.token.line, c.token.char + c.token.length));
-    }
+    const decoration = PAINT[c.kind][c.ladder][verdicts[index]];
+    if (decoration) ranges[decoration].push(rangeOf(c.token));
   });
-  for (const ladder of Object.keys(decorations)) editor.setDecorations(decorations[ladder], ranges[ladder]);
-  const project = ranges.call.length + ranges.type.length;
+  for (const name of Object.keys(decorations)) editor.setDecorations(decorations[name], ranges[name]);
   log.appendLine(
-    `${vscode.workspace.asRelativePath(document.uri)}: ${candidates.length} library names, ${project} project, ` +
-      `${candidates.length - project} external, ${Date.now() - started} ms`
+    `${vscode.workspace.asRelativePath(document.uri)}: ${candidates.length} names, ` +
+      Object.entries(ranges).map(([name, list]) => `${name} ${list.length}`).join(", ") +
+      `, ${Date.now() - started} ms`
   );
-  writeStats(document, candidates, verdicts, Date.now() - started);
+  writeStats(document, candidates, verdicts, textOf, Date.now() - started);
   return true;
 }
 
 // Audit hook: with SERPENTINE_OWNERSHIP_STATS=<file>, record what was classified and how long it took.
-function writeStats(document, candidates, verdicts, ms) {
+function writeStats(document, candidates, verdicts, textOf, ms) {
   const file = process.env.SERPENTINE_OWNERSHIP_STATS;
   if (!file) return;
   const stats = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
@@ -147,9 +199,11 @@ function writeStats(document, candidates, verdicts, ms) {
     ms,
     names: candidates.map((c, index) => ({
       line: c.token.line + 1,
-      text: document.getText(new vscode.Range(c.token.line, c.token.char, c.token.line, c.token.char + c.token.length)),
+      text: textOf(c.token),
       type: [c.token.type, ...c.token.modifiers].join("."),
+      kind: c.kind,
       owner: verdicts[index],
+      paint: PAINT[c.kind][c.ladder][verdicts[index]] ?? null,
     })),
   };
   fs.writeFileSync(file, JSON.stringify(stats, null, 1));
