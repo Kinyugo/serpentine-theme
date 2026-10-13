@@ -432,9 +432,9 @@
   "editorBracketPairGuide.activeBackground4": "#76787280",
   "editorBracketPairGuide.activeBackground5": "#7C7A8480",
   "editorBracketPairGuide.activeBackground6": "#6A6C6880",
-  "serpentine.ownership.projectCall": "#57A886",
-  "serpentine.ownership.projectType": "#B08375",
+  "serpentine.ownership.projectCall": "#61B18F",
+  "serpentine.ownership.projectType": "#BB8E7F",
   "serpentine.ownership.externalType": "#9E7064",
-  "serpentine.ownership.localType": "#C08A77",
+  "serpentine.ownership.localType": "#CB9581",
   "serpentine.ownership.typeDeclaration": "#FFBDAA"
 }

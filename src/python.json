@@ -82,7 +82,7 @@
         "entity.other.inherited-class.python"
       ],
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -411,7 +411,7 @@
       "name": "Type comment type",
       "scope": "comment.typehint.type.notation.python",
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -527,14 +527,14 @@
     }
   ],
   "semanticTokenColors": {
-    "class:python": "#C08A77",
+    "class:python": "#CB9581",
     "class.declaration:python": "#FFBDAA",
     "class.definition:python": "#FFBDAA",
-    "enum:python": "#C08A77",
+    "enum:python": "#CB9581",
     "enum.declaration:python": "#FFBDAA",
-    "type:python": "#C08A77",
+    "type:python": "#CB9581",
     "type.declaration:python": "#FFBDAA",
-    "variable.typeHint:python": "#C08A77",
+    "variable.typeHint:python": "#CB9581",
     "class.builtin:python": "#9E7064",
     "type.builtin:python": "#9E7064",
     "typeParameter:python": "#9D86C4",

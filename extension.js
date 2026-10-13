@@ -2,8 +2,7 @@
 // Pylance only says `library` ("declared in another file"), so it can't tell your other modules from the stdlib or
 // site-packages. A definition lookup can: this script asks where each `library` name is defined and, when that is
 // inside the workspace (and not an installed environment), paints it with the project step over the theme's colour.
-// It also gives plain-assignment type aliases the type colours Pylance doesn't (see `python` below), and adds the
-// opt-in font weights (see `weights`).
+// It also gives plain-assignment type aliases the type colours Pylance doesn't (see `python` below).
 // It only paints while Serpentine is the active theme and `serpentine.ownership.enabled` is on.
 const vscode = require("vscode");
 const fs = require("fs");
@@ -74,21 +73,6 @@ const decorations = Object.fromEntries(
   ])
 );
 
-// Opt-in font weights (`serpentine.fontWeight.*`), off by default: a weight only reads right in fonts that have a face
-// for it, so the user picks it for their font. Rebuilt when the settings change; a role left empty has no decoration.
-//   external      names from outside the project (stdlib, packages, builtins): backs up the dimmest ownership step
-//   declarations  the names a def, class or type alias introduces: backs up the brightest step
-let weights = {};
-function rebuildWeights() {
-  Object.values(weights).forEach((decoration) => decoration.dispose());
-  const config = vscode.workspace.getConfiguration("serpentine.fontWeight");
-  weights = Object.fromEntries(
-    ["external", "declarations"]
-      .filter((role) => config.get(role))
-      .map((role) => [role, vscode.window.createTextEditorDecorationType({ fontWeight: config.get(role) })])
-  );
-}
-
 // Definition lookups keyed by the token's line text and column, so unchanged lines stay cached across edits.
 const owners = new Map();
 const log = vscode.window.createOutputChannel("Serpentine Ownership");
@@ -104,13 +88,8 @@ function serpentineActive() {
   return workbench.get("colorTheme") === THEME;
 }
 
-function ownershipEnabled() {
-  return vscode.workspace.getConfiguration("serpentine.ownership").get("enabled", true);
-}
-
-// Whether there is anything to paint: Serpentine active, and the ownership ladder or a weight switched on.
 function enabled() {
-  return serpentineActive() && (ownershipEnabled() || Object.keys(weights).length > 0);
+  return serpentineActive() && vscode.workspace.getConfiguration("serpentine.ownership").get("enabled", true);
 }
 
 function ownerOfUri(target, document) {
@@ -173,11 +152,8 @@ async function pooled(items, limit, work) {
 }
 
 function clear(editor) {
-  for (const decoration of [...Object.values(decorations), ...Object.values(weights)]) editor.setDecorations(decoration, []);
+  for (const decoration of Object.values(decorations)) editor.setDecorations(decoration, []);
 }
-
-// Token types that name a function or type, for the weights.
-const NAMES = ["function", "method", "class", "enum", "type"];
 
 const rangeOf = (token) => new vscode.Range(token.line, token.char, token.line, token.char + token.length);
 
@@ -197,10 +173,7 @@ async function paint(editor) {
   const lineOf = (line) => document.lineAt(line).text;
   const textOf = (token) => lineOf(token.line).slice(token.char, token.char + token.length);
   const candidates = candidatesOf(tokens, textOf, lineOf);
-  const ownership = ownershipEnabled();
-  const verdicts = ownership
-    ? await pooled(candidates, 8, (c) => (c.kind === "aliasDeclaration" ? "local" : ownerOf(document, c.token)))
-    : [];
+  const verdicts = await pooled(candidates, 8, (c) => (c.kind === "aliasDeclaration" ? "local" : ownerOf(document, c.token)));
   if (document.version !== version || !enabled()) return true;
   const ranges = Object.fromEntries(Object.keys(decorations).map((name) => [name, []]));
   candidates.forEach((c, index) => {
@@ -208,20 +181,6 @@ async function paint(editor) {
     if (decoration) ranges[decoration].push(rangeOf(c.token));
   });
   for (const name of Object.keys(decorations)) editor.setDecorations(decorations[name], ranges[name]);
-  // The external weight follows the ownership verdicts, so it is off with the ladder; builtins need no lookup.
-  const weightRanges = {
-    external: [
-      ...candidates.filter((c, index) => verdicts[index] === "external").map((c) => rangeOf(c.token)),
-      ...(ownership ? tokens.filter((token) => NAMES.includes(token.type) && token.modifiers.includes("builtin")) : []).map(
-        rangeOf
-      ),
-    ],
-    declarations: [
-      ...tokens.filter((token) => NAMES.includes(token.type) && token.modifiers.includes("declaration")).map(rangeOf),
-      ...candidates.filter((c) => c.kind === "aliasDeclaration").map((c) => rangeOf(c.token)),
-    ],
-  };
-  for (const role of Object.keys(weights)) editor.setDecorations(weights[role], weightRanges[role]);
   log.appendLine(
     `${vscode.workspace.asRelativePath(document.uri)}: ${candidates.length} names, ` +
       Object.entries(ranges).map(([name, list]) => `${name} ${list.length}`).join(", ") +
@@ -274,13 +233,9 @@ exports.activate = (context) => {
         .filter((editor) => editor.document === event.document)
         .forEach((editor) => schedule(editor, 500))
     ),
-    { dispose: () => Object.values(weights).forEach((decoration) => decoration.dispose()) },
     vscode.window.onDidChangeActiveColorTheme(repaintAll),
     vscode.workspace.onDidChangeConfiguration((event) => {
-      if (event.affectsConfiguration("serpentine.fontWeight")) {
-        rebuildWeights();
-        repaintAll();
-      } else if (
+      if (
         event.affectsConfiguration("serpentine.ownership") ||
         event.affectsConfiguration("workbench.colorTheme") ||
         event.affectsConfiguration("workbench.preferredDarkColorTheme") ||
@@ -291,6 +246,5 @@ exports.activate = (context) => {
       }
     })
   );
-  rebuildWeights();
   repaintAll();
 };

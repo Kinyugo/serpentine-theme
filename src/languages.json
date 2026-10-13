@@ -100,7 +100,7 @@
         "entity.name.tag.wildcard.less"
       ],
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -651,7 +651,7 @@
         "support.class.jsx"
       ],
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -885,7 +885,7 @@
         "entity.name.tag.ts"
       ],
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -1495,7 +1495,7 @@
         "markup.raw.inline"
       ],
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -1516,7 +1516,7 @@
         "markup.fenced_code.block.markdown punctuation.definition.markdown"
       ],
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -1895,7 +1895,7 @@
         "meta.schema.sql entity.name"
       ],
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -2338,7 +2338,7 @@
         "storage.type.token.java"
       ],
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -2728,10 +2728,10 @@
   ],
   "semanticTokenColors": {
     "selfKeyword": "#8F8A66",
-    "selfTypeKeyword": "#C08A77",
+    "selfTypeKeyword": "#CB9581",
     "lifetime": "#9D86C4",
     "builtinType": "#9E7064",
-    "typeAlias": "#C08A77",
+    "typeAlias": "#CB9581",
     "attribute": "#9D86C4",
     "attributeBracket": "#9D86C4",
     "builtinAttribute": "#9D86C4",
@@ -2759,8 +2759,8 @@
     "generic": "#9D86C4",
     "const": "#8792D8",
     "constParameter": "#8792D8",
-    "union": "#C08A77",
-    "trait": "#C08A77",
+    "union": "#CB9581",
+    "trait": "#CB9581",
     "variable.constant": "#8792D8",
     "variable.static": "#8792D8",
     "enumMember.readonly": "#8792D8",

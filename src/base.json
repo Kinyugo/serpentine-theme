@@ -280,7 +280,7 @@
         "meta.return.type entity.name.type"
       ],
       "settings": {
-        "foreground": "#C08A77"
+        "foreground": "#CB9581"
       }
     },
     {
@@ -556,20 +556,20 @@
     }
   ],
   "semanticTokenColors": {
-    "class": "#C08A77",
+    "class": "#CB9581",
     "class.declaration": "#FFBDAA",
     "class.defaultLibrary": "#9E7064",
     "class.builtin": "#9E7064",
-    "interface": "#C08A77",
+    "interface": "#CB9581",
     "interface.declaration": "#FFBDAA",
     "interface.defaultLibrary": "#9E7064",
-    "enum": "#C08A77",
+    "enum": "#CB9581",
     "enum.declaration": "#FFBDAA",
     "enum.defaultLibrary": "#9E7064",
-    "struct": "#C08A77",
+    "struct": "#CB9581",
     "struct.declaration": "#FFBDAA",
     "struct.defaultLibrary": "#9E7064",
-    "type": "#C08A77",
+    "type": "#CB9581",
     "type.declaration": "#FFBDAA",
     "type.defaultLibrary": "#9E7064",
     "type.builtin": "#9E7064",
