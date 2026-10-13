@@ -173,11 +173,19 @@
       "name": "Constants",
       "scope": [
         "constant.language.python",
-        "constant.other.caps.python",
         "constant.other.ellipsis.python"
       ],
       "settings": {
         "foreground": "#8792D8"
+      }
+    },
+    {
+      // ALL-CAPS is only a guess; Pylance paints real constants (`variable.readonly`). What still reaches this scope is
+      // a name Pylance couldn't resolve, which should look like the other unresolved names, not like a constant.
+      "name": "ALL-CAPS names Pylance didn't resolve",
+      "scope": "constant.other.caps.python",
+      "settings": {
+        "foreground": "#B9B9B3"
       }
     },
     {
