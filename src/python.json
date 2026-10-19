@@ -49,10 +49,10 @@
       }
     },
     {
-      "name": "Function call",
+      "name": "Function call Pylance left unresolved (receiver is Any, import missing): owner unknown, so external step",
       "scope": "meta.function-call.generic.python",
       "settings": {
-        "foreground": "#64BE98"
+        "foreground": "#4D9376"
       }
     },
     {
@@ -591,8 +591,8 @@
     "builtinConstant:python": "#8792D8",
     "builtinConstant.typeHint:python": "#9E7064",
     "variable.readonly.typeHint:python": "#9D86C4",
-    "variable.callable:python": "#64BE98",
-    "variable.callable.declaration:python": "#8BF0C6",
+    "variable.callable:python": "#B9B9B3",
+    "variable.callable.declaration:python": "#B9B9B3",
     "variable.callable.readonly:python": "#8792D8",
     "variable.callable.declaration.readonly:python": "#8792D8",
     "property.decorator:python": "#B9B9B3"
