@@ -121,6 +121,10 @@ async function semanticTokens(uri) {
   return decoded;
 }
 
+// Pylance can return several definitions: an override comes after the base it overrides (`clf.forward` → torch's
+// `nn.Module.forward`, then yours). The nearest owner wins: if any definition is yours, so is the call.
+const NEAREST = ["local", "project", "external"];
+
 async function ownerOf(document, token) {
   const key = `${document.uri}\u0000${document.lineAt(token.line).text}\u0000${token.char}`;
   if (!owners.has(key)) {
@@ -129,8 +133,8 @@ async function ownerOf(document, token) {
       vscode.commands
         .executeCommand("vscode.executeDefinitionProvider", document.uri, new vscode.Position(token.line, token.char))
         .then((found) => {
-          const target = found?.[0]?.targetUri ?? found?.[0]?.uri;
-          return target ? ownerOfUri(target, document) : "external";
+          const verdicts = (found ?? []).map((location) => ownerOfUri(location.targetUri ?? location.uri, document));
+          return NEAREST.find((owner) => verdicts.includes(owner)) ?? "external";
         }, () => "external")
     );
   }
