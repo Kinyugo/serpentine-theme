@@ -73,8 +73,14 @@ const decorations = Object.fromEntries(
   ])
 );
 
-// Definition lookups keyed by the token's line text and column, so unchanged lines stay cached across edits.
-const owners = new Map();
+// Per document, keyed by its URI string:
+//   lookups     definition lookups by the token's line text and column, so unchanged lines stay cached across edits;
+//               pruned to the lines of the latest paint, dropped when the document closes
+//   painted     the last decoration ranges and the document version they were computed for
+//   generations bumped by every paint, so an older paint (or its retry loop) stops instead of running alongside
+const lookups = new Map();
+const painted = new Map();
+const generations = new Map();
 const log = vscode.window.createOutputChannel("Serpentine Ownership");
 
 // The theme in use: with auto-detect on, VS Code picks the preferred theme for the OS colour scheme.
@@ -125,20 +131,30 @@ async function semanticTokens(uri) {
 // `nn.Module.forward`, then yours). The nearest owner wins: if any definition is yours, so is the call.
 const NEAREST = ["local", "project", "external"];
 
-async function ownerOf(document, token) {
-  const key = `${document.uri}\u0000${document.lineAt(token.line).text}\u0000${token.char}`;
-  if (!owners.has(key)) {
-    owners.set(
-      key,
-      vscode.commands
-        .executeCommand("vscode.executeDefinitionProvider", document.uri, new vscode.Position(token.line, token.char))
-        .then((found) => {
-          const verdicts = (found ?? []).map((location) => ownerOfUri(location.targetUri ?? location.uri, document));
+// The owner of `token`, from `previous` (the last paint's lookups) or a new lookup; recorded in `current` either way.
+// An entry keeps the files its definitions are in (`targets`, null while in flight) so a change to one drops it.
+function ownerOf(document, token, previous, current) {
+  const key = `${document.lineAt(token.line).text}\u0000${token.char}`;
+  let entry = previous.get(key);
+  if (!entry) {
+    entry = { targets: null };
+    entry.owner = vscode.commands
+      .executeCommand("vscode.executeDefinitionProvider", document.uri, new vscode.Position(token.line, token.char))
+      .then(
+        (found) => {
+          const targets = (found ?? []).map((location) => location.targetUri ?? location.uri);
+          entry.targets = targets.map(String);
+          const verdicts = targets.map((target) => ownerOfUri(target, document));
           return NEAREST.find((owner) => verdicts.includes(owner)) ?? "external";
-        }, () => "external")
-    );
+        },
+        () => {
+          entry.targets = [];
+          return "external";
+        }
+      );
   }
-  return owners.get(key);
+  current.set(key, entry);
+  return entry.owner;
 }
 
 // Run `work` over `items` with at most `limit` in flight; definition lookups queue behind Pylance's analysis.
@@ -155,36 +171,48 @@ async function pooled(items, limit, work) {
   return results;
 }
 
-function clear(editor) {
-  for (const decoration of Object.values(decorations)) editor.setDecorations(decoration, []);
+const editorsOf = (document) => vscode.window.visibleTextEditors.filter((editor) => editor.document === document);
+
+function apply(editor, ranges) {
+  for (const name of Object.keys(decorations)) editor.setDecorations(decorations[name], ranges?.[name] ?? []);
 }
 
 const rangeOf = (token) => new vscode.Range(token.line, token.char, token.line, token.char + token.length);
 
-// Returns false when the language server has no tokens yet, so the caller retries.
-async function paint(editor) {
-  const document = editor.document;
+// Paints every visible editor of `document`. Returns false when the language server has no tokens yet, so the caller
+// retries; `isCurrent()` turns false once a newer paint of the document has started, and this one then stops.
+async function paint(document, isCurrent) {
   const candidatesOf = LANGUAGES[document.languageId];
   if (!candidatesOf || document.uri.scheme !== "file") return true;
+  const uri = document.uri.toString();
   if (!enabled()) {
-    clear(editor);
+    painted.delete(uri);
+    editorsOf(document).forEach((editor) => apply(editor, null));
     return true;
   }
   const version = document.version;
   const started = Date.now();
   const tokens = await semanticTokens(document.uri);
+  if (!isCurrent()) return true;
   if (!tokens) return false;
   const lineOf = (line) => document.lineAt(line).text;
   const textOf = (token) => lineOf(token.line).slice(token.char, token.char + token.length);
   const candidates = candidatesOf(tokens, textOf, lineOf);
-  const verdicts = await pooled(candidates, 8, (c) => (c.kind === "aliasDeclaration" ? "local" : ownerOf(document, c.token)));
-  if (document.version !== version || !enabled()) return true;
+  const current = new Map();
+  const previous = lookups.get(uri) ?? new Map();
+  lookups.set(uri, current);
+  const verdicts = await pooled(candidates, 8, (c) => {
+    if (!isCurrent()) return null;
+    return c.kind === "aliasDeclaration" ? "local" : ownerOf(document, c.token, previous, current);
+  });
+  if (!isCurrent() || document.version !== version || !enabled()) return true;
   const ranges = Object.fromEntries(Object.keys(decorations).map((name) => [name, []]));
   candidates.forEach((c, index) => {
     const decoration = PAINT[c.kind][c.ladder][verdicts[index]];
     if (decoration) ranges[decoration].push(rangeOf(c.token));
   });
-  for (const name of Object.keys(decorations)) editor.setDecorations(decorations[name], ranges[name]);
+  painted.set(uri, { version, ranges });
+  editorsOf(document).forEach((editor) => apply(editor, ranges));
   log.appendLine(
     `${vscode.workspace.asRelativePath(document.uri)}: ${candidates.length} names, ` +
       Object.entries(ranges).map(([name, list]) => `${name} ${list.length}`).join(", ") +
@@ -213,30 +241,75 @@ function writeStats(document, candidates, verdicts, textOf, ms) {
   fs.writeFileSync(file, JSON.stringify(stats, null, 1));
 }
 
-// Pylance answers with no tokens until its first analysis finishes, so retry a fresh editor for up to a minute.
-async function paintWhenReady(editor) {
-  for (let attempt = 0; attempt < 60; attempt++) {
-    if (await paint(editor)) return;
+// Pylance answers with no tokens until its first analysis finishes, so retry a fresh document for up to a minute.
+// Each call takes a new generation; an older loop sees that and stops.
+async function paintWhenReady(document) {
+  const uri = document.uri.toString();
+  const generation = (generations.get(uri) ?? 0) + 1;
+  generations.set(uri, generation);
+  const isCurrent = () => generations.get(uri) === generation;
+  for (let attempt = 0; attempt < 60 && isCurrent(); attempt++) {
+    if (await paint(document, isCurrent)) return;
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
 }
 
+// A Python file in the workspace changed on disk (saved, created, deleted, or changed by git): drop the lookups whose
+// definitions were in it, and repaint, since the language server's tokens may have changed too.
+function forget(changed) {
+  for (const entries of lookups.values()) {
+    for (const [key, entry] of entries) {
+      if (!entry.targets || entry.targets.some((target) => changed.has(target))) entries.delete(key);
+    }
+  }
+  painted.clear();
+}
+
 exports.activate = (context) => {
   const pending = new Map();
-  const schedule = (editor, delay) => {
-    clearTimeout(pending.get(editor.document.uri.toString()));
-    pending.set(editor.document.uri.toString(), setTimeout(() => paintWhenReady(editor), delay));
+  const schedule = (document, delay) => {
+    const uri = document.uri.toString();
+    clearTimeout(pending.get(uri));
+    pending.set(uri, setTimeout(() => paintWhenReady(document), delay));
   };
-  const repaintAll = () => vscode.window.visibleTextEditors.forEach((editor) => schedule(editor, 0));
+  const repaintAll = () =>
+    new Set(vscode.window.visibleTextEditors.map((editor) => editor.document)).forEach((document) => schedule(document, 0));
+  const changed = new Set();
+  let flush;
+  const onDiskChange = (uri) => {
+    if (INSTALLED.test(uri.fsPath)) return;
+    changed.add(uri.toString());
+    clearTimeout(flush);
+    flush = setTimeout(() => {
+      forget(changed);
+      changed.clear();
+      repaintAll();
+    }, 1000);
+  };
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*.py");
   context.subscriptions.push(
     log,
     ...Object.values(decorations),
-    vscode.window.onDidChangeVisibleTextEditors((editors) => editors.forEach((editor) => schedule(editor, 100))),
-    vscode.workspace.onDidChangeTextDocument((event) =>
-      vscode.window.visibleTextEditors
-        .filter((editor) => editor.document === event.document)
-        .forEach((editor) => schedule(editor, 500))
+    watcher,
+    watcher.onDidCreate(onDiskChange),
+    watcher.onDidChange(onDiskChange),
+    watcher.onDidDelete(onDiskChange),
+    // A tab coming back is a new editor without decorations: reapply the last result if the text hasn't changed since.
+    vscode.window.onDidChangeVisibleTextEditors((editors) =>
+      editors.forEach((editor) => {
+        const last = painted.get(editor.document.uri.toString());
+        if (last?.version === editor.document.version && enabled()) apply(editor, last.ranges);
+        else schedule(editor.document, 100);
+      })
     ),
+    vscode.workspace.onDidChangeTextDocument((event) => {
+      if (editorsOf(event.document).length) schedule(event.document, 500);
+    }),
+    vscode.workspace.onDidCloseTextDocument((document) => {
+      const uri = document.uri.toString();
+      clearTimeout(pending.get(uri));
+      for (const state of [pending, lookups, painted, generations]) state.delete(uri);
+    }),
     vscode.window.onDidChangeActiveColorTheme(repaintAll),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (
