@@ -73,15 +73,29 @@ const decorations = Object.fromEntries(
   ])
 );
 
-// Per document, keyed by its URI string:
+// Per document, keyed by its URI string; all dropped when the document closes:
 //   lookups     definition lookups by the token's line text and column, so unchanged lines stay cached across edits;
-//               pruned to the lines of the latest paint, dropped when the document closes
+//               least recently used first, capped at the latest paint's names + LOOKUP_SLACK, so undo is still a hit
 //   painted     the last decoration ranges and the document version they were computed for
 //   generations bumped by every paint, so an older paint (or its retry loop) stops instead of running alongside
+//   outlines    the names the document defines; when they change, lookups pointing into it are dropped
+const LOOKUP_SLACK = 1000;
 const lookups = new Map();
 const painted = new Map();
 const generations = new Map();
+const outlines = new Map();
+const pending = new Map();
 const log = vscode.window.createOutputChannel("Serpentine Ownership");
+
+// Every language server request goes through here, counted for the stats hook (written as they happen, since some
+// work, like checking a hidden document's outline, paints nothing).
+const requests = {};
+function request(command, ...args) {
+  requests[command] = (requests[command] ?? 0) + 1;
+  const file = process.env.SERPENTINE_OWNERSHIP_STATS;
+  if (file) fs.writeFileSync(`${file}.requests`, JSON.stringify(requests));
+  return vscode.commands.executeCommand(command, ...args);
+}
 
 // The theme in use: with auto-detect on, VS Code picks the preferred theme for the OS colour scheme.
 function serpentineActive() {
@@ -106,8 +120,8 @@ function ownerOfUri(target, document) {
 }
 
 async function semanticTokens(uri) {
-  const legend = await vscode.commands.executeCommand("vscode.provideDocumentSemanticTokensLegend", uri);
-  const tokens = await vscode.commands.executeCommand("vscode.provideDocumentSemanticTokens", uri);
+  const legend = await request("vscode.provideDocumentSemanticTokensLegend", uri);
+  const tokens = await request("vscode.provideDocumentSemanticTokens", uri);
   if (!legend || !tokens?.data?.length) return null;
   const decoded = [];
   let line = 0;
@@ -131,30 +145,63 @@ async function semanticTokens(uri) {
 // `nn.Module.forward`, then yours). The nearest owner wins: if any definition is yours, so is the call.
 const NEAREST = ["local", "project", "external"];
 
-// The owner of `token`, from `previous` (the last paint's lookups) or a new lookup; recorded in `current` either way.
-// An entry keeps the files its definitions are in (`targets`, null while in flight) so a change to one drops it.
-function ownerOf(document, token, previous, current) {
+// The owner of `token`, from the document's `cache` or a new lookup, which then moves to the cache's recent end.
+// An entry keeps the files its definitions are in (`targets`, empty while in flight) so a change to one drops it.
+function ownerOf(document, token, cache) {
   const key = `${document.lineAt(token.line).text}\u0000${token.char}`;
-  let entry = previous.get(key);
-  if (!entry) {
-    entry = { targets: null };
-    entry.owner = vscode.commands
-      .executeCommand("vscode.executeDefinitionProvider", document.uri, new vscode.Position(token.line, token.char))
-      .then(
-        (found) => {
-          const targets = (found ?? []).map((location) => location.targetUri ?? location.uri);
-          entry.targets = targets.map(String);
-          const verdicts = targets.map((target) => ownerOfUri(target, document));
-          return NEAREST.find((owner) => verdicts.includes(owner)) ?? "external";
-        },
-        () => {
-          entry.targets = [];
-          return "external";
-        }
-      );
+  let entry = cache.get(key);
+  if (entry) {
+    cache.delete(key);
+  } else {
+    entry = { targets: [] };
+    const position = new vscode.Position(token.line, token.char);
+    entry.owner = request("vscode.executeDefinitionProvider", document.uri, position).then(
+      (found) => {
+        const targets = (found ?? []).map((location) => location.targetUri ?? location.uri);
+        entry.targets = targets.map(String);
+        const verdicts = targets.map((target) => ownerOfUri(target, document));
+        return NEAREST.find((owner) => verdicts.includes(owner)) ?? "external";
+      },
+      () => "external"
+    );
   }
-  current.set(key, entry);
+  cache.set(key, entry);
   return entry.owner;
+}
+
+// Names other files can reach: module level and class members, not a function's locals (typing in a body is no change).
+const outlineOf = (symbols, prefix = "") =>
+  (symbols ?? []).flatMap((symbol) => [
+    `${prefix}${symbol.name}:${symbol.kind}`,
+    ...(symbol.kind === vscode.SymbolKind.Class ? outlineOf(symbol.children, `${prefix}${symbol.name}.`) : []),
+  ]);
+
+// Has `document` started or stopped defining a name (or changed one's kind) since last asked? The first answer is a
+// baseline when taken before any edit (`firstIsChange` false: a paint); after an edit nothing says what the document
+// defined before, so it counts as a change. No answer (server not ready) counts as none.
+async function definitionsChanged(document, firstIsChange) {
+  const symbols = await request("vscode.executeDocumentSymbolProvider", document.uri);
+  if (!symbols) return false;
+  const uri = document.uri.toString();
+  const outline = outlineOf(symbols).join("\n");
+  const changed = outlines.has(uri) ? outlines.get(uri) !== outline : firstIsChange;
+  outlines.set(uri, outline);
+  return changed;
+}
+
+// Drop the lookups whose definitions are in one of `uris`; returns the documents that lost any.
+function forget(uris) {
+  const affected = new Set();
+  for (const [uri, cache] of lookups) {
+    for (const [key, entry] of cache) {
+      if (entry.targets.some((target) => uris.has(target))) {
+        cache.delete(key);
+        affected.add(uri);
+      }
+    }
+  }
+  affected.forEach((uri) => painted.delete(uri));
+  return affected;
 }
 
 // Run `work` over `items` with at most `limit` in flight; definition lookups queue behind Pylance's analysis.
@@ -198,13 +245,24 @@ async function paint(document, isCurrent) {
   const lineOf = (line) => document.lineAt(line).text;
   const textOf = (token) => lineOf(token.line).slice(token.char, token.char + token.length);
   const candidates = candidatesOf(tokens, textOf, lineOf);
-  const current = new Map();
-  const previous = lookups.get(uri) ?? new Map();
-  lookups.set(uri, current);
+  // Its own definitions changed (an alias moved out, an override deleted): unchanged lines' lookups may be stale here,
+  // and in other documents that point into this one.
+  if (await definitionsChanged(document, false)) {
+    const affected = forget(new Set([uri]));
+    affected.delete(uri);
+    repaint(affected);
+  }
+  if (!isCurrent()) return true;
+  if (!lookups.has(uri)) lookups.set(uri, new Map());
+  const cache = lookups.get(uri);
   const verdicts = await pooled(candidates, 8, (c) => {
     if (!isCurrent()) return null;
-    return c.kind === "aliasDeclaration" ? "local" : ownerOf(document, c.token, previous, current);
+    return c.kind === "aliasDeclaration" ? "local" : ownerOf(document, c.token, cache);
   });
+  for (const key of cache.keys()) {
+    if (cache.size <= candidates.length + LOOKUP_SLACK) break;
+    cache.delete(key);
+  }
   if (!isCurrent() || document.version !== version || !enabled()) return true;
   const ranges = Object.fromEntries(Object.keys(decorations).map((name) => [name, []]));
   candidates.forEach((c, index) => {
@@ -229,6 +287,7 @@ function writeStats(document, candidates, verdicts, textOf, ms) {
   const stats = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
   stats[document.uri.fsPath] = {
     ms,
+    paints: [...(stats[document.uri.fsPath]?.paints ?? []), ms],
     names: candidates.map((c, index) => ({
       line: c.token.line + 1,
       text: textOf(c.token),
@@ -254,36 +313,40 @@ async function paintWhenReady(document) {
   }
 }
 
-// A Python file in the workspace changed on disk (saved, created, deleted, or changed by git): drop the lookups whose
-// definitions were in it, and repaint, since the language server's tokens may have changed too.
-function forget(changed) {
-  for (const entries of lookups.values()) {
-    for (const [key, entry] of entries) {
-      if (!entry.targets || entry.targets.some((target) => changed.has(target))) entries.delete(key);
-    }
-  }
-  painted.clear();
+// Paint (or check the outline of) a document after `delay` ms, replacing whatever was scheduled for it.
+function schedule(document, delay, work = paintWhenReady) {
+  const uri = document.uri.toString();
+  clearTimeout(pending.get(uri));
+  pending.set(uri, setTimeout(() => work(document), delay));
+}
+
+const visibleDocuments = () => new Set(vscode.window.visibleTextEditors.map((editor) => editor.document));
+
+// Repaint the visible documents among `uris`.
+function repaint(uris) {
+  visibleDocuments().forEach((document) => uris.has(document.uri.toString()) && schedule(document, 0));
+}
+
+// An edited document nobody is looking at: if its definitions changed, repaint the visible ones that point into it.
+async function checkOutline(document) {
+  if (await definitionsChanged(document, true)) repaint(forget(new Set([document.uri.toString()])));
 }
 
 exports.activate = (context) => {
-  const pending = new Map();
-  const schedule = (document, delay) => {
-    const uri = document.uri.toString();
-    clearTimeout(pending.get(uri));
-    pending.set(uri, setTimeout(() => paintWhenReady(document), delay));
-  };
-  const repaintAll = () =>
-    new Set(vscode.window.visibleTextEditors.map((editor) => editor.document)).forEach((document) => schedule(document, 0));
+  const repaintAll = () => visibleDocuments().forEach((document) => schedule(document, 0));
+  // Files changed on disk while not open here (git checkout, another tool). Open ones arrive as edits, and a save
+  // changes no text, so saving costs nothing.
   const changed = new Set();
   let flush;
   const onDiskChange = (uri) => {
-    if (INSTALLED.test(uri.fsPath)) return;
-    changed.add(uri.toString());
+    const key = uri.toString();
+    const open = vscode.workspace.textDocuments.some((document) => document.uri.toString() === key);
+    if (open || INSTALLED.test(uri.fsPath)) return;
+    changed.add(key);
     clearTimeout(flush);
     flush = setTimeout(() => {
-      forget(changed);
+      repaint(forget(changed));
       changed.clear();
-      repaintAll();
     }, 1000);
   };
   const watcher = vscode.workspace.createFileSystemWatcher("**/*.py");
@@ -291,7 +354,6 @@ exports.activate = (context) => {
     log,
     ...Object.values(decorations),
     watcher,
-    watcher.onDidCreate(onDiskChange),
     watcher.onDidChange(onDiskChange),
     watcher.onDidDelete(onDiskChange),
     // A tab coming back is a new editor without decorations: reapply the last result if the text hasn't changed since.
@@ -302,13 +364,17 @@ exports.activate = (context) => {
         else schedule(editor.document, 100);
       })
     ),
-    vscode.workspace.onDidChangeTextDocument((event) => {
-      if (editorsOf(event.document).length) schedule(event.document, 500);
+    // A visible document repaints (which checks its outline first); a hidden one only has its outline checked.
+    // No content changes means only the dirty flag flipped (a save): nothing to do.
+    vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
+      if (!contentChanges.length || !LANGUAGES[document.languageId] || document.uri.scheme !== "file") return;
+      if (editorsOf(document).length) schedule(document, 500);
+      else schedule(document, 500, checkOutline);
     }),
     vscode.workspace.onDidCloseTextDocument((document) => {
       const uri = document.uri.toString();
       clearTimeout(pending.get(uri));
-      for (const state of [pending, lookups, painted, generations]) state.delete(uri);
+      for (const state of [pending, lookups, painted, generations, outlines]) state.delete(uri);
     }),
     vscode.window.onDidChangeActiveColorTheme(repaintAll),
     vscode.workspace.onDidChangeConfiguration((event) => {
