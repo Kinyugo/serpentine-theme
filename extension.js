@@ -20,9 +20,37 @@ const PAINT = {
   aliasDeclaration: { type: { local: "typeDeclaration" } },
 };
 
-// Per language: which semantic tokens name something whose owner matters, with their kind and ladder.
+// Per language: which semantic tokens name something whose owner matters, with their kind and ladder. A candidate may
+// also share its lookup: `key` (one lookup per key, not per occurrence) and `module` (a receiver module to resolve
+// first: an external module's members are external, with no lookup of their own).
 const LANGUAGES = {
-  python: (tokens, textOf, lineOf) => {
+  python: (tokens, textOf, lineOf, lineCount) => {
+    // A bare name the imports bind one way means the same thing everywhere in the file; a module's member is the
+    // same member wherever it's written. The binding is part of the key, so editing an import changes the key.
+    const { bindings, importLines } = importBindings(lineOf, lineCount);
+    const shared = (token, index) => {
+      // In `from m import x as y`, x is m's name, not this file's: names in import statements aren't shared.
+      if (importLines.has(token.line)) return {};
+      if (lineOf(token.line)[token.char - 1] !== ".") {
+        const source = bindings.get(textOf(token));
+        return source ? { key: `name\u0000${textOf(token)}\u0000${source}` } : {};
+      }
+      // The receiver, if it is a chain of module tokens right before the dot: `torch.nn.functional` in `....relu`.
+      const chain = [];
+      for (let i = index - 1; i >= 0; i--) {
+        const next = chain[0] ?? token;
+        if (tokens[i].line !== token.line || tokens[i].type !== "module") break;
+        if (tokens[i].char + tokens[i].length !== next.char - 1) break;
+        chain.unshift(tokens[i]);
+      }
+      const source = chain.length && bindings.get(textOf(chain[0]));
+      if (!source) return {};
+      const path = chain.map(textOf).join(".");
+      return {
+        key: `member\u0000${path}.${textOf(token)}\u0000${source}`,
+        module: { token: chain.at(-1), key: `module\u0000${path}\u0000${source}` },
+      };
+    };
     // Plain-assignment aliases (`Response = Success | Error`) are variables to Pylance: `variable` at the import,
     // `variable.typeHint` in annotations, and no `library` even when imported. A name used as a type hint anywhere in
     // the file, or assigned nothing but types, is an alias, and all of its occurrences take the type ladder.
@@ -37,20 +65,50 @@ const LANGUAGES = {
         declarations.add(token);
       }
     });
-    return tokens.flatMap((token) => {
+    return tokens.flatMap((token, index) => {
       if (declarations.has(token)) return [{ token, kind: "aliasDeclaration", ladder: "type" }];
       if (token.type === "variable" && !token.modifiers.includes("readonly") && aliases.has(textOf(token))) {
-        return [{ token, kind: "alias", ladder: "type" }];
+        return [{ token, kind: "alias", ladder: "type", ...shared(token, index) }];
       }
       if (!token.modifiers.includes("library")) return [];
-      if (token.type === "function" || token.type === "method") return [{ token, kind: "library", ladder: "call" }];
+      if (token.type === "function" || token.type === "method") {
+        return [{ token, kind: "library", ladder: "call", ...shared(token, index) }];
+      }
       if (token.type === "class" || token.type === "enum" || token.type === "type") {
-        return [{ token, kind: "library", ladder: "type" }];
+        return [{ token, kind: "library", ladder: "type", ...shared(token, index) }];
       }
       return [];
     });
   },
 };
+
+// What a Python file's import statements bind (and the lines they take): name → what it's bound to (`import a.b as c` → c: "a.b",
+// `import a.b` → a: "a", `from .m import x as y` → y: ".m.x"), or null when two statements bind it differently (a
+// local import shadowing a module-level one): then the name means different things in different places.
+function importBindings(lineOf, lineCount) {
+  const bindings = new Map();
+  const importLines = new Set();
+  const bind = (name, source) =>
+    bindings.set(name, bindings.has(name) && bindings.get(name) !== source ? null : source);
+  for (let line = 0; line < lineCount; line++) {
+    if (!/^\s*(from\s+\S+\s+)?import\s/.test(lineOf(line))) continue;
+    importLines.add(line);
+    let statement = lineOf(line).replace(/#.*/, "");
+    const continued = () => /\\\s*$/.test(statement) || (statement.includes("(") && !statement.includes(")"));
+    while (continued() && line + 1 < lineCount) {
+      statement = `${statement.replace(/\\\s*$/, "")} ${lineOf(++line).replace(/#.*/, "")}`;
+      importLines.add(line);
+    }
+    const from = statement.match(/^\s*from\s+(\S+)\s+import\s+(.*)$/);
+    for (const part of (from ? from[2] : statement.replace(/^\s*import\s+/, "")).replace(/[()]/g, "").split(",")) {
+      const [path, alias] = part.trim().split(/\s+as\s+/);
+      if (!path) continue;
+      if (from) bind(alias ?? path, `${from[1]}${from[1].endsWith(".") ? "" : "."}${path}`);
+      else bind(alias ?? path.split(".")[0], alias ? path : path.split(".")[0]);
+    }
+  }
+  return { bindings, importLines };
+}
 
 // `Name = A | B[C, None]` on one line: the right-hand side holds only type names (at least one) and type punctuation.
 function assignsOnlyTypes(tokens, index, lineOf) {
@@ -147,8 +205,8 @@ const NEAREST = ["local", "project", "external"];
 
 // The owner of `token`, from the document's `cache` or a new lookup, which then moves to the cache's recent end.
 // An entry keeps the files its definitions are in (`targets`, empty while in flight) so a change to one drops it.
-function ownerOf(document, token, cache) {
-  const key = `${document.lineAt(token.line).text}\u0000${token.char}`;
+// Unless the candidate shares its lookup, the key is the token's line text and column.
+function ownerOf(document, token, cache, key = `${document.lineAt(token.line).text}\u0000${token.char}`) {
   let entry = cache.get(key);
   if (entry) {
     cache.delete(key);
@@ -240,11 +298,12 @@ async function paint(document, isCurrent) {
   const version = document.version;
   const started = Date.now();
   const tokens = await semanticTokens(document.uri);
-  if (!isCurrent()) return true;
+  // Edited meanwhile: these tokens no longer fit the text, and the edit has scheduled a newer paint.
+  if (!isCurrent() || document.version !== version) return true;
   if (!tokens) return false;
   const lineOf = (line) => document.lineAt(line).text;
   const textOf = (token) => lineOf(token.line).slice(token.char, token.char + token.length);
-  const candidates = candidatesOf(tokens, textOf, lineOf);
+  const candidates = candidatesOf(tokens, textOf, lineOf, document.lineCount);
   // Its own definitions changed (an alias moved out, an override deleted): unchanged lines' lookups may be stale here,
   // and in other documents that point into this one.
   if (await definitionsChanged(document, false)) {
@@ -255,9 +314,11 @@ async function paint(document, isCurrent) {
   if (!isCurrent()) return true;
   if (!lookups.has(uri)) lookups.set(uri, new Map());
   const cache = lookups.get(uri);
-  const verdicts = await pooled(candidates, 8, (c) => {
+  const verdicts = await pooled(candidates, 8, async (c) => {
     if (!isCurrent()) return null;
-    return c.kind === "aliasDeclaration" ? "local" : ownerOf(document, c.token, cache);
+    if (c.kind === "aliasDeclaration") return "local";
+    if (c.module && (await ownerOf(document, c.module.token, cache, c.module.key)) === "external") return "external";
+    return ownerOf(document, c.token, cache, c.key);
   });
   for (const key of cache.keys()) {
     if (cache.size <= candidates.length + LOOKUP_SLACK) break;
