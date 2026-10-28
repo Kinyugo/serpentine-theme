@@ -89,12 +89,23 @@
     {
       "name": "Keyword control",
       "scope": [
-        "keyword",
-        "keyword.control",
-        "keyword.other"
+        "keyword.control"
       ],
       "settings": {
         "foreground": "#C681B4"
+      }
+    },
+    {
+      // Grammars put everything they don't classify finer in keyword / keyword.other (Rust fn/impl/use, C typedef,
+      // C++ concept, PHP namespace, regex flags, rust-analyzer's `keyword` token). Unclassified means furniture (R2):
+      // control flow has to say so (keyword.control).
+      "name": "Other keywords: furniture",
+      "scope": [
+        "keyword",
+        "keyword.other"
+      ],
+      "settings": {
+        "foreground": "#747A87"
       }
     },
     {
@@ -169,7 +180,9 @@
         "constant.other",
         "support.constant",
         "variable.other.constant",
-        "constant.character"
+        "constant.character",
+        "variable.other.enummember",
+        "entity.name.variable.enum-member"
       ],
       "settings": {
         "foreground": "#8792D8"
@@ -181,7 +194,8 @@
         "constant.numeric",
         "constant.numeric.integer",
         "constant.numeric.float",
-        "constant.numeric.hex"
+        "constant.numeric.hex",
+        "keyword.other.unit"
       ],
       "settings": {
         "foreground": "#9AA5E6"
@@ -595,6 +609,24 @@
     "enumMember": "#8792D8",
     "namespace": "#839B9D",
     "namespace.defaultLibrary": "#839B9D",
+    // gopls marks definitions with `definition` (LSP), not `declaration`.
+    "function.definition": "#8BF0C6",
+    "method.definition": "#8BF0C6",
+    "type.definition": "#FFBDAA",
+    "class.definition": "#FFBDAA",
+    "struct.definition": "#FFBDAA",
+    "interface.definition": "#FFBDAA",
+    "enum.definition": "#FFBDAA",
+    "parameter.definition": "#D3BE67",
+    // rust-analyzer: `library` = another crate (dependencies), with `defaultLibrary` for std. External step (R5).
+    "function.library": "#4D9376",
+    "method.library": "#4D9376",
+    "class.library": "#9E7064",
+    "struct.library": "#9E7064",
+    "enum.library": "#9E7064",
+    "interface.library": "#9E7064",
+    "type.library": "#9E7064",
+    "typeAlias.library": "#9E7064",
     "*.defaultLibrary": "#949490",
     "*.deprecated": {
       "fontStyle": "strikethrough"

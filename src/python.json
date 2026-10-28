@@ -77,12 +77,16 @@
       }
     },
     {
-      "name": "Base class / metaclass use",
+      // Pylance colours real base classes and keyword arguments (class.library, parameter.keywordArgument). Without it,
+      // in hovers, the grammar reads a constructor signature `class Config(name: str, lr: float = 0.1)` as a base list:
+      // parameters were salmon types, `float` a gold keyword. Neutral until Pylance knows.
+      "name": "Base class list (TextMate fallback, hover signatures)",
       "scope": [
-        "entity.other.inherited-class.python"
+        "entity.other.inherited-class.python",
+        "variable.parameter.class.python"
       ],
       "settings": {
-        "foreground": "#E1A691"
+        "foreground": "#B9B9B3"
       }
     },
     {
@@ -123,8 +127,7 @@
       "name": "Parameters",
       "scope": [
         "variable.parameter.function.language.python",
-        "variable.parameter.function-call.python",
-        "variable.parameter.class.python"
+        "variable.parameter.function-call.python"
       ],
       "settings": {
         "foreground": "#AFA46A"

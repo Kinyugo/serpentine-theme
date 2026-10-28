@@ -181,10 +181,7 @@
     {
       "name": "CSS unit",
       "scope": [
-        "keyword.other.unit.css",
-        "keyword.other.unit.scss",
-        "keyword.other.unit.less",
-        "keyword.other.unit.percentage.css"
+        "source.css keyword.other.unit"
       ],
       "settings": {
         "foreground": "#7A84C4"
@@ -249,27 +246,6 @@
       ],
       "settings": {
         "foreground": "#C9BC80"
-      }
-    },
-    {
-      "name": "CSS at-rules",
-      "scope": [
-        "keyword.control.at-rule.css",
-        "keyword.control.at-rule.scss",
-        "keyword.control.at-rule.less",
-        "punctuation.definition.keyword.css",
-        "punctuation.definition.keyword.scss",
-        "punctuation.definition.keyword.less",
-        "keyword.control.at-rule.media.css",
-        "keyword.control.at-rule.media.scss",
-        "keyword.control.at-rule.import.css",
-        "keyword.control.at-rule.import.scss",
-        "keyword.control.at-rule.import.less",
-        "keyword.control.at-rule.use.scss",
-        "keyword.control.at-rule.forward.scss"
-      ],
-      "settings": {
-        "foreground": "#C681B4"
       }
     },
     {
@@ -547,10 +523,6 @@
         "meta.object-literal.key string.ts",
         "meta.object-literal.key string.tsx",
         "meta.object-literal.key string.jsx",
-        "support.variable.property.js",
-        "support.variable.property.ts",
-        "support.variable.property.tsx",
-        "support.variable.property.jsx",
         "variable.object.property.js",
         "variable.object.property.ts",
         "variable.object.property.tsx",
@@ -706,11 +678,7 @@
         "entity.name.type.type-parameter.js",
         "entity.name.type.type-parameter.ts",
         "entity.name.type.type-parameter.tsx",
-        "entity.name.type.type-parameter.jsx",
-        "meta.type.parameters entity.name.type.js",
-        "meta.type.parameters entity.name.type.ts",
-        "meta.type.parameters entity.name.type.tsx",
-        "meta.type.parameters entity.name.type.jsx"
+        "entity.name.type.type-parameter.jsx"
       ],
       "settings": {
         "foreground": "#9D86C4"
@@ -2023,7 +1991,7 @@
         "entity.name.type.struct.rust",
         "entity.name.type.enum.rust",
         "entity.name.type.trait.rust",
-        "entity.name.type.rust",
+        "entity.name.type.declaration.rust",
         "entity.name.type.union.rust",
         "entity.name.type.impl.rust"
       ],
@@ -2153,7 +2121,6 @@
     {
       "name": "Go user types",
       "scope": [
-        "entity.name.type.go",
         "entity.name.type.struct.go",
         "entity.name.type.interface.go"
       ],
@@ -2313,8 +2280,7 @@
     {
       "name": "C/C++ template types",
       "scope": [
-        "entity.name.type.template.cpp",
-        "entity.name.type.parameter.cpp"
+        "entity.name.type.template.cpp"
       ],
       "settings": {
         "foreground": "#9D86C4"
@@ -2334,6 +2300,8 @@
       "name": "Java reference types",
       "scope": [
         "storage.type.java",
+        "storage.type.generic.java",
+        "storage.type.object.generic.java",
         "storage.type.object.array.java",
         "storage.type.token.java"
       ],
@@ -2344,8 +2312,6 @@
     {
       "name": "Java generics",
       "scope": [
-        "storage.type.generic.java",
-        "storage.type.object.generic.java",
         "punctuation.bracket.angle.java"
       ],
       "settings": {
@@ -2724,6 +2690,575 @@
       "settings": {
         "foreground": "#707379"
       }
+    },
+    // v18: below here, rules from the cross-language audit (scripts/audit/textmate.js --summary samples/*). Grammars that
+      // give a declaration and a use one scope get the use step; the language server's tokens restore declarations.
+    {
+      "name": "JS/TS const bindings are variables, not literal constants (TS semantic tokens agree, see variable.readonly)",
+      "scope": [
+        "variable.other.constant.js",
+        "variable.other.constant.ts",
+        "variable.other.constant.tsx",
+        "variable.other.constant.jsx",
+        "variable.other.constant.object.js",
+        "variable.other.constant.object.ts",
+        "variable.other.constant.object.tsx",
+        "variable.other.constant.object.jsx"
+      ],
+      "settings": {
+        "foreground": "#B9B9B3"
+      }
+    },
+    {
+      "name": "JS/TS `import * as`: an operator",
+      "scope": [
+        "constant.language.import-export-all"
+      ],
+      "settings": {
+        "foreground": "#949490"
+      }
+    },
+    {
+      "name": "JS/TS bigint suffix: part of the number",
+      "scope": [
+        "storage.type.numeric.bigint"
+      ],
+      "settings": {
+        "foreground": "#9AA5E6"
+      }
+    },
+    {
+      "name": "Regex flags (/.../i): plumbing like other metacharacters",
+      "scope": [
+        "string.regexp keyword.other"
+      ],
+      "settings": {
+        "foreground": "#949490"
+      }
+    },
+    {
+      "name": "Regex named groups and set ranges, as in Python (v10)",
+      "scope": [
+        "variable.other.regexp"
+      ],
+      "settings": {
+        "foreground": "#9AA5E6"
+      }
+    },
+    {
+      "name": "Regex set ranges [a-z]: set contents",
+      "scope": [
+        "constant.other.character-class.range.regexp"
+      ],
+      "settings": {
+        "foreground": "#5CC6DB"
+      }
+    },
+    {
+      "name": "Rust calls (the grammar scopes calls and definitions alike; calls sit in meta.function.call)",
+      "scope": [
+        "meta.function.call.rust entity.name.function.rust"
+      ],
+      "settings": {
+        "foreground": "#71D1A8"
+      }
+    },
+    {
+      "name": "Rust type uses",
+      "scope": [
+        "entity.name.type.rust"
+      ],
+      "settings": {
+        "foreground": "#E1A691"
+      }
+    },
+    {
+      "name": "Rust Option/Result variants: enum members (rust-analyzer: enumMember)",
+      "scope": [
+        "entity.name.type.option.rust",
+        "entity.name.type.result.rust"
+      ],
+      "settings": {
+        "foreground": "#8792D8"
+      }
+    },
+    {
+      "name": "Rust format-string slots {name}: the name is code, like a Python f-string slot",
+      "scope": [
+        "meta.interpolation.rust"
+      ],
+      "settings": {
+        "foreground": "#B9B9B3"
+      }
+    },
+    {
+      "name": "Rust raw/byte string prefixes r b: string machinery (v10)",
+      "scope": [
+        "string.quoted.byte.raw.rust"
+      ],
+      "settings": {
+        "foreground": "#9AA5E6"
+      }
+    },
+    {
+      "name": "Go calls: package functions and methods (gopls agrees: function/method, no ownership)",
+      "scope": [
+        "entity.name.function.support.go"
+      ],
+      "settings": {
+        "foreground": "#71D1A8"
+      }
+    },
+    {
+      "name": "Go builtins: make, len, panic (gopls: function.defaultLibrary)",
+      "scope": [
+        "entity.name.function.support.builtin.go"
+      ],
+      "settings": {
+        "foreground": "#4D9376"
+      }
+    },
+    {
+      "name": "Go type uses",
+      "scope": [
+        "entity.name.type.go"
+      ],
+      "settings": {
+        "foreground": "#E1A691"
+      }
+    },
+    {
+      "name": "Go builtin any",
+      "scope": [
+        "entity.name.type.any.go"
+      ],
+      "settings": {
+        "foreground": "#9E7064"
+      }
+    },
+    {
+      "name": "Go package clause",
+      "scope": [
+        "entity.name.type.package.go"
+      ],
+      "settings": {
+        "foreground": "#839B9D"
+      }
+    },
+    {
+      "name": "Go ( )",
+      "scope": [
+        "punctuation.definition.begin.bracket.round.go",
+        "punctuation.definition.end.bracket.round.go"
+      ],
+      "settings": {
+        "foreground": "#808286"
+      }
+    },
+    {
+      "name": "Go [ ]",
+      "scope": [
+        "punctuation.definition.begin.bracket.square.go",
+        "punctuation.definition.end.bracket.square.go"
+      ],
+      "settings": {
+        "foreground": "#75787E"
+      }
+    },
+    {
+      "name": "Go { }",
+      "scope": [
+        "punctuation.definition.begin.bracket.curly.go",
+        "punctuation.definition.end.bracket.curly.go"
+      ],
+      "settings": {
+        "foreground": "#707379"
+      }
+    },
+    {
+      "name": "Java new: word operator, as in JS/TS",
+      "scope": [
+        "keyword.control.new.java"
+      ],
+      "settings": {
+        "foreground": "#9E6A8A"
+      }
+    },
+    {
+      "name": "Java ternary ? :",
+      "scope": [
+        "keyword.control.ternary.java"
+      ],
+      "settings": {
+        "foreground": "#949490"
+      }
+    },
+    {
+      "name": "Javadoc tags, as JSDoc",
+      "scope": [
+        "comment.block.javadoc keyword.other",
+        "comment.block.javadoc storage.type.class"
+      ],
+      "settings": {
+        "foreground": "#6A707C"
+      }
+    },
+    {
+      "name": "C# calls (one scope for calls and definitions; calls are the common case)",
+      "scope": [
+        "entity.name.function.cs"
+      ],
+      "settings": {
+        "foreground": "#71D1A8"
+      }
+    },
+    {
+      "name": "C# type uses (declarations keep entity.name.type.class/interface/enum/struct)",
+      "scope": [
+        "entity.name.type.cs"
+      ],
+      "settings": {
+        "foreground": "#E1A691"
+      }
+    },
+    {
+      "name": "C# namespaces",
+      "scope": [
+        "entity.name.type.namespace.cs"
+      ],
+      "settings": {
+        "foreground": "#839B9D"
+      }
+    },
+    {
+      "name": "C# using",
+      "scope": [
+        "keyword.other.directive.using.cs",
+        "keyword.other.using.cs"
+      ],
+      "settings": {
+        "foreground": "#6A707C"
+      }
+    },
+    {
+      "name": "C# await: control flow, as in Python/JS",
+      "scope": [
+        "keyword.operator.expression.await.cs"
+      ],
+      "settings": {
+        "foreground": "#C681B4"
+      }
+    },
+    {
+      "name": "C# discard _",
+      "scope": [
+        "variable.language.discard.cs"
+      ],
+      "settings": {
+        "foreground": "#B9B9B3"
+      }
+    },
+    {
+      "name": "C/C++ switch default: a case label",
+      "scope": [
+        "keyword.control.default.c",
+        "keyword.control.default.cpp"
+      ],
+      "settings": {
+        "foreground": "#C681B4"
+      }
+    },
+    {
+      "name": "C++ member calls",
+      "scope": [
+        "entity.name.function.member.cpp"
+      ],
+      "settings": {
+        "foreground": "#71D1A8"
+      }
+    },
+    {
+      "name": "C++ type uses (declarations keep entity.name.type.class/struct/enum/union)",
+      "scope": [
+        "entity.name.type.cpp",
+        "storage.type.return-type.lambda.cpp",
+        "storage.type.template.argument"
+      ],
+      "settings": {
+        "foreground": "#E1A691"
+      }
+    },
+    {
+      "name": "C++ typename/class in template headers",
+      "scope": [
+        "storage.type.template.argument.typename.cpp",
+        "storage.type.template.argument.class.cpp"
+      ],
+      "settings": {
+        "foreground": "#747A87"
+      }
+    },
+    {
+      "name": "C++ attributes [[nodiscard]]",
+      "scope": [
+        "entity.other.attribute"
+      ],
+      "settings": {
+        "foreground": "#9D86C4"
+      }
+    },
+    {
+      "name": "C++ * & in declarations",
+      "scope": [
+        "storage.modifier.pointer.cpp",
+        "storage.modifier.reference.cpp"
+      ],
+      "settings": {
+        "foreground": "#949490"
+      }
+    },
+    {
+      "name": "C++ using",
+      "scope": [
+        "keyword.other.using.directive.cpp"
+      ],
+      "settings": {
+        "foreground": "#6A707C"
+      }
+    },
+    {
+      "name": "PHP scalar type hints",
+      "scope": [
+        "keyword.other.type.php"
+      ],
+      "settings": {
+        "foreground": "#9E7064"
+      }
+    },
+    {
+      "name": "PHP use / namespace / declare",
+      "scope": [
+        "keyword.other.use.php",
+        "keyword.other.namespace.php",
+        "keyword.control.declare.php"
+      ],
+      "settings": {
+        "foreground": "#6A707C"
+      }
+    },
+    {
+      "name": "PHP <?php ?> tags",
+      "scope": [
+        "meta.embedded.block.php punctuation.section.embedded.begin.php",
+        "meta.embedded.block.php punctuation.section.embedded.end.php"
+      ],
+      "settings": {
+        "foreground": "#6A707C"
+      }
+    },
+    {
+      "name": "PHP namespaces",
+      "scope": [
+        "entity.name.type.namespace.php",
+        "support.other.namespace.php"
+      ],
+      "settings": {
+        "foreground": "#839B9D"
+      }
+    },
+    {
+      "name": "PHP new",
+      "scope": [
+        "keyword.other.new.php"
+      ],
+      "settings": {
+        "foreground": "#9E6A8A"
+      }
+    },
+    {
+      "name": "PHP => in match arms and arrow functions",
+      "scope": [
+        "keyword.definition.arrow.php"
+      ],
+      "settings": {
+        "foreground": "#949490"
+      }
+    },
+    {
+      "name": "PHP match default",
+      "scope": [
+        "keyword.control.default.php"
+      ],
+      "settings": {
+        "foreground": "#C681B4"
+      }
+    },
+    {
+      "name": "PHP attributes #[...]",
+      "scope": [
+        "meta.attribute.php",
+        "support.attribute.builtin.php"
+      ],
+      "settings": {
+        "foreground": "#9D86C4"
+      }
+    },
+    {
+      "name": "PHP magic methods, as Python dunders",
+      "scope": [
+        "support.function.constructor.php",
+        "support.function.magic.php"
+      ],
+      "settings": {
+        "foreground": "#9D86C4"
+      }
+    },
+    {
+      "name": "PHP builtin functions: external, as Python builtins",
+      "scope": [
+        "meta.function-call.php support.function"
+      ],
+      "settings": {
+        "foreground": "#4D9376"
+      }
+    },
+    {
+      "name": "Elixir: one scope holds def/do/end/fn and case/cond/if alike; do/end dominate, so furniture (R2)",
+      "scope": [
+        "keyword.control.elixir",
+        "keyword.control.module.elixir"
+      ],
+      "settings": {
+        "foreground": "#747A87"
+      }
+    },
+    {
+      "name": "Elixir use / require / import / alias",
+      "scope": [
+        "keyword.other.special-method.elixir"
+      ],
+      "settings": {
+        "foreground": "#6A707C"
+      }
+    },
+    {
+      "name": "Elixir module references: namespaces (v16)",
+      "scope": [
+        "entity.name.type.module.elixir"
+      ],
+      "settings": {
+        "foreground": "#839B9D"
+      }
+    },
+    {
+      "name": "Elixir defmodule name: the declaration",
+      "scope": [
+        "meta.module.elixir entity.name.type.module.elixir"
+      ],
+      "settings": {
+        "foreground": "#FFBDAA"
+      }
+    },
+    {
+      "name": "Elixir module attributes @doc @spec @impl: declarative metadata",
+      "scope": [
+        "variable.other.constant.elixir"
+      ],
+      "settings": {
+        "foreground": "#9D86C4"
+      }
+    },
+    {
+      "name": "Elixir __MODULE__, as Python __name__",
+      "scope": [
+        "variable.language.elixir"
+      ],
+      "settings": {
+        "foreground": "#9D86C4"
+      }
+    },
+    {
+      "name": "SCSS map keys",
+      "scope": [
+        "support.type.map.key.scss"
+      ],
+      "settings": {
+        "foreground": "#C9BC80"
+      }
+    },
+    {
+      "name": "SCSS @each ... in",
+      "scope": [
+        "keyword.control.operator"
+      ],
+      "settings": {
+        "foreground": "#9E6A8A"
+      }
+    },
+    {
+      "name": "Elixir &1 capture arguments: parameters",
+      "scope": [
+        "variable.other.anonymous.elixir"
+      ],
+      "settings": {
+        "foreground": "#AFA46A"
+      }
+    },
+    {
+      "name": "CSS @: punctuation (the word after it carries the meaning)",
+      "scope": [
+        "punctuation.definition.keyword.css",
+        "punctuation.definition.keyword.scss",
+        "punctuation.definition.keyword.less"
+      ],
+      "settings": {
+        "foreground": "#8E8F90"
+      }
+    },
+    {
+      "name": "CSS at-rules that declare (keyframes, font-face, layer, mixins): furniture",
+      "scope": [
+        "keyword.control.at-rule"
+      ],
+      "settings": {
+        "foreground": "#747A87"
+      }
+    },
+    {
+      "name": "CSS imports",
+      "scope": [
+        "keyword.control.at-rule.import",
+        "keyword.control.at-rule.use",
+        "keyword.control.at-rule.forward",
+        "keyword.control.at-rule.charset",
+        "keyword.control.at-rule.namespace"
+      ],
+      "settings": {
+        "foreground": "#6A707C"
+      }
+    },
+    {
+      "name": "CSS conditional at-rules: control flow",
+      "scope": [
+        "keyword.control.at-rule.media",
+        "keyword.control.at-rule.supports",
+        "keyword.control.at-rule.container",
+        "keyword.control.if.scss",
+        "keyword.control.else.scss",
+        "keyword.control.each.scss",
+        "keyword.control.for.scss",
+        "keyword.control.while.scss",
+        "keyword.control.return.scss",
+        "keyword.control.at-rule.if.scss",
+        "keyword.control.at-rule.else.scss",
+        "keyword.control.at-rule.each.scss",
+        "keyword.control.at-rule.for.scss",
+        "keyword.control.at-rule.while.scss",
+        "keyword.control.at-rule.return.scss"
+      ],
+      "settings": {
+        "foreground": "#C681B4"
+      }
     }
   ],
   "semanticTokenColors": {
@@ -2740,7 +3275,9 @@
     "macro": "#9D86C4",
     "procMacro": "#9D86C4",
     "boolean": "#8792D8",
-    "unresolvedReference": "#F85149",
+    // rust-analyzer sends this for anything it hasn't resolved yet (std macros while it indexes): neutral, like Python's
+    // unresolved names (v17.2). Real errors still get the diagnostic squiggle.
+    "unresolvedReference": "#B9B9B3",
     "formatSpecifier": "#9AA5E6",
     "escapeSequence": "#9AA5E6",
     "keyword.controlFlow": "#C681B4",
@@ -2762,7 +3299,25 @@
     "union": "#E1A691",
     "trait": "#E1A691",
     "variable.constant": "#8792D8",
-    "variable.static": "#8792D8",
+    // rust-analyzer's `static` items are global constants; `static mut` is state. (Go/C# `static` modifiers on variables
+    // mean package-level / class-level, not constant: plain variables.)
+    "static": "#8792D8",
+    "static.mutable": "#B9B9B3",
+    "decorator:rust": "#9D86C4",
+    "keyword.attribute:rust": "#9D86C4",
+    // TS marks every `const` binding and `readonly` member readonly: that is "never reassigned", not literal data (R10).
+    "variable.readonly:typescript": "#B9B9B3",
+    "variable.readonly:typescriptreact": "#B9B9B3",
+    "variable.readonly:javascript": "#B9B9B3",
+    "variable.readonly:javascriptreact": "#B9B9B3",
+    "property.readonly:typescript": "#B9B9B3",
+    "property.readonly:typescriptreact": "#B9B9B3",
+    "property.readonly:javascript": "#B9B9B3",
+    "property.readonly:javascriptreact": "#B9B9B3",
+    "property.declaration.readonly:typescript": "#B9B9B3",
+    "property.declaration.readonly:typescriptreact": "#B9B9B3",
+    "property.declaration.readonly:javascript": "#B9B9B3",
+    "property.declaration.readonly:javascriptreact": "#B9B9B3",
     "enumMember.readonly": "#8792D8",
     "property.declaration.readonly": "#8792D8",
     "tomlTableKey": "#FFBDAA",
