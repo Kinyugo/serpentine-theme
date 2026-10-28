@@ -513,16 +513,14 @@
       }
     },
     {
+      // A key declares a property, like an interface field: foreground (v14), which is what the TS server's
+      // `property.declaration` already gave them once it loaded. Quoted keys stay strings.
       "name": "JS/TS object keys",
       "scope": [
         "meta.object-literal.key.js",
         "meta.object-literal.key.ts",
         "meta.object-literal.key.tsx",
         "meta.object-literal.key.jsx",
-        "meta.object-literal.key string.js",
-        "meta.object-literal.key string.ts",
-        "meta.object-literal.key string.tsx",
-        "meta.object-literal.key string.jsx",
         "variable.object.property.js",
         "variable.object.property.ts",
         "variable.object.property.tsx",
@@ -533,7 +531,7 @@
         "meta.property.object.jsx"
       ],
       "settings": {
-        "foreground": "#C9BC80"
+        "foreground": "#B9B9B3"
       }
     },
     {
@@ -845,7 +843,8 @@
       }
     },
     {
-      "name": "JSX native tag",
+      // The platform's elements, beside your components: the external step (R5), as lib.d.ts types.
+      "name": "JSX native tag (div, span)",
       "scope": [
         "entity.name.tag.tsx",
         "entity.name.tag.jsx",
@@ -853,7 +852,7 @@
         "entity.name.tag.ts"
       ],
       "settings": {
-        "foreground": "#E1A691"
+        "foreground": "#9E7064"
       }
     },
     {
@@ -865,8 +864,10 @@
         "support.class.component.ts",
         "entity.name.tag.tsx support.class.component"
       ],
+      // A tag is a use, never the declaration: the type use step. extension.js lifts imported ones to the project or
+      // external step (TS sends no tokens for tag names).
       "settings": {
-        "foreground": "#FFBDAA"
+        "foreground": "#E1A691"
       }
     },
     {
@@ -3133,6 +3134,25 @@
       }
     },
     {
+      // syntaxes/elixir-control.injection.json re-scopes the control words out of keyword.control.elixir.
+      "name": "Elixir control flow (case/cond/if/with/try/rescue/receive/raise...)",
+      "scope": [
+        "keyword.control.flow.elixir"
+      ],
+      "settings": {
+        "foreground": "#C681B4"
+      }
+    },
+    {
+      "name": "Elixir and / or / not / in: logical, as Python",
+      "scope": [
+        "keyword.control.operator.logical.elixir"
+      ],
+      "settings": {
+        "foreground": "#9E6A8A"
+      }
+    },
+    {
       "name": "Elixir use / require / import / alias",
       "scope": [
         "keyword.other.special-method.elixir"
@@ -3306,6 +3326,10 @@
     "decorator:rust": "#9D86C4",
     "keyword.attribute:rust": "#9D86C4",
     // TS marks every `const` binding and `readonly` member readonly: that is "never reassigned", not literal data (R10).
+    // The HTML server runs the same service on <script> blocks and sends the same tokens under `html`.
+    "variable.readonly:html": "#B9B9B3",
+    "property.readonly:html": "#B9B9B3",
+    "property.declaration.readonly:html": "#B9B9B3",
     "variable.readonly:typescript": "#B9B9B3",
     "variable.readonly:typescriptreact": "#B9B9B3",
     "variable.readonly:javascript": "#B9B9B3",

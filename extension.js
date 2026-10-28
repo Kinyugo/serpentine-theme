@@ -2,7 +2,8 @@
 // Pylance only says `library` ("declared in another file"), so it can't tell your other modules from the stdlib or
 // site-packages. A definition lookup can: this script asks where each `library` name is defined and, when that is
 // inside the workspace (and not an installed environment), paints it with the project step over the theme's colour.
-// It also gives plain-assignment type aliases the type colours Pylance doesn't (see `python` below).
+// It also gives plain-assignment type aliases the type colours Pylance doesn't (see `python` below). TypeScript and
+// JavaScript say even less (see `ecmascript`): there both the project and external steps are painted.
 // It only paints while Serpentine is the active theme and `serpentine.ownership.enabled` is on.
 const vscode = require("vscode");
 const fs = require("fs");
@@ -12,10 +13,15 @@ const THEME = "Serpentine Dark";
 // Token kinds a language table can return, and how each is painted once its owner is known
 // ("local" = defined in this file, "project" = another workspace file, "external" = anything else).
 //   library          a name the language server already marks as declared elsewhere: only the project step needs paint
+//   unmarked         a name the server says nothing about: the theme shows the this-file step, so other owners need paint
 //   alias            a type alias the server reports as a plain variable: every owner needs the type colour
 //   aliasDeclaration a type alias's definition: the type-declaration colour, no lookup
 const PAINT = {
   library: { call: { project: "projectCall" }, type: { project: "projectType" } },
+  unmarked: {
+    call: { project: "projectCall", external: "externalCall" },
+    type: { project: "projectType", external: "externalType" },
+  },
   alias: { type: { local: "localType", project: "projectType", external: "externalType" } },
   aliasDeclaration: { type: { local: "typeDeclaration" } },
 };
@@ -80,7 +86,95 @@ const LANGUAGES = {
       return [];
     });
   },
+  typescript: (...context) => ecmascript(...context, { jsx: false }),
+  typescriptreact: (...context) => ecmascript(...context, { jsx: true }),
+  javascript: (...context) => ecmascript(...context, { jsx: true }),
+  javascriptreact: (...context) => ecmascript(...context, { jsx: true }),
 };
+
+// Names a declaration binds in scope (a member declaration doesn't: `obj.save` is not the `save` declared here).
+const LEXICAL = new Set(["function", "class", "interface", "type", "enum", "namespace", "variable", "parameter"]);
+const ES_LADDERS = { function: "call", method: "call", class: "type", interface: "type", type: "type", enum: "type" };
+
+// TypeScript and JavaScript (one server) send no ownership modifiers: only `defaultLibrary` for lib.d.ts names (the
+// theme's external step already) and `local` for names declared inside a function. Every other call or type use is
+// looked up, unless this file declares it. A name the imports bind means the same thing everywhere in the file, and so
+// does a member of one (`z.object`: an external import's members are external, with no lookup of their own). JSX tag
+// names get no tokens at all, so imported components are found in the text.
+function ecmascript(tokens, textOf, lineOf, lineCount, { jsx }) {
+  const { bindings, importLines } = esImportBindings(lineOf, lineCount);
+  const declared = new Set(
+    tokens.filter((token) => token.modifiers.includes("declaration") && LEXICAL.has(token.type)).map(textOf)
+  );
+  const head = (name, line, char) => ({
+    key: `name\u0000${name}\u0000${bindings.get(name)}`,
+    token: { line, char, length: name.length, type: "import", modifiers: [] },
+  });
+  // Shared lookup for a name at `char`, null when it is this file's (no lookup needed).
+  const shared = (name, line, char) => {
+    const receiver = lineOf(line).slice(0, char).match(/(?<![\w$.])([A-Za-z_$][\w$]*)((?:\.[A-Za-z_$][\w$]*)*)\.$/);
+    if (receiver) {
+      if (!bindings.has(receiver[1])) return {};
+      return {
+        key: `member\u0000${receiver[1]}${receiver[2]}.${name}\u0000${bindings.get(receiver[1])}`,
+        module: head(receiver[1], line, char - receiver[0].length),
+      };
+    }
+    if (lineOf(line)[char - 1] === "." || lineOf(line)[char - 1] === "#") return {};
+    if (bindings.has(name)) return { key: head(name, line, char).key };
+    return declared.has(name) ? null : { key: `global\u0000${name}` };
+  };
+  const candidates = tokens.flatMap((token) => {
+    const ladder = ES_LADDERS[token.type];
+    if (!ladder || importLines.has(token.line)) return [];
+    if (["declaration", "defaultLibrary", "local"].some((modifier) => token.modifiers.includes(modifier))) return [];
+    const share = shared(textOf(token), token.line, token.char);
+    return share ? [{ token, kind: "unmarked", ladder, ...share }] : [];
+  });
+  if (!jsx) return candidates;
+  // `<Button`, `</Card.Header`: an imported component, where `<` can't be a comparison or a type argument.
+  for (let line = 0; line < lineCount; line++) {
+    if (importLines.has(line) || /^\s*(\/\/|\/?\*)/.test(lineOf(line))) continue;
+    for (const tag of lineOf(line).matchAll(/<(\/?)([A-Z][\w$]*)((?:\.[\w$]+)*)(?=[\s/>]|$)/g)) {
+      const before = lineOf(line).slice(0, tag.index).trimEnd();
+      if (!bindings.has(tag[2])) continue;
+      if (before && !/[([{,;:?!&|=>}]$/.test(before) && !/\b(return|yield|default|await)$/.test(before)) continue;
+      const { key, token } = head(tag[2], line, tag.index + 1 + tag[1].length);
+      token.length = tag[2].length + tag[3].length;
+      candidates.push({ token, kind: "unmarked", ladder: "type", key });
+    }
+  }
+  return candidates;
+}
+
+// What a JS/TS file's import statements bind (and the lines they take): `import X from "m"` → X: "m#default",
+// `import { a as b } from "m"` → b: "m#a", `import * as ns from "m"` → ns: "m#*" (`type` imports alike).
+function esImportBindings(lineOf, lineCount) {
+  const bindings = new Map();
+  const importLines = new Set();
+  for (let line = 0; line < lineCount; line++) {
+    if (!/^\s*import[\s{*]/.test(lineOf(line))) continue;
+    importLines.add(line);
+    let statement = lineOf(line).replace(/\/\/.*/, "");
+    while (/\{[^}]*$/.test(statement) && line + 1 < lineCount) {
+      statement = `${statement} ${lineOf(++line).replace(/\/\/.*/, "")}`;
+      importLines.add(line);
+    }
+    const from = statement.match(/^\s*import\s+(?:type\s+)?(.*?)\s*\bfrom\s*["']([^"']*)["']/);
+    if (!from) continue;
+    const [, clause, source] = from;
+    for (const part of clause.match(/\{([^}]*)\}/)?.[1].split(",") ?? []) {
+      const [name, alias] = part.trim().replace(/^type\s+/, "").split(/\s+as\s+/);
+      if (name) bindings.set(alias ?? name, `${source}#${name}`);
+    }
+    for (const part of clause.replace(/\{[^}]*\}/, "").split(",")) {
+      const namespace = part.trim().match(/^\*\s+as\s+([\w$]+)$/);
+      if (namespace) bindings.set(namespace[1], `${source}#*`);
+      else if (/^[\w$]+$/.test(part.trim())) bindings.set(part.trim(), `${source}#default`);
+    }
+  }
+  return { bindings, importLines };
+}
 
 // What a Python file's import statements bind (and the lines they take): name → what it's bound to (`import a.b as c` → c: "a.b",
 // `import a.b` → a: "a", `from .m import x as y` → y: ".m.x"), or null when two statements bind it differently (a
@@ -125,7 +219,7 @@ function assignsOnlyTypes(tokens, index, lineOf) {
 const INSTALLED = /[\\/](\.?venv|env|site-packages|dist-packages|node_modules|typeshed[^\\/]*|\.tox|\.nox)[\\/]/;
 
 const decorations = Object.fromEntries(
-  ["projectCall", "projectType", "externalType", "localType", "typeDeclaration"].map((name) => [
+  ["projectCall", "externalCall", "projectType", "externalType", "localType", "typeDeclaration"].map((name) => [
     name,
     vscode.window.createTextEditorDecorationType({ color: new vscode.ThemeColor(`serpentine.ownership.${name}`) }),
   ])
@@ -410,7 +504,7 @@ exports.activate = (context) => {
       changed.clear();
     }, 1000);
   };
-  const watcher = vscode.workspace.createFileSystemWatcher("**/*.py");
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*.{py,ts,tsx,mts,cts,js,jsx,mjs,cjs}");
   context.subscriptions.push(
     log,
     ...Object.values(decorations),

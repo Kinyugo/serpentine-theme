@@ -1,0 +1,15 @@
+{
+  "comment": "Serpentine: the ElixirLS grammar gives def/do/end/fn and case/cond/if one scope (keyword.control.elixir), so a theme can't tell structure from control flow. This injection re-scopes the control words under it (still keyword.control.*: other themes look the same). Atoms (:if), keyword keys (else:), calls (Kernel.if) and longer names (if_ok, cond?) are left alone.",
+  "scopeName": "serpentine.elixir.control.injection",
+  "injectionSelector": "L:source.elixir -comment -string -constant.language.symbol",
+  "patterns": [
+    {
+      "match": "(?<![.:@\\w])(case|cond|if|unless|with|for|when|receive|try|rescue|catch|after|else|raise|reraise|throw|exit)(?![?!:\\w])",
+      "name": "keyword.control.flow.elixir"
+    },
+    {
+      "match": "(?<![.:@\\w])(and|or|not|in)(?![?!:\\w])",
+      "name": "keyword.control.operator.logical.elixir"
+    }
+  ]
+}

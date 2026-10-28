@@ -433,6 +433,7 @@
   "editorBracketPairGuide.activeBackground5": "#7C7A8480",
   "editorBracketPairGuide.activeBackground6": "#6A6C6880",
   "serpentine.ownership.projectCall": "#61B18F",
+  "serpentine.ownership.externalCall": "#4D9376",
   "serpentine.ownership.projectType": "#BB8E7F",
   "serpentine.ownership.externalType": "#9E7064",
   "serpentine.ownership.localType": "#E1A691",
