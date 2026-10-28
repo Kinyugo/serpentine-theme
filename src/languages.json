@@ -100,7 +100,7 @@
         "entity.name.tag.wildcard.less"
       ],
       "settings": {
-        "foreground": "#CB9581"
+        "foreground": "#E1A691"
       }
     },
     {
@@ -651,7 +651,7 @@
         "support.class.jsx"
       ],
       "settings": {
-        "foreground": "#CB9581"
+        "foreground": "#E1A691"
       }
     },
     {
@@ -741,7 +741,7 @@
         "meta.decorator variable.other.readwrite.jsx"
       ],
       "settings": {
-        "foreground": "#64BE98"
+        "foreground": "#71D1A8"
       }
     },
     {
@@ -885,7 +885,7 @@
         "entity.name.tag.ts"
       ],
       "settings": {
-        "foreground": "#CB9581"
+        "foreground": "#E1A691"
       }
     },
     {
@@ -1495,7 +1495,7 @@
         "markup.raw.inline"
       ],
       "settings": {
-        "foreground": "#CB9581"
+        "foreground": "#E1A691"
       }
     },
     {
@@ -1516,7 +1516,7 @@
         "markup.fenced_code.block.markdown punctuation.definition.markdown"
       ],
       "settings": {
-        "foreground": "#CB9581"
+        "foreground": "#E1A691"
       }
     },
     {
@@ -1678,7 +1678,7 @@
         "meta.function-call.shell entity.name.function"
       ],
       "settings": {
-        "foreground": "#64BE98"
+        "foreground": "#71D1A8"
       }
     },
     {
@@ -1895,7 +1895,7 @@
         "meta.schema.sql entity.name"
       ],
       "settings": {
-        "foreground": "#CB9581"
+        "foreground": "#E1A691"
       }
     },
     {
@@ -2338,7 +2338,7 @@
         "storage.type.token.java"
       ],
       "settings": {
-        "foreground": "#CB9581"
+        "foreground": "#E1A691"
       }
     },
     {
@@ -2618,7 +2618,7 @@
         "keyword.control.equation.newline.tex"
       ],
       "settings": {
-        "foreground": "#64BE98"
+        "foreground": "#71D1A8"
       }
     },
     {
@@ -2728,10 +2728,10 @@
   ],
   "semanticTokenColors": {
     "selfKeyword": "#8F8A66",
-    "selfTypeKeyword": "#CB9581",
+    "selfTypeKeyword": "#E1A691",
     "lifetime": "#9D86C4",
     "builtinType": "#9E7064",
-    "typeAlias": "#CB9581",
+    "typeAlias": "#E1A691",
     "attribute": "#9D86C4",
     "attributeBracket": "#9D86C4",
     "builtinAttribute": "#9D86C4",
@@ -2759,8 +2759,8 @@
     "generic": "#9D86C4",
     "const": "#8792D8",
     "constParameter": "#8792D8",
-    "union": "#CB9581",
-    "trait": "#CB9581",
+    "union": "#E1A691",
+    "trait": "#E1A691",
     "variable.constant": "#8792D8",
     "variable.static": "#8792D8",
     "enumMember.readonly": "#8792D8",

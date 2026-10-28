@@ -280,7 +280,7 @@
         "meta.return.type entity.name.type"
       ],
       "settings": {
-        "foreground": "#CB9581"
+        "foreground": "#E1A691"
       }
     },
     {
@@ -352,7 +352,7 @@
         "entity.name.function.call"
       ],
       "settings": {
-        "foreground": "#64BE98"
+        "foreground": "#71D1A8"
       }
     },
     {
@@ -429,7 +429,7 @@
         "meta.decorator variable.other.readwrite"
       ],
       "settings": {
-        "foreground": "#64BE98"
+        "foreground": "#71D1A8"
       }
     },
     {
@@ -556,30 +556,30 @@
     }
   ],
   "semanticTokenColors": {
-    "class": "#CB9581",
+    "class": "#E1A691",
     "class.declaration": "#FFBDAA",
     "class.defaultLibrary": "#9E7064",
     "class.builtin": "#9E7064",
-    "interface": "#CB9581",
+    "interface": "#E1A691",
     "interface.declaration": "#FFBDAA",
     "interface.defaultLibrary": "#9E7064",
-    "enum": "#CB9581",
+    "enum": "#E1A691",
     "enum.declaration": "#FFBDAA",
     "enum.defaultLibrary": "#9E7064",
-    "struct": "#CB9581",
+    "struct": "#E1A691",
     "struct.declaration": "#FFBDAA",
     "struct.defaultLibrary": "#9E7064",
-    "type": "#CB9581",
+    "type": "#E1A691",
     "type.declaration": "#FFBDAA",
     "type.defaultLibrary": "#9E7064",
     "type.builtin": "#9E7064",
     "typeParameter": "#9D86C4",
     "typeParameter.declaration": "#9D86C4",
-    "function": "#64BE98",
+    "function": "#71D1A8",
     "function.declaration": "#8BF0C6",
     "function.defaultLibrary": "#4D9376",
     "function.builtin": "#4D9376",
-    "method": "#64BE98",
+    "method": "#71D1A8",
     "method.declaration": "#8BF0C6",
     "method.defaultLibrary": "#4D9376",
     "method.builtin": "#4D9376",
@@ -601,6 +601,6 @@
     },
     "selfParameter": "#8F8A66",
     "clsParameter": "#8F8A66",
-    "*.decorator": "#64BE98"
+    "*.decorator": "#71D1A8"
   }
 }
