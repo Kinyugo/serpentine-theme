@@ -437,5 +437,6 @@
   "serpentine.ownership.projectType": "#BB8E7F",
   "serpentine.ownership.externalType": "#9E7064",
   "serpentine.ownership.localType": "#E1A691",
-  "serpentine.ownership.typeDeclaration": "#FFBDAA"
+  "serpentine.ownership.typeDeclaration": "#FFBDAA",
+  "serpentine.ownership.constant": "#8792D8"
 }

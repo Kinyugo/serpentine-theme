@@ -16,6 +16,7 @@ const THEME = "Serpentine Dark";
 //   unmarked         a name the server says nothing about: the theme shows the this-file step, so other owners need paint
 //   alias            a type alias the server reports as a plain variable: every owner needs the type colour
 //   aliasDeclaration a type alias's definition: the type-declaration colour, no lookup
+//   constant         an ALL-CAPS name the server marks readonly: the constant colour, no lookup
 const PAINT = {
   library: { call: { project: "projectCall" }, type: { project: "projectType" } },
   unmarked: {
@@ -24,6 +25,7 @@ const PAINT = {
   },
   alias: { type: { local: "localType", project: "projectType", external: "externalType" } },
   aliasDeclaration: { type: { local: "typeDeclaration" } },
+  constant: { value: { local: "constant" } },
 };
 
 // Per language: which semantic tokens name something whose owner matters, with their kind and ladder. A candidate may
@@ -90,7 +92,22 @@ const LANGUAGES = {
   typescriptreact: (...context) => ecmascript(...context, { jsx: true }),
   javascript: (...context) => ecmascript(...context, { jsx: true }),
   javascriptreact: (...context) => ecmascript(...context, { jsx: true }),
+  // The HTML server runs the TS service on <script> blocks: constants only (it can't see other script files, so a
+  // lookup would call their functions external).
+  html: (tokens, textOf) => constants(tokens, textOf),
 };
+
+// TS (and the HTML server) mark every `const` binding readonly, so the theme can't tell `BOX_THRESHOLD` from `node`;
+// the name can. ALL-CAPS readonly names are constants by convention, as Pylance marks them in Python.
+const constants = (tokens, textOf) =>
+  tokens
+    .filter(
+      (token) =>
+        ["variable", "property"].includes(token.type) &&
+        token.modifiers.includes("readonly") &&
+        /^_*[A-Z][A-Z0-9_]*$/.test(textOf(token))
+    )
+    .map((token) => ({ token, kind: "constant", ladder: "value" }));
 
 // Names a declaration binds in scope (a member declaration doesn't: `obj.save` is not the `save` declared here).
 const LEXICAL = new Set(["function", "class", "interface", "type", "enum", "namespace", "variable", "parameter"]);
@@ -131,6 +148,7 @@ function ecmascript(tokens, textOf, lineOf, lineCount, { jsx }) {
     const share = shared(textOf(token), token.line, token.char);
     return share ? [{ token, kind: "unmarked", ladder, ...share }] : [];
   });
+  candidates.push(...constants(tokens, textOf));
   if (!jsx) return candidates;
   // `<Button`, `</Card.Header`: an imported component, where `<` can't be a comparison or a type argument.
   for (let line = 0; line < lineCount; line++) {
@@ -219,7 +237,7 @@ function assignsOnlyTypes(tokens, index, lineOf) {
 const INSTALLED = /[\\/](\.?venv|env|site-packages|dist-packages|node_modules|typeshed[^\\/]*|\.tox|\.nox)[\\/]/;
 
 const decorations = Object.fromEntries(
-  ["projectCall", "externalCall", "projectType", "externalType", "localType", "typeDeclaration"].map((name) => [
+  ["projectCall", "externalCall", "projectType", "externalType", "localType", "typeDeclaration", "constant"].map((name) => [
     name,
     vscode.window.createTextEditorDecorationType({ color: new vscode.ThemeColor(`serpentine.ownership.${name}`) }),
   ])
@@ -410,7 +428,7 @@ async function paint(document, isCurrent) {
   const cache = lookups.get(uri);
   const verdicts = await pooled(candidates, 8, async (c) => {
     if (!isCurrent()) return null;
-    if (c.kind === "aliasDeclaration") return "local";
+    if (c.kind === "aliasDeclaration" || c.kind === "constant") return "local";
     if (c.module && (await ownerOf(document, c.module.token, cache, c.module.key)) === "external") return "external";
     return ownerOf(document, c.token, cache, c.key);
   });
