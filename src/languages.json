@@ -1,6 +1,8 @@
 {
   "tokenColors": [
     {
+      // Markup has no declarations: elements read at the external step (R5), as JSX native tags, so attributes and
+      // content lead.
       "name": "HTML/XML tag name",
       "scope": [
         "entity.name.tag.html",
@@ -12,7 +14,7 @@
         "entity.name.tag.other.html"
       ],
       "settings": {
-        "foreground": "#FFBDAA"
+        "foreground": "#9E7064"
       }
     },
     {
@@ -364,10 +366,61 @@
         "keyword.control.type.js",
         "keyword.control.type.ts",
         "keyword.control.type.tsx",
-        "keyword.control.type.jsx"
+        "keyword.control.type.jsx",
+        "keyword.operator.expression.import.js",
+        "keyword.operator.expression.import.ts",
+        "keyword.operator.expression.import.tsx",
+        "keyword.operator.expression.import.jsx"
       ],
       "settings": {
         "foreground": "#6A707C"
+      }
+    },
+    {
+      // `from "./fetch.js"` names a module, as Python's `from linkcheck.fetch` does: module grey-teal, not string cyan.
+      // Static imports and re-exports only (`export default "x"` is meta.export.default: a string); a require() or
+      // import() argument is an ordinary call argument to the grammar.
+      "name": "JS/TS module paths",
+      "scope": [
+        "meta.import.js string.quoted",
+        "meta.import.ts string.quoted",
+        "meta.import.tsx string.quoted",
+        "meta.import.jsx string.quoted",
+        "meta.export.js string.quoted",
+        "meta.export.ts string.quoted",
+        "meta.export.tsx string.quoted",
+        "meta.export.jsx string.quoted",
+        "meta.import-equals.external.js string.quoted",
+        "meta.import-equals.external.ts string.quoted",
+        "meta.import-equals.external.tsx string.quoted",
+        "meta.import-equals.external.jsx string.quoted",
+        "meta.import.js string.quoted punctuation.definition.string.begin",
+        "meta.import.js string.quoted punctuation.definition.string.end",
+        "meta.import.ts string.quoted punctuation.definition.string.begin",
+        "meta.import.ts string.quoted punctuation.definition.string.end",
+        "meta.import.tsx string.quoted punctuation.definition.string.begin",
+        "meta.import.tsx string.quoted punctuation.definition.string.end",
+        "meta.import.jsx string.quoted punctuation.definition.string.begin",
+        "meta.import.jsx string.quoted punctuation.definition.string.end",
+        "meta.export.js string.quoted punctuation.definition.string.begin",
+        "meta.export.js string.quoted punctuation.definition.string.end",
+        "meta.export.ts string.quoted punctuation.definition.string.begin",
+        "meta.export.ts string.quoted punctuation.definition.string.end",
+        "meta.export.tsx string.quoted punctuation.definition.string.begin",
+        "meta.export.tsx string.quoted punctuation.definition.string.end",
+        "meta.export.jsx string.quoted punctuation.definition.string.begin",
+        "meta.export.jsx string.quoted punctuation.definition.string.end",
+        "meta.import-equals.external.js string.quoted punctuation.definition.string.begin",
+        "meta.import-equals.external.js string.quoted punctuation.definition.string.end",
+        "meta.import-equals.external.ts string.quoted punctuation.definition.string.begin",
+        "meta.import-equals.external.ts string.quoted punctuation.definition.string.end",
+        "meta.import-equals.external.tsx string.quoted punctuation.definition.string.begin",
+        "meta.import-equals.external.tsx string.quoted punctuation.definition.string.end",
+        "meta.import-equals.external.jsx string.quoted punctuation.definition.string.begin",
+        "meta.import-equals.external.jsx string.quoted punctuation.definition.string.end"
+      ],
+      "settings": {
+        "foreground": "#839B9D"
       }
     },
     {
@@ -2222,15 +2275,21 @@
       }
     },
     {
+      // `#include <vector>` / `"fetch.hpp"` name a module, as an import path does: grey-teal, as in TS, Go and Python
+      // (v20.4). The delimiters too, as TS module quotes.
       "name": "C/C++ include path",
       "scope": [
         "string.quoted.other.lt-gt.include.c",
         "string.quoted.other.lt-gt.include.cpp",
         "string.quoted.double.include.c",
-        "string.quoted.double.include.cpp"
+        "string.quoted.double.include.cpp",
+        "string.quoted.other.lt-gt.include punctuation.definition.string.begin",
+        "string.quoted.other.lt-gt.include punctuation.definition.string.end",
+        "string.quoted.double.include punctuation.definition.string.begin",
+        "string.quoted.double.include punctuation.definition.string.end"
       ],
       "settings": {
-        "foreground": "#5CC6DB"
+        "foreground": "#839B9D"
       }
     },
     {
@@ -3342,6 +3401,20 @@
     "property.declaration.readonly:typescriptreact": "#B9B9B3",
     "property.declaration.readonly:javascript": "#B9B9B3",
     "property.declaration.readonly:javascriptreact": "#B9B9B3",
+    // Java (jdtls) marks every `final` field and local readonly, `System.out` too: the constants are the ALL-CAPS ones,
+    // which extension.js paints, as in TS.
+    "variable.readonly:java": "#B9B9B3",
+    "property.readonly:java": "#B9B9B3",
+    "property.declaration.readonly:java": "#B9B9B3",
+    // Roslyn (C#) sends its own `constant` type, only for `const` (PascalCase, so no name rule is needed). Without a
+    // rule it falls back to `variable.other.constant`, which the theme keeps foreground for TS `const`.
+    "constant:csharp": "#8792D8",
+    // lib.d.ts globals (`console`, `Math`, `JSON`, `document`) are objects used as modules: Python's module grey-teal.
+    "variable.defaultLibrary:typescript": "#839B9D",
+    "variable.defaultLibrary:typescriptreact": "#839B9D",
+    "variable.defaultLibrary:javascript": "#839B9D",
+    "variable.defaultLibrary:javascriptreact": "#839B9D",
+    "variable.defaultLibrary:html": "#839B9D",
     "enumMember.readonly": "#8792D8",
     "property.declaration.readonly": "#8792D8",
     "tomlTableKey": "#FFBDAA",

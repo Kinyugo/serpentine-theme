@@ -1,0 +1,63 @@
+// Layout for the app, and one class per LinkStatus value
+@use 'sass:map';
+
+$gap: 0.75rem;
+$statuses: (
+  ok: #3a9d5d,
+  redirect: #c48b2a,
+  broken: #d0473f,
+  error: #8a8f98,
+);
+
+@mixin marked($colour) {
+  border-inline-start: 3px solid $colour;
+  padding-inline-start: $gap;
+}
+
+.app {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: $gap * 2;
+
+  header {
+    display: flex;
+    gap: $gap;
+    align-items: center;
+
+    h1 {
+      margin-inline-end: auto;
+    }
+  }
+}
+
+.summary ul {
+  list-style: none;
+  padding: 0;
+
+  li {
+    display: flex;
+    gap: $gap;
+    padding-block: $gap * 0.5;
+
+    &:hover {
+      background: var(--hover);
+    }
+  }
+}
+
+@each $status, $colour in $statuses {
+  .#{$status} {
+    @include marked($colour);
+  }
+}
+
+.pending {
+  color: map.get($statuses, error);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.4;
+  }
+}

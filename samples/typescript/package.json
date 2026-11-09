@@ -1,0 +1,19 @@
+{
+  "name": "linkcheck",
+  "version": "0.1.0",
+  "description": "Check every link in a folder of Markdown files.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "linkcheck": "dist/check.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/check.js ../docs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^7.0.2"
+  }
+}

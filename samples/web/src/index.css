@@ -1,0 +1,68 @@
+/* Page-wide colours and type. `light-dark()` follows the system scheme unless
+   the toggle sets data-scheme on the root element. */
+:root {
+  --text: light-dark(#3d3a42, #c8c6cc);
+  --heading: light-dark(#08060d, #f3f4f6);
+  --bg: light-dark(#ffffff, #16171d);
+  --border: light-dark(#e5e4e7, #2e303a);
+  --hover: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 5%));
+  --accent: #7c5cff;
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'JetBrains Mono', Consolas, monospace;
+
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  font: 16px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-scheme='light'] {
+  color-scheme: light;
+}
+
+:root[data-scheme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  color: var(--heading);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+button {
+  font: inherit;
+  padding: 0.4em 0.9em;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    font-size: 15px;
+  }
+}

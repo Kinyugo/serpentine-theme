@@ -1,0 +1,7 @@
+# Binaries
+/linkcheck
+*.exe
+
+# Test and coverage output
+*.test
+*.out

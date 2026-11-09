@@ -1,0 +1,22 @@
+{
+    "name": "example/linkcheck",
+    "description": "Check every link in a folder of Markdown files.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.3",
+        "ext-curl": "*",
+        "ext-dom": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "Linkcheck\\": "src/"
+        }
+    },
+    "bin": [
+        "bin/linkcheck"
+    ],
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95"
+    }
+}

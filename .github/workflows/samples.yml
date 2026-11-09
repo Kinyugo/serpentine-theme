@@ -1,0 +1,62 @@
+# Build and run every showcase port against samples/docs. A port exits 1 when it finds broken links (the docs have
+# two on purpose), so samples/run-all.sh fails only when a port itself fails.
+name: samples
+
+on:
+  push:
+    paths: ["samples/**"]
+  pull_request:
+    paths: ["samples/**"]
+
+jobs:
+  port:
+    name: ${{ matrix.port }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        port: [python, typescript, javascript, rust, go, java, csharp, c, cpp, php, ruby, elixir]
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.port == 'python'
+        uses: astral-sh/setup-uv@v6
+      - if: contains(fromJSON('["typescript", "javascript"]'), matrix.port)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: matrix.port == 'typescript'
+        run: npm ci
+        working-directory: samples/typescript
+      - if: matrix.port == 'go'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: samples/go/go.mod
+      - if: matrix.port == 'java'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - if: matrix.port == 'csharp'
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - if: contains(fromJSON('["c", "cpp"]'), matrix.port)
+        run: sudo apt-get update && sudo apt-get install -y libcurl4-openssl-dev
+      - if: matrix.port == 'php'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: curl, dom
+      - if: matrix.port == 'ruby'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: true
+          working-directory: samples/ruby
+      - if: matrix.port == 'elixir'
+        uses: erlef/setup-beam@v1
+        with:
+          otp-version: "27"
+          elixir-version: "1.18"
+      - run: samples/run-all.sh ${{ matrix.port }}

@@ -1,0 +1,20 @@
+[project]
+name = "linkcheck"
+version = "0.1.0"
+description = "Check every link in a folder of Markdown files."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+linkcheck = "linkcheck:main"
+
+[build-system]
+requires = ["uv_build>=0.9.5,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 80
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]

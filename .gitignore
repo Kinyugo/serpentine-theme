@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build output: themes/ is generated from src/ by `npm run build`; packages land in dist/
+themes/
+dist/
+*.vsix
+
+# Local captures from scripts/shot.sh and scripts/compare.sh
+screenshots/
+
+# Pre-git copies of src/ per version (history now lives in git tags)
+snapshots/
+
+# Python virtualenvs (scripts/audit/ownership/.venv from setup.sh)
+.venv
+
+# Sandbox package caches (scripts/sandbox/run.sh)
+.cache/

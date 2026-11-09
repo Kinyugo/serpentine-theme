@@ -438,5 +438,10 @@
   "serpentine.ownership.externalType": "#9E7064",
   "serpentine.ownership.localType": "#E1A691",
   "serpentine.ownership.typeDeclaration": "#FFBDAA",
-  "serpentine.ownership.constant": "#8792D8"
+  "serpentine.ownership.constant": "#8792D8",
+  "serpentine.ownership.module": "#839B9D",
+  "serpentine.ownership.parameterDeclaration": "#D3BE67",
+  "serpentine.ownership.parameter": "#AFA46A",
+  "serpentine.ownership.variable": "#B9B9B3",
+  "serpentine.ownership.keyword": "#6A707C"
 }

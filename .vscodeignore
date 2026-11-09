@@ -1,0 +1,15 @@
+.vscode/**
+src/**
+scripts/**
+samples/**
+screenshots/**
+snapshots/**
+docs/**
+dist/**
+*.vsix
+node_modules/**
+package-lock.json
+AGENTS.md
+.gitignore
+.cache/**
+.github/**
