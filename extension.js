@@ -122,6 +122,8 @@ const LANGUAGES = {
     ...constants(tokens, textOf, { readonly: false }),
   ],
 };
+// CUDA (`.cu`, `.cuh`): cpptools serves it as C++.
+LANGUAGES["cuda-cpp"] = LANGUAGES.cpp;
 
 // Servers that send no semantic tokens (Intelephense, ElixirLS) or almost none (Ruby LSP): the names are found in the
 // text, with strings and comments blanked out, and looked up like any other (Elixir's from the source instead: see
@@ -861,7 +863,7 @@ async function paint(document, isCurrent, lastTry) {
   const unknown = UNKNOWN_IS_EXTERNAL.has(document.languageId) ? "external" : null;
   const owner = async (token, key) => (await ownerOf(document, token, cache, key)) ?? unknown;
   // cpptools answers a definition request with nothing while another is in flight: one at a time there.
-  const lanes = ["c", "cpp"].includes(document.languageId) ? 1 : 8;
+  const lanes = ["c", "cpp", "cuda-cpp"].includes(document.languageId) ? 1 : 8;
   const verdicts = await pooled(candidates, lanes, async (c) => {
     if (!isCurrent()) return null;
     if (["aliasDeclaration", "constant", "role"].includes(c.kind)) return "local";
@@ -945,7 +947,7 @@ async function paintWhenReady(document) {
     await paint(document, isCurrent, true);
   }
 }
-const SETTLING = new Set(["rust", "go", "java", "csharp", "c", "cpp"]);
+const SETTLING = new Set(["rust", "go", "java", "csharp", "c", "cpp", "cuda-cpp"]);
 
 // Paint (or check the outline of) a document after `delay` ms, replacing whatever was scheduled for it.
 function schedule(document, delay, work = paintWhenReady) {
@@ -985,7 +987,7 @@ exports.activate = (context) => {
     }, 1000);
   };
   const watcher = vscode.workspace.createFileSystemWatcher(
-    "**/*.{py,ts,tsx,mts,cts,js,jsx,mjs,cjs,rs,go,java,cs,c,h,cc,cpp,cxx,hpp,hh,php,rb,ex,exs}"
+    "**/*.{py,ts,tsx,mts,cts,js,jsx,mjs,cjs,rs,go,java,cs,c,h,cc,cpp,cxx,hpp,hh,cu,cuh,php,rb,ex,exs}"
   );
   context.subscriptions.push(
     log,

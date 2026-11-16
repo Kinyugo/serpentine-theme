@@ -628,3 +628,27 @@ import quotes.
 - Verified (sandbox, stats hook on every port): Rust, Go, Java, C#, C, C++, PHP, Ruby, Elixir verdicts per name;
   Python corpus 0 paint differences.
 - Evidence: screenshots/ports/<lang>/ (v20.4), earlier runs in each folder's `v20.3/`, `v20.4-pre/`.
+
+## v20.5 — CUDA reads as C++
+Reading problem (user): in a `.cu`/`.cuh` file, `#include "convert.cuh"` showed `include` in control-flow magenta
+(the `return` colour) and the path in string cyan, where a `.cpp` file shows furniture slate and a grey-teal module.
+- Cause: VS Code's CUDA grammar (language `cuda-cpp`, built into its C++ extension) is a copy of the C++ grammar with
+  every scope suffixed `.cuda-cpp`. The C/C++ rules named `.c` and `.cpp` scopes only, so CUDA fell through to the
+  generic rules (`keyword.control` is control flow, `string` a literal). Every C++-specific rule missed it, not just
+  includes: `#define`/`#pragma`, template brackets and parameters, `typename`, macro names, `this`, namespaces, member
+  calls (`host.size()` showed the definition step).
+- Each of the 41 `.cpp` scopes now has a `.cuda-cpp` twin, plus `angle-brackets.start.template.definition` (the CUDA
+  copy predates C++'s rename to `begin`). No new colours: inventory unchanged. `scripts/build.js` now fails on a
+  `.cpp` scope without its twin.
+- extension.js runs on `cuda-cpp` as on `cpp` (cpptools serves both): CUDA files get the ownership ladder too.
+- Not changed, recorded: `__global__`/`__shared__`/`__device__` are storage modifiers (furniture slate, like `static`).
+  The grammar scopes `threadIdx`/`blockIdx`/`blockDim` exactly like `int`, so they take the dim type step until a
+  semantic token replaces it; the theme can't tell them apart. Where the two grammars parse differently, colours
+  follow the parse: the C++ grammar misreads a `__global__` signature as a call (CUDA's is right), and the older CUDA
+  copy reads `Span<float> span{...}` as two comparisons.
+- Verified: `textmate.js` on `scripts/audit/fixtures/cuda/convert.cu` against the same text as `.cpp`: every token
+  both grammars parse alike resolves to the same colour. Sandbox, stats hook: the `.cu` file and the same text as
+  `.cpp` give the same verdicts name for name (`Span` project, `fprintf` external, `BLOCK_SIZE` constant).
+  Ownership harness passes; Python corpus 0 paint differences (same lookup counts).
+- Evidence: screenshots/history/v20.5/cuda-before.png, cuda-after.png (TextMate), cuda-ownership.png (with
+  extension.js); control screenshots/probes/cuda-as-cpp.png.

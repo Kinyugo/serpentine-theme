@@ -19,7 +19,7 @@ Read before changing colours:
   TS/JS (`ecmascript`, v19): the server marks nothing but builtins, so every other call/type use (and imported JSX
   tags, found in the text) is looked up and painted project or external; v20: names on import lines take their uses'
   colour, callable parameters/variables their real role, namespace imports and globals like `process` the module
-  colour (`kind: "role"`, no lookup). v20.4: every other language with a server. Rust, Go, Java, C#, C/C++
+  colour (`kind: "role"`, no lookup). v20.4: every other language with a server. Rust, Go, Java, C#, C/C++/CUDA
   (`declaredElsewhere`): call and type tokens the server doesn't mark (`library`/`defaultLibrary`/declaration) are
   looked up. PHP, Ruby (`TEXT_LANGUAGES`: no or few tokens): names found in the text with strings and comments
   masked (`maskedLines`), looked up the same way. Elixir: resolved from the source (`elixirNames`: workspace module
@@ -37,7 +37,8 @@ Read before changing colours:
   csharp, c, cpp, php, ruby, elixir); `python/src/linkcheck/check.py` is the `scripts/compare.sh` image.
   `samples/run-all.sh [port...]` builds and runs them (each prints the same summary); `.github/workflows/samples.yml`
   runs it in CI. Only `sample.sql` and `sample.jsx` remain of the old single-file samples.
-  `scripts/audit/fixtures/coverage.py` — every Python construct, for the token audit.
+  `scripts/audit/fixtures/coverage.py` — every Python construct, for the token audit; `fixtures/cuda/` — a CUDA
+  kernel and header (no showcase port: the sandbox has no CUDA toolkit).
 - `scripts/sandbox/` — Docker image with pinned VS Code, language servers and toolchains (see its Dockerfile);
   `scripts/sandbox/run.sh <command>` runs any capture or audit script in it, with the repo mounted at its own path
   and no network. Use it for every capture and audit: your own VS Code's extensions change what you see. It has every
@@ -163,6 +164,11 @@ Read before changing colours:
 - Intelephense (PHP) and ElixirLS send **no** semantic tokens: TextMate only. Ruby LSP sends few (`class`, `namespace`,
   `method` for receiverless calls such as `attr_reader`s, `parameter`, `variable`, `self` as `variable.defaultLibrary`).
 - Mutable bindings underlined in Rust are rust-analyzer's own default style (`*.mutable`), not the theme.
+- CUDA (`.cu`, `.cuh`, language `cuda-cpp`): VS Code's grammar is an older copy of the C++ one with every scope suffixed
+  `.cuda-cpp`, so each `.cpp` scope in `src/` needs a `.cuda-cpp` twin (v20.5; `build.js` checks). Its own differences:
+  `angle-brackets.start` (not `begin`) on template definitions, `__global__`/`__shared__` as `storage.modifier`, and
+  `threadIdx`/`blockIdx`/`blockDim` scoped as primitive types (as `int`: the theme can't tell them apart). cpptools
+  serves `cuda-cpp` like `cpp` (tokens, definitions).
 - Most grammars dump unclassified keywords in `keyword.other` (C typedef, Rust fn/impl, PHP int/use): base maps it to
   furniture; control flow must be `keyword.control`.
 

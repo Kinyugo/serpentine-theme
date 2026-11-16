@@ -28,6 +28,17 @@ const theme = {
   semanticTokenColors: Object.assign({}, ...parts.map((p) => p.semanticTokenColors ?? {})),
 };
 
+// VS Code's CUDA grammar is a copy of the C++ one with every scope suffixed `.cuda-cpp`: a `.cpp` scope without its
+// twin leaves .cu files on the generic rules (`#include` in control-flow magenta).
+const scopes = new Set(
+  theme.tokenColors.flatMap((rule) => [].concat(rule.scope ?? []).flatMap((s) => s.split(",").map((part) => part.trim())))
+);
+const untwinned = [...scopes].filter((s) => /\.cpp\b/.test(s) && !scopes.has(s.replace(/\.cpp\b/g, ".cuda-cpp")));
+if (untwinned.length) {
+  console.error(`.cpp scopes without a .cuda-cpp twin:\n  ${untwinned.join("\n  ")}`);
+  process.exit(1);
+}
+
 const out = path.join(root, "themes", "serpentine-dark-color-theme.json");
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify(theme, null, 2) + "\n");

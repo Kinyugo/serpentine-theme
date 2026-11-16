@@ -29,8 +29,8 @@ A dark theme built for **reading** code, Python first. The chrome is VS Code's D
 - Pylance (or another server with semantic tokens) for the ownership ladder.
 - Bracket pair colourisation on; brackets fade from light to dark grey with depth.
 
-Also covers TypeScript/JavaScript (JSX/TSX), HTML, CSS/SCSS/Less, Rust, Go, Java, C#, C/C++, PHP, Elixir, shell, SQL,
-JSON, YAML, TOML and Markdown, with the same families: checked against each language's grammar, and against the
+Also covers TypeScript/JavaScript (JSX/TSX), HTML, CSS/SCSS/Less, Rust, Go, Java, C#, C/C++/CUDA, PHP, Elixir, shell,
+SQL, JSON, YAML, TOML and Markdown, with the same families: checked against each language's grammar, and against the
 TypeScript server, rust-analyzer and gopls. Elsewhere ownership comes from the language server alone: rust-analyzer
 dims std and other crates, gopls dims builtins. A small injection grammar gives Elixir's `case`/`cond`/`if`/`with`
 control-flow colour apart from `def`/`do`/`end` (it only refines scopes, so other themes look the same).

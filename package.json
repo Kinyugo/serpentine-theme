@@ -2,7 +2,7 @@
   "name": "serpentine-theme",
   "displayName": "Serpentine",
   "description": "A Python-first dark theme on the Dark Modern chrome. Hue marks meaning, brightness marks ownership (this file, your project, external).",
-  "version": "0.20.4",
+  "version": "0.20.5",
   "publisher": "kinyugo",
   "license": "MIT",
   "repository": {
@@ -36,6 +36,7 @@
     "onLanguage:java",
     "onLanguage:c",
     "onLanguage:cpp",
+    "onLanguage:cuda-cpp",
     "onLanguage:rust",
     "onLanguage:go",
     "onLanguage:csharp",
