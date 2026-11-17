@@ -169,6 +169,11 @@ Read before changing colours:
   `angle-brackets.start` (not `begin`) on template definitions, `__global__`/`__shared__` as `storage.modifier`, and
   `threadIdx`/`blockIdx`/`blockDim` scoped as primitive types (as `int`: the theme can't tell them apart). cpptools
   serves `cuda-cpp` like `cpp` (tokens, definitions).
+- Preprocessor directive scopes differ by grammar: C has one `keyword.control.directive.conditional.c` for every
+  conditional, C++/CUDA/Objective-C one per directive (`directive.endif.cpp`); `pragma`, `undef`, `diagnostic`, `line`
+  have their own everywhere. Hence the generic `keyword.control.directive` rule (v20.6); its only non-directive user is
+  Swift's regex `keyword.control.directive.regexp` (pinned to regex grey). Pragma arguments are
+  `entity.other.attribute-name.pragma.preprocessor`.
 - Most grammars dump unclassified keywords in `keyword.other` (C typedef, Rust fn/impl, PHP int/use): base maps it to
   furniture; control flow must be `keyword.control`.
 

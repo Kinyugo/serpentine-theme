@@ -109,6 +109,19 @@
       }
     },
     {
+      // Preprocessor and compiler directives (`#if`, `#endif`, `#pragma`, `#undef`, `#error`, F# `#nowarn`): furniture,
+      // the `#define` step. Generic on purpose: C scopes every conditional `directive.conditional.c`, but C++, CUDA and
+      // Objective-C give each directive its own (`directive.endif.cpp`), and a missed one fell to keyword.control,
+      // control-flow magenta like `return`. `#include` keeps its import step (languages.json).
+      "name": "Compiler directives",
+      "scope": [
+        "keyword.control.directive"
+      ],
+      "settings": {
+        "foreground": "#747A87"
+      }
+    },
+    {
       "name": "Storage / declaration keyword",
       "scope": [
         "storage",
@@ -460,7 +473,9 @@
       "name": "Annotations (declarative metadata)",
       "scope": [
         "storage.type.annotation",
-        "meta.annotation punctuation.definition.annotation"
+        "meta.annotation punctuation.definition.annotation",
+        // what a `#pragma` asks of the compiler (`once`, `unroll`, `omp parallel for`): a hint, as `#[inline]` is
+        "entity.other.attribute-name.pragma.preprocessor"
       ],
       "settings": {
         "foreground": "#9D86C4"
@@ -519,7 +534,9 @@
       "scope": [
         "keyword.operator.quantifier.regexp",
         "keyword.control.anchor.regexp",
-        "keyword.operator.negation.regexp"
+        "keyword.operator.negation.regexp",
+        // Swift's backtracking verbs `(*ACCEPT)`, `(*FAIL)`: regex plumbing, not a compiler directive
+        "keyword.control.directive.regexp"
       ],
       "settings": {
         "foreground": "#949490"

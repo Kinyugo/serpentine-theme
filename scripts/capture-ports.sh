@@ -38,8 +38,12 @@ for port in "$@"; do
     >"$dump/config.json"
   export FOLDER="$dir" SCREEN=1800x2700 RESIZE= SERPENTINE_OWNERSHIP_STATS="$OUTDIR/stats-$port.json"
   EXTRA_ARGS="--extensionDevelopmentPath=$dump" WAIT="${WAITS[$port]}" scripts/shot.sh "probes/dump-$port" "$dir/${files[0]}"
+  # a stem two files share (fetch.c and fetch.h, index.html and index.css) keeps its extension: fetch-c, fetch-h
+  stems=$(printf '%s\n' "${files[@]##*/}" | sed 's/\.[^.]*$//')
   for f in "${files[@]}"; do
     name=$(basename "$f")
-    WAIT="${WAITS[$port]}" scripts/shot.sh "ports/$port/${name%.*}" "$dir/$f"
+    label=${name%.*}
+    [ "$(grep -cxF "$label" <<<"$stems")" -gt 1 ] && label="$label-${name##*.}"
+    WAIT="${WAITS[$port]}" scripts/shot.sh "ports/$port/$label" "$dir/$f"
   done
 done

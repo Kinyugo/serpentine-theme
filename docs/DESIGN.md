@@ -32,8 +32,8 @@ research notes in RESEARCH.md.
 | cyan | strings | string `#5CC6DB` · docstring `#5E9EAD` (escapes/f-string slots are literal azure) |
 | periwinkle | literals & string machinery | number, f-string `{}`, escapes, string prefixes `f b r rb`, regex `\d \w` and group names `#9AA5E6` · True/None/UPPER_CASE/enum `#8792D8` · css unit `#7A84C4` |
 | magenta | control flow | if/for/return/raise/await/match `#C681B4` · and/or/not/in/is `#9E6A8A` · TODO tags |
-| slate | structure keywords | def/class/lambda/async `#747A87` · import/from/modifiers `#6A707C` (near-grey; module names are grey-teal `#839B9D`, not slate) |
-| purple | meta | dunder, type params, generics, macros, Rust attributes, Java annotations `#9D86C4` |
+| slate | structure keywords | def/class/lambda/async, preprocessor directives (`#define`, `#if`, `#pragma`) `#747A87` · import/from/modifiers `#6A707C` (near-grey; module names are grey-teal `#839B9D`, not slate) |
+| purple | meta | dunder, type params, generics, macros, Rust attributes, Java annotations, what a `#pragma` asks `#9D86C4` |
 | grey | plumbing | fg `#B9B9B3` · operator `#949490` · punctuation `#8E8F90` · ( ) `#808286` · [ ] `#75787E` · { } `#707379` · comment (warm) `#8B8781` |
 Markdown headings: mint ladder h1→h6. JSON keys: gold alternating by depth. Invalid `#F85149`.
 
@@ -635,13 +635,15 @@ Reading problem (user): in a `.cu`/`.cuh` file, `#include "convert.cuh"` showed 
 - Cause: VS Code's CUDA grammar (language `cuda-cpp`, built into its C++ extension) is a copy of the C++ grammar with
   every scope suffixed `.cuda-cpp`. The C/C++ rules named `.c` and `.cpp` scopes only, so CUDA fell through to the
   generic rules (`keyword.control` is control flow, `string` a literal). Every C++-specific rule missed it, not just
-  includes: `#define`/`#pragma`, template brackets and parameters, `typename`, macro names, `this`, namespaces, member
+  includes: `#define`, template brackets and parameters, `typename`, macro names, `this`, namespaces, member
   calls (`host.size()` showed the definition step).
 - Each of the 41 `.cpp` scopes now has a `.cuda-cpp` twin, plus `angle-brackets.start.template.definition` (the CUDA
   copy predates C++'s rename to `begin`). No new colours: inventory unchanged. `scripts/build.js` now fails on a
   `.cpp` scope without its twin.
 - extension.js runs on `cuda-cpp` as on `cpp` (cpptools serves both): CUDA files get the ownership ladder too.
-- Not changed, recorded: `__global__`/`__shared__`/`__device__` are storage modifiers (furniture slate, like `static`).
+- Not changed, recorded: `#pragma`, `#if`/`#ifdef`/`#else`/`#endif`, `#undef`, `#error`, `#line` stay control-flow
+  magenta in C++ and CUDA (the preprocessor rule matches only the C grammar's scopes): fixed in v20.6.
+  `__global__`/`__shared__`/`__device__` are storage modifiers (furniture slate, like `static`).
   The grammar scopes `threadIdx`/`blockIdx`/`blockDim` exactly like `int`, so they take the dim type step until a
   semantic token replaces it; the theme can't tell them apart. Where the two grammars parse differently, colours
   follow the parse: the C++ grammar misreads a `__global__` signature as a call (CUDA's is right), and the older CUDA
@@ -652,3 +654,29 @@ Reading problem (user): in a `.cu`/`.cuh` file, `#include "convert.cuh"` showed 
   Ownership harness passes; Python corpus 0 paint differences (same lookup counts).
 - Evidence: screenshots/history/v20.5/cuda-before.png, cuda-after.png (TextMate), cuda-ownership.png (with
   extension.js); control screenshots/probes/cuda-as-cpp.png.
+
+## v20.6 — preprocessor directives are furniture; `#pragma` says what it asks
+Reading problem (user, in CUDA): `#pragma unroll` showed `pragma` in control-flow magenta, the `return` colour. So
+did every directive but `#define` and `#include` in C++, CUDA and Objective-C, and `#pragma`/`#undef`/`#error`/
+`#warning`/`#line` in C. A loop hint and a header guard read like a branch.
+- Cause: the C/C++ preprocessor rule named the C grammar's scopes, where every conditional is
+  `keyword.control.directive.conditional.c`. C++ (and CUDA's copy, and Objective-C) gives each directive its own
+  (`directive.endif.cpp`, `directive.elif.cpp`), and `pragma`, `undef`, `diagnostic`, `line` have their own in C too.
+  Missed ones fell to `keyword.control`.
+- **Directive keywords** (`#if`/`#ifdef`/`#ifndef`/`#elif`/`#else`/`#endif`, `defined`, `#pragma`, `#undef`,
+  `#error`/`#warning`, `#line`): slate furniture, the `#define` step, through one generic `keyword.control.directive`
+  rule in base.json, so a directive the grammar names later can't fall through. Same rule, same meaning, in
+  Objective-C (whose `#import`/`#include` take it too: no import step there) and F# (`#if`, `#nowarn`, `#light`).
+  `#include` keeps its import step.
+- **What a pragma asks** (`once`, `unroll`, `omp parallel for`, `GCC diagnostic push`, `nv_diag_suppress`): the meta
+  purple of annotations, as C++ `[[nodiscard]]` and Rust `#[inline]`: a hint to the compiler (user chose this over
+  leaving them foreground).
+- Swift's regex backtracking verbs `(*ACCEPT)` (`keyword.control.directive.regexp`, the one non-directive use of the
+  scope) join the regex anchors: operator grey (were magenta).
+- Not changed, recorded: `#elif !defined(X)` parses `defined` as a function call (C++ and CUDA grammars): mint.
+  Predefined macros (`__CUDACC__`, `NDEBUG`) stay foreground where your macros are purple (their own grammar scope).
+  CUDA's grammar leaves the number in `#pragma unroll 4` unscoped. `_Pragma("unroll")` is a call with a string.
+- Verified: `textmate.js` before/after on C, C++ (`.h`), CUDA, Objective-C, F#, Swift: only the tokens above change.
+  No other grammar uses the scopes (built-in, installed and sandbox extensions). Inventory: no new colours.
+- Evidence: screenshots/history/v20.6/directives-before.png, directives-after.png, directives-before-after.png
+  (scripts/audit/fixtures/cuda/directives.cuh).

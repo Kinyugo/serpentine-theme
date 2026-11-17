@@ -2258,17 +2258,9 @@
       }
     },
     {
+      // directive keywords themselves: base.json "Compiler directives"
       "name": "C/C++ preprocessor",
       "scope": [
-        "keyword.control.directive.c",
-        "keyword.control.directive.cpp",
-        "keyword.control.directive.cuda-cpp",
-        "keyword.control.directive.define.c",
-        "keyword.control.directive.define.cpp",
-        "keyword.control.directive.define.cuda-cpp",
-        "keyword.control.directive.conditional.c",
-        "keyword.control.directive.conditional.cpp",
-        "keyword.control.directive.conditional.cuda-cpp",
         "punctuation.definition.directive.c",
         "punctuation.definition.directive.cpp",
         "punctuation.definition.directive.cuda-cpp",
