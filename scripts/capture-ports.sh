@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
-# Usage: scripts/sandbox/run.sh scripts/capture-ports.sh <port>...
-# Captures each showcase port's files into screenshots/ports/<port>/, with the port as the workspace. The first file
-# is also opened with the semantic-token dump (tokens-<port>.json) and every capture records extension.js's verdicts
-# (stats-<port>.json), both in $OUTDIR (default .cache/captures). Run it in the sandbox: it needs the ports' servers.
-set -u
+# Usage: [JOBS=4] scripts/sandbox/run.sh scripts/capture-ports.sh <port>...
+# Captures each showcase port's files into screenshots/ports/<port>/ in ONE warm VS Code session per port (instead
+# of cold-starting VS Code and the language server per file), dumping semantic tokens (tokens-<port>.json) and
+# extension.js verdicts (stats-<port>.json) into $OUTDIR (default .cache/captures). Multiple ports run in parallel
+# up to JOBS (default 1 when given 1 port, 4 when given multiple).
+set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUTDIR="${OUTDIR:-$ROOT/.cache/captures}"
 mkdir -p "$OUTDIR"
 cd "$ROOT"
+
+node "$ROOT/scripts/build.js" >/dev/null
+
 declare -A FILES=(
   [python]="src/linkcheck/check.py src/linkcheck/fetch.py src/linkcheck/parse.py"
   [typescript]="src/check.ts src/fetch.ts src/parse.ts"
@@ -23,27 +27,89 @@ declare -A FILES=(
   [ruby]="lib/linkcheck/check.rb lib/linkcheck/fetch.rb lib/linkcheck/parse.rb"
   [elixir]="lib/linkcheck.ex lib/linkcheck/fetcher.ex lib/linkcheck/parse.ex lib/linkcheck/response.ex"
 )
-# Seconds each server needs in a fresh profile before its colours settle (cpptools is the slowest to first answer).
-declare -A WAITS=([python]=45 [typescript]=40 [javascript]=40 [web]=40 [rust]=150 [go]=60 [java]=120 [csharp]=120
-  [c]=250 [cpp]=250 [php]=60 [ruby]=70 [elixir]=150)
-for port in "$@"; do
-  dir="$ROOT/samples/$port"
+# Max seconds to wait for a port's first file to paint in a fresh profile (subsequent files paint in seconds once warm).
+declare -A WAITS=([python]=60 [typescript]=60 [javascript]=60 [web]=60 [rust]=180 [go]=90 [java]=150 [csharp]=150
+  [c]=300 [cpp]=300 [php]=90 [ruby]=90 [elixir]=60)
+
+capture_port() {
+  local port="$1"
+  local disp_num="$2"
+  local dir="$ROOT/samples/$port"
+  local -a files
   read -r -a files <<<"${FILES[$port]}"
-  quoted=()
-  for f in "${files[@]}"; do quoted+=("\"$dir/$f\""); done
-  # the dump extension, with this port's config, in a copy of its own (ports may be captured in parallel)
-  dump="$OUTDIR/semdump-$port"
-  rm -rf "$dump" && cp -r scripts/audit/semdump "$dump"
-  printf '{"files": [%s], "out": "%s/tokens-%s.json"}\n' "$(IFS=,; echo "${quoted[*]}")" "$OUTDIR" "$port" \
-    >"$dump/config.json"
-  export FOLDER="$dir" SCREEN=1800x2700 RESIZE= SERPENTINE_OWNERSHIP_STATS="$OUTDIR/stats-$port.json"
-  EXTRA_ARGS="--extensionDevelopmentPath=$dump" WAIT="${WAITS[$port]}" scripts/shot.sh "probes/dump-$port" "$dir/${files[0]}"
-  # a stem two files share (fetch.c and fetch.h, index.html and index.css) keeps its extension: fetch-c, fetch-h
-  stems=$(printf '%s\n' "${files[@]##*/}" | sed 's/\.[^.]*$//')
-  for f in "${files[@]}"; do
-    name=$(basename "$f")
-    label=${name%.*}
-    [ "$(grep -cxF "$label" <<<"$stems")" -gt 1 ] && label="$label-${name##*.}"
-    WAIT="${WAITS[$port]}" scripts/shot.sh "ports/$port/$label" "$dir/$f"
+
+  local dump="$OUTDIR/semdump-$port"
+  local done_file="$OUTDIR/done-$port"
+  local stats_file="$OUTDIR/stats-$port.json"
+  rm -rf "$dump" "$done_file" "$stats_file" "$stats_file.requests"
+  cp -r scripts/audit/semdump "$dump"
+
+  local delay=0
+  [ "$port" = "rust" ] && delay=120
+  local wait_first="${WAITS[$port]}"
+
+  python3 -I - "$dir" "$port" "$OUTDIR" "$ROOT/screenshots/ports/$port" "$disp_num" "$delay" "$wait_first" "$done_file" "${files[@]}" <<'PY' >"$dump/config.json"
+import json, os, sys
+dir_, port, outdir, shotdir, disp_num, delay, wait_first, done_file, *files = sys.argv[1:]
+stems = [os.path.splitext(os.path.basename(f))[0] for f in files]
+token_files = []
+shots = []
+no_tokens = {".css", ".scss", ".md", ".php", ".ex", ".exs"}
+no_paint = {".css", ".scss", ".md"}
+for i, f in enumerate(files):
+    full = os.path.join(dir_, f)
+    ext = os.path.splitext(f)[1]
+    base = os.path.basename(f)
+    stem = os.path.splitext(base)[0]
+    label = f"{stem}-{ext.lstrip('.')}" if stems.count(stem) > 1 else stem
+    if ext not in no_tokens:
+        token_files.append(full)
+    shots.append({
+        "file": full,
+        "out": os.path.join(shotdir, f"{label}.png"),
+        "resize": "",
+        "waitForPaint": ext not in no_paint,
+        "wait": int(wait_first) if i == 0 else 45,
+    })
+print(json.dumps({
+    "files": token_files,
+    "out": os.path.join(outdir, f"tokens-{port}.json"),
+    "delay": int(delay),
+    "display": f":{disp_num}",
+    "done": done_file,
+    "shots": shots,
+}, indent=2))
+PY
+
+  local total_timeout=$(( delay + wait_first + ${#files[@]} * 45 + 60 ))
+  FOLDER="$dir" SCREEN=1800x2700 RESIZE= DISPLAY_NUM="$disp_num" SKIP_BUILD=1 \
+    SERPENTINE_OWNERSHIP_STATS="$stats_file" DONE_FILE="$done_file" \
+    EXTRA_ARGS="--extensionDevelopmentPath=$dump" WAIT="$total_timeout" \
+    scripts/shot.sh "ports/$port/session" "$dir/${files[0]}"
+  echo "captured $port (${#files[@]} files)"
+}
+
+JOBS="${JOBS:-4}"
+if [ "$#" -le 1 ] || [ "$JOBS" -le 1 ]; then
+  idx=0
+  for port in "$@"; do
+    capture_port "$port" $(( 10 + idx ))
+    idx=$(( idx + 1 ))
   done
-done
+else
+  pids=()
+  idx=0
+  status=0
+  for port in "$@"; do
+    capture_port "$port" $(( 10 + idx )) &
+    pids+=("$!")
+    idx=$(( idx + 1 ))
+    while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do
+      sleep 0.2
+    done
+  done
+  for pid in "${pids[@]}"; do
+    wait "$pid" || status=1
+  done
+  exit "$status"
+fi

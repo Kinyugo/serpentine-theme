@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# Headless VS Code session that measures the ownership script (extension.js) on real files: Xvfb :9 and an isolated
-# profile, never the desktop. A helper extension drives the session and writes OUT.done when finished.
+# Headless VS Code session that measures the ownership script (extension.js) on real files: Xvfb and an isolated
+# per-run profile, never the desktop. A helper extension drives the session and writes OUT.done when finished.
 #
 #   FOLDER=<workspace> FILES="<file> ..." OUT=<stats.json> scripts/audit/ownership/run.sh
 #
-#   FILES      relative to FOLDER (or absolute); the walker opens each in turn, the scenario uses the first two
-#   EXTENSION  another extension.js to measure (e.g. git show v19.1:extension.js > /tmp/old.js); default the repo's
-#   HELPER     walker (default) | scenario
-#   TIMEOUT    seconds before giving up (default 600)
+#   FILES       relative to FOLDER (or absolute); the walker opens each in turn, the scenario uses the first two
+#   EXTENSION   another extension.js to measure (e.g. git show v19.1:extension.js > /tmp/old.js); default the repo's
+#   HELPER      walker (default) | scenario
+#   TIMEOUT     seconds before giving up (default 600)
+#   DISPLAY_NUM Xvfb display number (default 9; vary when running multiple sessions in parallel)
 #
 # Writes OUT (the stats hook: verdicts and paint times per file), OUT.requests (language-server requests by command)
 # and OUT.done (the helper's report). Compare two runs with compare.py.
@@ -15,8 +16,27 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../../.." && pwd)"
 : "${FOLDER:?workspace folder}" "${FILES:?files to open}" "${OUT:?stats file}"
-UD=/tmp/serpentine-vscode-profile
+DISPLAY_NUM="${DISPLAY_NUM:-9}"
+DISP=":$DISPLAY_NUM"
+UD="$(mktemp -d /tmp/serpentine-vscode-profile.XXXXXX)"
 EXT_ROOT="$ROOT"
+XPID=""
+
+cleanup() {
+  pkill -f "$UD" 2>/dev/null || true
+  for _ in $(seq 1 60); do
+    pgrep -f "$UD" >/dev/null 2>&1 || break
+    sleep 0.05
+  done
+  [ -n "$XPID" ] && kill "$XPID" 2>/dev/null || true
+  rm -rf "$UD"
+  [ "$EXT_ROOT" != "$ROOT" ] && rm -rf "$EXT_ROOT" || true
+}
+trap cleanup EXIT
+
+if [ -z "${SKIP_BUILD:-}" ]; then
+  node "$ROOT/scripts/build.js" >/dev/null
+fi
 if [ -n "${EXTENSION:-}" ]; then
   EXT_ROOT="$(mktemp -d)"
   cp -r "$ROOT/package.json" "$ROOT/themes" "$EXT_ROOT/"
@@ -24,12 +44,14 @@ if [ -n "${EXTENSION:-}" ]; then
 fi
 mkdir -p "$(dirname "$OUT")"
 rm -f "$OUT" "$OUT.requests" "$OUT.done"
-node "$ROOT/scripts/build.js" >/dev/null
 
-Xvfb :9 -screen 0 1600x1000x24 >/dev/null 2>&1 &
+Xvfb "$DISP" -screen 0 1600x1000x24 >/dev/null 2>&1 &
 XPID=$!
-sleep 2
-rm -rf "$UD/User/globalStorage" "$UD/Backups" "$UD/User/workspaceStorage"
+for _ in $(seq 1 100); do
+  [ -S "/tmp/.X11-unix/X$DISPLAY_NUM" ] && break
+  sleep 0.05
+done
+
 mkdir -p "$UD/User/globalStorage"
 echo '{"windowsState":{"lastActiveWindow":{"folder":null,"uiState":{"mode":1,"x":0,"y":0,"width":1600,"height":1000,"zoomLevel":0}},"openedWindows":[]}}' \
   > "$UD/User/globalStorage/storage.json"
@@ -49,15 +71,13 @@ cat > "$UD/User/settings.json" <<J
 }
 J
 FILES_JSON="$(python3 -I -c 'import json, os, sys; print(json.dumps([os.path.join(sys.argv[1], f) for f in sys.argv[2:]]))' "$FOLDER" $FILES)"
-OWNERSHIP_FILES="$FILES_JSON" OWNERSHIP_DONE="$OUT.done" SERPENTINE_OWNERSHIP_STATS="$OUT" DISPLAY=:9 \
+OWNERSHIP_FILES="$FILES_JSON" OWNERSHIP_DONE="$OUT.done" SERPENTINE_OWNERSHIP_STATS="$OUT" DISPLAY="$DISP" \
   code --user-data-dir "$UD" --extensionDevelopmentPath="$EXT_ROOT" --extensionDevelopmentPath="$HERE/${HELPER:-walker}" \
   --disable-workspace-trust -n "$FOLDER" >/dev/null 2>&1 &
-for ((i = 0; i < ${TIMEOUT:-600}; i++)); do
+
+deadline=$(( $(date +%s) + ${TIMEOUT:-600} ))
+while [ "$(date +%s)" -lt "$deadline" ]; do
   [ -f "$OUT.done" ] && break
-  sleep 1
+  sleep 0.2
 done
-pkill -f "[s]erpentine-vscode-profile" || true
-sleep 2
-kill $XPID 2>/dev/null || true
-[ -n "${EXTENSION:-}" ] && rm -rf "$EXT_ROOT"
 [ -f "$OUT.done" ] || { echo "run.sh: timed out after ${TIMEOUT:-600} s" >&2; exit 1; }

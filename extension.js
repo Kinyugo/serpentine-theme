@@ -33,6 +33,7 @@ const PAINT = {
     parameter: { local: "parameter" },
     variable: { local: "variable" },
     keyword: { local: "keyword" },
+    declarationKeyword: { local: "declarationKeyword" },
   },
 };
 
@@ -111,7 +112,17 @@ const LANGUAGES = {
     ...declaredElsewhere(tokens, textOf, lineOf),
     ...goImportQuotes(lineOf, lineCount),
   ],
-  java: (tokens, textOf, lineOf) => [...declaredElsewhere(tokens, textOf, lineOf), ...constants(tokens, textOf)],
+  java: (tokens, textOf, lineOf) => {
+    // jdtls emits Java's `var` keyword as the inferred class/interface token; restore its declaration-keyword colour
+    // directly so it never reads as a type or shares a cache key across variables.
+    const vars = new Set(tokens.filter((token) => SERVER_LADDERS[token.type] === "type" && textOf(token) === "var"));
+    const rest = vars.size ? tokens.filter((token) => !vars.has(token)) : tokens;
+    return [
+      ...[...vars].map((token) => ({ token, kind: "role", ladder: "declarationKeyword" })),
+      ...declaredElsewhere(rest, textOf, lineOf),
+      ...constants(tokens, textOf),
+    ];
+  },
   csharp: (tokens, textOf, lineOf) => declaredElsewhere(tokens, textOf, lineOf),
   c: (tokens, textOf, lineOf) => [
     ...declaredElsewhere(tokens, textOf, lineOf),
@@ -152,6 +163,7 @@ const constants = (tokens, textOf, { readonly = true } = {}) =>
 const SERVER_LADDERS = {
   function: "call",
   method: "call",
+  extensionMethod: "call",
   class: "type",
   struct: "type",
   enum: "type",
@@ -170,8 +182,9 @@ const SERVER_LADDERS = {
 const MARKED = ["declaration", "definition", "library", "defaultLibrary"];
 
 // Every other call and type use is looked up, as in TS. A called member (`obj.name()`, `Type::name`, `p->name`) means
-// what its receiver makes it, so it is looked up where it is; a bare call, and a type however it is qualified
-// (`java.util.List` on an import line, `List` below), means one thing throughout the file.
+// what its receiver makes it, so it is looked up where it is; a bare call or unqualified type means one thing
+// throughout the file, while a qualified type (`std::fmt::Error` vs `crate::Error`) keeps its qualifier in the key so
+// two different modules' types don't collide (import-line types still share the unqualified name below).
 function declaredElsewhere(tokens, textOf, lineOf) {
   // A shared lookup is made where its name first comes up; jdtls answers nothing on an import line, so those go last.
   const imported = (token) => /^\s*(import|using|use)\b/.test(lineOf(token.line));
@@ -179,8 +192,13 @@ function declaredElsewhere(tokens, textOf, lineOf) {
   return ordered.flatMap((token) => {
     const ladder = SERVER_LADDERS[token.type];
     if (!ladder || MARKED.some((modifier) => token.modifiers.includes(modifier))) return [];
-    const member = ladder === "call" && /(\.|::|->)\s*$/.test(lineOf(token.line).slice(0, token.char));
-    const key = member ? undefined : `name\u0000${token.type}\u0000${textOf(token)}`;
+    const prefix = lineOf(token.line).slice(0, token.char);
+    const member = ladder === "call" && /(\.|::|->)\s*$/.test(prefix);
+    const qualifier =
+      ladder === "type" && !imported(token)
+        ? prefix.match(/([A-Za-z_]\w*(?:(?:\.|::)[A-Za-z_]\w*)*)(?:\.|::)\s*$/)?.[1] ?? ""
+        : "";
+    const key = member ? undefined : `name\u0000${token.type}\u0000${qualifier ? `${qualifier}.` : ""}${textOf(token)}`;
     return [{ token, kind: "unmarked", ladder, key }];
   });
 }
@@ -191,9 +209,20 @@ function goImportQuotes(lineOf, lineCount) {
   let block = false;
   for (let line = 0; line < lineCount; line++) {
     const text = lineOf(line);
-    if (/^import\s*\($/.test(text.trim())) block = true;
-    else if (block && text.trim() === ")") block = false;
-    if (!block && !/^import\s+(\w+\s+)?"/.test(text)) continue;
+    const trimmed = text.trim();
+    if (/^import\s*\(\s*(\/\/.*)?$/.test(trimmed)) {
+      block = true;
+      continue;
+    }
+    if (block && /^\)/.test(trimmed)) {
+      block = false;
+      continue;
+    }
+    if (block) {
+      if (/^\/\//.test(trimmed)) continue;
+    } else if (!/^import\s+(?:[.\w]+\s+)?"/.test(trimmed)) {
+      continue;
+    }
     const open = text.indexOf('"');
     const close = open < 0 ? -1 : text.indexOf('"', open + 1);
     if (close < 0) continue;
@@ -204,15 +233,28 @@ function goImportQuotes(lineOf, lineCount) {
   return quotes;
 }
 
-// Each line with its comments and string contents blanked to spaces (same length, so columns still match), keeping
-// the code inside interpolation (`#{...}`, `{$...}`). `syntax`: line comment openers, block comment [open, close]
-// pairs, quotes, the interpolation opener, and a pattern for literals with chosen delimiters (`~r/.../`, `%w[...]`).
+// Each line with its comments, strings, heredocs and regexes blanked to spaces (same length, so columns still match),
+// keeping the code inside interpolation (`#{...}`, `{$...}`).
 const DELIMITER_PAIRS = { "(": ")", "[": "]", "{": "}", "<": ">" };
+const REGEX_BEFORE = /(?:^|[([{,;=!&:?\~^+\-*%<>]|\b(?:when|if|unless|while|until|and|or|not|return|match|scan|sub|gsub|split|grep))\s*$/;
+function hasClosingSlash(text, start) {
+  for (let i = start; i < text.length; i++) {
+    if (text[i] === "\\") i++;
+    else if (text[i] === "/") return true;
+  }
+  return false;
+}
 function maskedLines(lineOf, lineCount, syntax) {
   const masked = [];
   let inside = null; // { close, string } while in a block comment or a string
+  const heredocs = []; // pending heredoc closing tags in order
   for (let line = 0; line < lineCount; line++) {
     const text = lineOf(line);
+    if (heredocs.length) {
+      if (new RegExp(`^\\s*${heredocs[0]};?\\s*$`).test(text)) heredocs.shift();
+      masked.push(" ".repeat(text.length));
+      continue;
+    }
     let out = "";
     let i = 0;
     while (i < text.length) {
@@ -244,6 +286,32 @@ function maskedLines(lineOf, lineCount, syntax) {
         out += " ".repeat(rest.length);
         break;
       }
+      // Elixir/Ruby character literals (`?"`, `?'`, `?#`, `?\n`): never open a string or comment.
+      if (
+        syntax.charLiteral &&
+        text[i] === "?" &&
+        (i === 0 || !/[\w?!)}\]]/.test(text[i - 1])) &&
+        i + 1 < text.length &&
+        !/\s/.test(text[i + 1])
+      ) {
+        const len = text[i + 1] === "\\" && i + 2 < text.length ? 3 : 2;
+        out += " ".repeat(len);
+        i += len;
+        continue;
+      }
+      const heredoc = syntax.heredoc && rest.match(syntax.heredoc);
+      if (heredoc) {
+        heredocs.push(heredoc[1]);
+        out += " ".repeat(heredoc[0].length);
+        i += heredoc[0].length;
+        continue;
+      }
+      if (syntax.regex && text[i] === "/" && REGEX_BEFORE.test(text.slice(0, i)) && hasClosingSlash(text, i + 1)) {
+        inside = { close: "/", string: true };
+        out += " ";
+        i++;
+        continue;
+      }
       const block = syntax.blockComments.find(([open]) => rest.startsWith(open));
       const literal = syntax.literal && (i === 0 || !/\w/.test(text[i - 1])) && rest.match(syntax.literal);
       const quote = syntax.quotes.find((q) => rest.startsWith(q));
@@ -265,13 +333,22 @@ function maskedLines(lineOf, lineCount, syntax) {
   return masked;
 }
 
-const PHP_SYNTAX = { lineComments: ["//", "#"], blockComments: [["/*", "*/"]], quotes: ['"', "'"], interpolation: "{$" };
+const PHP_SYNTAX = {
+  lineComments: ["//", "#"],
+  blockComments: [["/*", "*/"]],
+  quotes: ['"', "'"],
+  interpolation: "{$",
+  heredoc: /^<<<\s*['"]?([A-Za-z_]\w*)['"]?/,
+};
 const RUBY_SYNTAX = {
   lineComments: ["#"],
   blockComments: [["=begin", "=end"]],
   quotes: ['"', "'", "`"],
   interpolation: "#{",
   literal: /^%[qQwWiIrsx]?[([{<|!/]/,
+  charLiteral: true,
+  regex: true,
+  heredoc: /^<<[-~]?['"]?([A-Za-z_]\w*)['"]?/,
 };
 const ELIXIR_SYNTAX = {
   lineComments: ["#"],
@@ -279,6 +356,7 @@ const ELIXIR_SYNTAX = {
   quotes: ['"""', "'''", '"', "'"],
   interpolation: "#{",
   literal: /^~[a-zA-Z]+[([{<|"'/]/,
+  charLiteral: true,
 };
 
 // A candidate found in the text: the name starts at `char` on `line`.
@@ -372,19 +450,40 @@ function elixirDefinitions(lines) {
 }
 
 // Every module the workspace defines (dependencies and builds aside), read once and dropped when an Elixir file
-// changes. ElixirLS can place neither the standard library (it ships no sources) nor anything before its first build.
+// changes. Prefers open unsaved buffers over disk. ElixirLS can place neither the standard library (it ships no
+// sources) nor anything before its first build.
 let elixirWorkspace = null;
 function elixirIndex() {
   elixirWorkspace ??= (async () => {
     const index = new Map();
+    const openDocs = new Map(
+      vscode.workspace.textDocuments
+        .filter((d) => d.uri.scheme === "file" && /\.exs?$/.test(d.uri.fsPath))
+        .map((d) => [d.uri.toString(), d])
+    );
     const files = await vscode.workspace.findFiles("**/*.{ex,exs}", "**/{deps,_build,node_modules,.elixir_ls}/**");
     for (const uri of files) {
-      const text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
-      const lines = maskedLines((line) => text.split("\n")[line], text.split("\n").length, ELIXIR_SYNTAX);
+      const open = openDocs.get(uri.toString());
+      let lines;
+      if (open) {
+        lines = maskedLines((line) => open.lineAt(line).text, open.lineCount, ELIXIR_SYNTAX);
+      } else {
+        let text;
+        try {
+          text = new TextDecoder().decode(await vscode.workspace.fs.readFile(uri));
+        } catch {
+          continue;
+        }
+        const raw = text.split(/\r?\n/);
+        lines = maskedLines((line) => raw[line], raw.length, ELIXIR_SYNTAX);
+      }
       for (const [name, functions] of elixirDefinitions(lines).modules) index.set(name, functions);
     }
     return index;
-  })();
+  })().catch(() => {
+    elixirWorkspace = null;
+    return new Map();
+  });
   return elixirWorkspace;
 }
 
@@ -417,14 +516,21 @@ async function elixirNames(lines) {
   const names = [];
   lines.forEach((text, line) => {
     if (/^\s*(alias|import|require|use)\s/.test(text)) return;
+    const typespec = /^\s*@(spec|callback|type|typep|opaque)\b/.test(text);
     for (const m of text.matchAll(/\b([A-Z]\w*(?:\.[A-Z]\w*)*)\.([a-z_]\w*[!?]?)/g)) {
-      const candidate = named(line, m.index + m[1].length + 1, m[2], "unmarked", "call");
+      const candidate = named(
+        line,
+        m.index + m[1].length + 1,
+        m[2],
+        typespec ? "alias" : "unmarked",
+        typespec ? "type" : "call"
+      );
       names.push({ ...candidate, owner: moduleOwner(resolve(m[1])) });
     }
     for (const m of text.matchAll(/(?<![.\w:@%])([a-z_]\w*[!?]?)(?=\()/g)) {
       const before = text.slice(0, m.index);
       if (ELIXIR_WORDS.has(m[1]) || /\b(def|defp|defmacro|defmacrop|defguard)\s+$/.test(before)) continue;
-      if (/^\s*@(spec|callback|type|typep|opaque)\b/.test(text) && /(::\s*|^\s*@\w+\s+)$/.test(before)) continue;
+      if (typespec && /(::\s*|^\s*@\w+\s+)$/.test(before)) continue;
       const from = imports.map(resolve).find((module) => index.get(module)?.has(m[1]));
       const owner = here.functions.has(m[1]) ? "local" : from ? moduleOwner(from) : "external";
       names.push({ ...named(line, m.index, m[1], "unmarked", "call"), owner });
@@ -521,6 +627,17 @@ function ecmascript(tokens, textOf, lineOf, lineCount, { jsx }) {
 // they are here: every name whose declarations are all callable values takes its parameter or variable colour. A
 // declaration is a function when it says `function`, or assigns an arrow or function expression.
 const FUNCTION_VALUE = /^\s*(?::.*?)?(?<![=!<>])=(?![=>])\s*(?:async\s+)?(?:function\b|\(|<|[A-Za-z_$][\w$]*\s*=>)/;
+function isVariableBinding(lineOf, token) {
+  const before = lineOf(token.line).slice(0, token.char);
+  if (/\b(const|let|var)\s+[^=]*$/.test(before)) return true;
+  if (!/^\s*$/.test(before)) return false;
+  for (let line = token.line - 1; line >= Math.max(0, token.line - 20); line--) {
+    const text = lineOf(line);
+    if (/\b(const|let|var)\s*[{[]/.test(text)) return true;
+    if (/[;)=>]|\bfunction\b/.test(text)) return false;
+  }
+  return false;
+}
 function callableValues(tokens, textOf, lineOf, lineCount) {
   const roles = new Map();
   for (const token of tokens) {
@@ -529,9 +646,11 @@ function callableValues(tokens, textOf, lineOf, lineCount) {
     // `const f =` with the value on the next line
     const nextLine = token.line + 1 < lineCount ? lineOf(token.line + 1) : "";
     const after = `${lineOf(token.line).slice(token.char + token.length)} ${nextLine}`;
-    const role = /\bfunction\*?\s*$/.test(before) || FUNCTION_VALUE.test(after)
-      ? null
-      : /\b(const|let|var)\s+[^=]*$/.test(before) ? "variable" : "parameter";
+    const variable = isVariableBinding(lineOf, token);
+    const role =
+      /\bfunction\*?\s*$/.test(before) || (variable && FUNCTION_VALUE.test(after))
+        ? null
+        : variable ? "variable" : "parameter";
     roles.set(textOf(token), roles.has(textOf(token)) && roles.get(textOf(token)) !== role ? null : role);
   }
   return tokens.flatMap((token) => {
@@ -560,16 +679,39 @@ function moduleObjects(tokens, textOf, lineOf, bindings, declared) {
 // What a JS/TS file's import statements bind (and the lines they take): `import X from "m"` → X: "m#default",
 // `import { a as b } from "m"` → b: "m#a", `import * as ns from "m"` → ns: "m#*" (`type` imports alike). Also where
 // each bound name is written (`importNames`, with the name it binds: both `a` and `b` in `a as b`).
-const IMPORT_WORDS = new Set(["import", "type", "typeof", "as", "from"]);
+// Strip a trailing `//` comment outside string quotes (preserves URL imports like `"https://..."`).
+function stripLineComment(text) {
+  let quote = null;
+  for (let i = 0; i < text.length; i++) {
+    if (quote) {
+      if (text[i] === "\\") i++;
+      else if (text[i] === quote) quote = null;
+    } else if (text[i] === '"' || text[i] === "'") {
+      quote = text[i];
+    } else if (text[i] === "/" && text[i + 1] === "/") {
+      return text.slice(0, i);
+    }
+  }
+  return text;
+}
+
+const IMPORT_WORDS = new Set(["import", "type", "typeof", "as", "from", "default"]);
 function esImportBindings(lineOf, lineCount) {
   const bindings = new Map();
   const importLines = new Set();
   for (let line = 0; line < lineCount; line++) {
     if (!/^\s*import[\s{*]/.test(lineOf(line))) continue;
     importLines.add(line);
-    let statement = lineOf(line).replace(/\/\/.*/, "");
-    while (/\{[^}]*$/.test(statement) && line + 1 < lineCount) {
-      statement = `${statement} ${lineOf(++line).replace(/\/\/.*/, "")}`;
+    let statement = stripLineComment(lineOf(line));
+    while (
+      line + 1 < lineCount &&
+      !/^\s*import\s*["']/.test(statement) &&
+      !/=/.test(statement) &&
+      (/\{[^}]*$/.test(statement) ||
+        (!/\bfrom\s*["']/.test(statement) &&
+          (/^\s*from\s*["']/.test(lineOf(line + 1)) || /^\s*import(?:\s+type)?\s*$/.test(statement))))
+    ) {
+      statement = `${statement} ${stripLineComment(lineOf(++line))}`;
       importLines.add(line);
     }
     const from = statement.match(/^\s*import\s+(?:type\s+)?(.*?)\s*\bfrom\s*["']([^"']*)["']/);
@@ -587,11 +729,11 @@ function esImportBindings(lineOf, lineCount) {
   }
   const importNames = [];
   for (const line of importLines) {
-    const clause = lineOf(line).replace(/\/\/.*/, "").split(/\bfrom\s*["']/)[0];
+    const clause = stripLineComment(lineOf(line)).split(/\bfrom\s*["']/)[0];
     for (const word of clause.matchAll(/([A-Za-z_$][\w$]*)(\s+as\s+)([A-Za-z_$][\w$]*)|[A-Za-z_$][\w$]*/g)) {
       const names = word[1]
         ? [
-            { char: word.index, name: word[1], local: word[3] },
+            ...(IMPORT_WORDS.has(word[1]) ? [] : [{ char: word.index, name: word[1], local: word[3] }]),
             { char: word.index + word[1].length + word[2].length, name: word[3], local: word[3] },
           ]
         : IMPORT_WORDS.has(word[0]) ? [] : [{ char: word.index, name: word[0], local: word[0] }];
@@ -643,10 +785,23 @@ function assignsOnlyTypes(tokens, index, lineOf) {
 }
 
 // Path segments that mean "installed here, not written here", even inside a workspace folder.
-// Also other ecosystems' dependency and build folders: PHP's and Go's `vendor`, Elixir's `deps` and `_build`, Cargo's
-// `target`, Bundler's `.bundle`.
-const INSTALLED =
-  /[\\/](\.?venv|env|site-packages|dist-packages|node_modules|typeshed[^\\/]*|\.tox|\.nox|vendor|deps|_build|target|\.bundle)[\\/]/;
+// Virtualenvs named `env/` are already caught by `site-packages`/`dist-packages`; ecosystem build/dep folders
+// (`vendor`, `deps`, `_build`, `target`) are scoped to their languages so a project's own `src/env/` or `target/`
+// isn't hidden in other languages.
+const INSTALLED = /[\\/](\.?venv|site-packages|dist-packages|node_modules|typeshed[^\\/]*|\.tox|\.nox|\.bundle)[\\/]/;
+const ECOSYSTEM_INSTALLED = {
+  go: /[\\/]vendor[\\/]/,
+  php: /[\\/]vendor[\\/]/,
+  ruby: /[\\/]vendor[\\/]/,
+  elixir: /[\\/](deps|_build)[\\/]/,
+  rust: /[\\/]target[\\/]/,
+  java: /[\\/]target[\\/]/,
+};
+const EXT_ECOSYSTEM = { go: "go", php: "php", rb: "ruby", ex: "elixir", exs: "elixir", rs: "rust", java: "java" };
+function isInstalled(fsPath, languageId) {
+  const eco = languageId ?? EXT_ECOSYSTEM[fsPath.split(".").at(-1)];
+  return INSTALLED.test(fsPath) || Boolean(ECOSYSTEM_INSTALLED[eco]?.test(fsPath));
+}
 
 const decorations = Object.fromEntries(
   [
@@ -662,6 +817,7 @@ const decorations = Object.fromEntries(
     "parameter",
     "variable",
     "keyword",
+    "declarationKeyword",
   ].map((name) => [
     name,
     vscode.window.createTextEditorDecorationType({ color: new vscode.ThemeColor(`serpentine.ownership.${name}`) }),
@@ -682,15 +838,32 @@ const painted = new Map();
 const generations = new Map();
 const outlines = new Map();
 const pending = new Map();
+const settled = new Set();
 const log = vscode.window.createOutputChannel("Serpentine Ownership");
 
-// Every language server request goes through here, counted for the stats hook (written as they happen, since some
-// work, like checking a hidden document's outline, paints nothing).
+// Every language server request goes through here, counted for the stats hook. Writes are debounced (50 ms) and
+// flushed alongside `writeStats` and on disposal so audits don't pay thousands of synchronous disk writes while still
+// capturing non-painting work (like hidden outline checks).
 const requests = {};
+let requestsTimer;
+let statsCache = null;
+let statsCacheFile = null;
+function writeAtomic(file, content) {
+  const tmp = `${file}.${process.pid}.tmp`;
+  fs.writeFileSync(tmp, content);
+  fs.renameSync(tmp, file);
+}
+function flushRequests() {
+  clearTimeout(requestsTimer);
+  requestsTimer = undefined;
+  const file = process.env.SERPENTINE_OWNERSHIP_STATS;
+  if (file) writeAtomic(`${file}.requests`, JSON.stringify(requests));
+}
 function request(command, ...args) {
   requests[command] = (requests[command] ?? 0) + 1;
-  const file = process.env.SERPENTINE_OWNERSHIP_STATS;
-  if (file) fs.writeFileSync(`${file}.requests`, JSON.stringify(requests));
+  if (process.env.SERPENTINE_OWNERSHIP_STATS && !requestsTimer) {
+    requestsTimer = setTimeout(flushRequests, 50);
+  }
   return vscode.commands.executeCommand(command, ...args);
 }
 
@@ -712,7 +885,9 @@ function enabled() {
 function ownerOfUri(target, document) {
   if (target.toString() === document.uri.toString()) return "local";
   const project =
-    target.scheme === "file" && !INSTALLED.test(target.fsPath) && vscode.workspace.getWorkspaceFolder(target) !== undefined;
+    target.scheme === "file" &&
+    !isInstalled(target.fsPath, document.languageId) &&
+    vscode.workspace.getWorkspaceFolder(target) !== undefined;
   return project ? "project" : "external";
 }
 
@@ -732,7 +907,7 @@ async function semanticTokens(uri) {
       char,
       length,
       type: legend.tokenTypes[typeIndex],
-      modifiers: legend.tokenModifiers.filter((_, bit) => modifierBits & (1 << bit)),
+      modifiers: legend.tokenModifiers.filter((_, bit) => Math.floor(modifierBits / 2 ** bit) % 2),
     });
   }
   return decoded;
@@ -759,7 +934,10 @@ function ownerOf(document, token, cache, key = `${document.lineAt(token.line).te
         const verdicts = targets.map((target) => ownerOfUri(target, document));
         return NEAREST.find((owner) => verdicts.includes(owner)) ?? null;
       },
-      () => null
+      () => {
+        if (cache.get(key) === entry) cache.delete(key);
+        return null;
+      }
     );
   }
   cache.set(key, entry);
@@ -872,17 +1050,20 @@ async function paint(document, isCurrent, lastTry) {
     return owner(c.token, c.key);
   });
   // Most lookups found nothing: the server is still indexing. Forget the empty answers and try again.
-  const lookedUp = candidates.filter((c) => !["aliasDeclaration", "constant", "role"].includes(c.kind) && c.owner === undefined);
-  const unanswered = lookedUp.filter((c) => verdicts[candidates.indexOf(c)] === null).length;
-  if (unknown === null && lookedUp.length && unanswered > lookedUp.length / 2 && !lastTry) {
+  let lookedUpCount = 0;
+  const unanswered = [];
+  candidates.forEach((c, index) => {
+    if (["aliasDeclaration", "constant", "role"].includes(c.kind) || c.owner !== undefined) return;
+    lookedUpCount++;
+    if (verdicts[index] === null) unanswered.push(c);
+  });
+  if (unknown === null && lookedUpCount && unanswered.length > lookedUpCount / 2 && !lastTry) {
     candidates.forEach((c) => cache.delete(c.key ?? `${lineOf(c.token.line)}\u0000${c.token.char}`));
     return false;
   }
   // An unanswered lookup isn't kept: the next paint (servers settling, an edit) asks again.
   if (unknown === null) {
-    lookedUp
-      .filter((c) => verdicts[candidates.indexOf(c)] === null)
-      .forEach((c) => cache.delete(c.key ?? `${lineOf(c.token.line)}\u0000${c.token.char}`));
+    unanswered.forEach((c) => cache.delete(c.key ?? `${lineOf(c.token.line)}\u0000${c.token.char}`));
   }
   for (const key of cache.keys()) {
     if (cache.size <= candidates.length + LOOKUP_SLACK) break;
@@ -907,13 +1088,17 @@ async function paint(document, isCurrent, lastTry) {
 }
 
 // Audit hook: with SERPENTINE_OWNERSHIP_STATS=<file>, record what was classified and how long it took.
+// Keeps the object in memory (seeded from disk once per path) to avoid O(files^2) read-parse-rewrite I/O on walks.
 function writeStats(document, candidates, verdicts, textOf, ms, targetsOf) {
   const file = process.env.SERPENTINE_OWNERSHIP_STATS;
   if (!file) return;
-  const stats = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
-  stats[document.uri.fsPath] = {
+  if (statsCacheFile !== file) {
+    statsCacheFile = file;
+    statsCache = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {};
+  }
+  statsCache[document.uri.fsPath] = {
     ms,
-    paints: [...(stats[document.uri.fsPath]?.paints ?? []), ms],
+    paints: [...(statsCache[document.uri.fsPath]?.paints ?? []), ms],
     names: candidates.map((c, index) => ({
       line: c.token.line + 1,
       text: textOf(c.token),
@@ -924,7 +1109,8 @@ function writeStats(document, candidates, verdicts, textOf, ms, targetsOf) {
       targets: targetsOf(c).map((target) => target.replace(/^file:\/\/.*\/samples\//, "samples/")),
     })),
   };
-  fs.writeFileSync(file, JSON.stringify(stats, null, 1));
+  writeAtomic(file, JSON.stringify(statsCache, null, 1));
+  flushRequests();
 }
 
 // Pylance answers with no tokens until its first analysis finishes, so retry a fresh document for up to a minute.
@@ -939,8 +1125,9 @@ async function paintWhenReady(document) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
   // rust-analyzer and Roslyn send tokens before their project has loaded (library names arrive as plain variables
-  // or unresolved): paint again as they settle. Unchanged names keep their cached lookups.
-  if (!SETTLING.has(document.languageId)) return;
+  // or unresolved): paint again as they settle on first open. Subsequent edits skip the settling loop.
+  if (!SETTLING.has(document.languageId) || settled.has(uri)) return;
+  settled.add(uri);
   for (const delay of [5000, 15000, 40000]) {
     await new Promise((resolve) => setTimeout(resolve, delay));
     if (!isCurrent() || !editorsOf(document).length) return;
@@ -963,6 +1150,13 @@ function repaint(uris) {
   visibleDocuments().forEach((document) => uris.has(document.uri.toString()) && schedule(document, 0));
 }
 
+// Elixir resolves from source rather than `lookups`, so module changes repaint visible Elixir tabs directly.
+function repaintElixir(excludeUri) {
+  visibleDocuments().forEach((document) => {
+    if (document.languageId === "elixir" && document.uri.toString() !== excludeUri) schedule(document, 0);
+  });
+}
+
 // An edited document nobody is looking at: if its definitions changed, repaint the visible ones that point into it.
 async function checkOutline(document) {
   if (await definitionsChanged(document, true)) repaint(forget(new Set([document.uri.toString()])));
@@ -973,28 +1167,47 @@ exports.activate = (context) => {
   // Files changed on disk while not open here (git checkout, another tool). Open ones arrive as edits, and a save
   // changes no text, so saving costs nothing.
   const changed = new Set();
+  let elixirDirty = false;
   let flush;
   const onDiskChange = (uri) => {
     const key = uri.toString();
     const open = vscode.workspace.textDocuments.some((document) => document.uri.toString() === key);
-    if (/\.exs?$/.test(uri.fsPath)) elixirWorkspace = null;
-    if (open || INSTALLED.test(uri.fsPath)) return;
+    if (open || isInstalled(uri.fsPath)) return;
+    if (/\.exs?$/.test(uri.fsPath)) {
+      elixirWorkspace = null;
+      elixirDirty = true;
+    }
     changed.add(key);
     clearTimeout(flush);
     flush = setTimeout(() => {
       repaint(forget(changed));
       changed.clear();
+      if (elixirDirty) {
+        elixirDirty = false;
+        repaintElixir();
+      }
     }, 1000);
   };
   const watcher = vscode.workspace.createFileSystemWatcher(
-    "**/*.{py,ts,tsx,mts,cts,js,jsx,mjs,cjs,rs,go,java,cs,c,h,cc,cpp,cxx,hpp,hh,cu,cuh,php,rb,ex,exs}"
+    "**/*.{py,pyi,ts,tsx,mts,cts,js,jsx,mjs,cjs,rs,go,java,cs,c,h,cc,cpp,cxx,hpp,hh,hxx,inl,cu,cuh,php,rb,ex,exs}"
   );
   context.subscriptions.push(
     log,
     ...Object.values(decorations),
     watcher,
+    watcher.onDidCreate(onDiskChange),
     watcher.onDidChange(onDiskChange),
     watcher.onDidDelete(onDiskChange),
+    {
+      dispose() {
+        flushRequests();
+        clearTimeout(flush);
+        pending.forEach(clearTimeout);
+        pending.clear();
+        generations.clear();
+        settled.clear();
+      },
+    },
     // A tab coming back is a new editor without decorations: reapply the last result if the text hasn't changed since.
     vscode.window.onDidChangeVisibleTextEditors((editors) =>
       editors.forEach((editor) => {
@@ -1008,14 +1221,25 @@ exports.activate = (context) => {
     vscode.workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
       const language = LANGUAGES[document.languageId] ?? TEXT_LANGUAGES[document.languageId];
       if (!contentChanges.length || !language || document.uri.scheme !== "file") return;
-      if (document.languageId === "elixir") elixirWorkspace = null;
+      if (document.languageId === "elixir") {
+        elixirWorkspace = null;
+        if (editorsOf(document).length) {
+          schedule(document, 500, async (doc) => {
+            await paintWhenReady(doc);
+            repaintElixir(doc.uri.toString());
+          });
+        } else {
+          schedule(document, 500, () => repaintElixir());
+        }
+        return;
+      }
       if (editorsOf(document).length) schedule(document, 500);
       else schedule(document, 500, checkOutline);
     }),
     vscode.workspace.onDidCloseTextDocument((document) => {
       const uri = document.uri.toString();
       clearTimeout(pending.get(uri));
-      for (const state of [pending, lookups, painted, generations, outlines]) state.delete(uri);
+      for (const state of [pending, lookups, painted, generations, outlines, settled]) state.delete(uri);
     }),
     vscode.window.onDidChangeActiveColorTheme(repaintAll),
     vscode.workspace.onDidChangeConfiguration((event) => {

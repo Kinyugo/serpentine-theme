@@ -8,7 +8,12 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function painted(file) {
   const stats = process.env.SERPENTINE_OWNERSHIP_STATS;
-  return fs.existsSync(stats) && file in JSON.parse(fs.readFileSync(stats, "utf8"));
+  if (!stats || !fs.existsSync(stats)) return false;
+  try {
+    return file in JSON.parse(fs.readFileSync(stats, "utf8"));
+  } catch {
+    return false;
+  }
 }
 
 exports.activate = async () => {

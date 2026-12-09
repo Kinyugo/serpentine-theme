@@ -124,11 +124,15 @@
       }
     },
     {
-      "name": "Parameters",
-      "scope": [
-        "variable.parameter.function.language.python",
-        "variable.parameter.function-call.python"
-      ],
+      "name": "Parameter declarations (before Pylance loads)",
+      "scope": "variable.parameter.function.language.python",
+      "settings": {
+        "foreground": "#D3BE67"
+      }
+    },
+    {
+      "name": "Keyword-argument names at call sites",
+      "scope": "variable.parameter.function-call.python",
       "settings": {
         "foreground": "#AFA46A"
       }
@@ -194,7 +198,6 @@
     {
       "name": "Numbers",
       "scope": [
-        "constant.numeric",
         "storage.type.number.python",
         "storage.type.imaginary.number.python"
       ],
@@ -262,7 +265,6 @@
     {
       "name": "Docstrings",
       "scope": [
-        "string.quoted.docstring",
         "string.quoted.docstring constant.character.escape.python",
         "string.quoted.docstring constant.character.format.placeholder.other.python",
         "string.quoted.docstring storage.type.string.python"
@@ -274,7 +276,6 @@
     {
       "name": "Regex body",
       "scope": [
-        "string.regexp",
         "string.regexp.quoted.single.python",
         "string.regexp.quoted.multi.python",
         "source.regexp.python"
@@ -307,15 +308,14 @@
       }
     },
     {
-      "name": "Regex lookaround / conditional / negation operators",
+      "name": "Regex lookaround / conditional operators",
       "scope": [
         "keyword.operator.lookahead.regexp",
         "keyword.operator.lookahead.negative.regexp",
         "keyword.operator.lookbehind.regexp",
         "keyword.operator.lookbehind.negative.regexp",
         "keyword.operator.conditional.regexp",
-        "keyword.operator.conditional.negative.regexp",
-        "keyword.operator.negation.regexp"
+        "keyword.operator.conditional.negative.regexp"
       ],
       "settings": {
         "foreground": "#949490"
@@ -324,7 +324,6 @@
     {
       "name": "Regex character classes and escapes",
       "scope": [
-        "constant.character.escape.regexp",
         "support.other.escape.special.regexp",
         "constant.character.unicode.regexp"
       ],
@@ -339,13 +338,6 @@
         "punctuation.character.set.end.regexp",
         "constant.other.set.regexp"
       ],
-      "settings": {
-        "foreground": "#949490"
-      }
-    },
-    {
-      "name": "Regex quantifiers",
-      "scope": "keyword.operator.quantifier.regexp",
       "settings": {
         "foreground": "#949490"
       }
@@ -509,10 +501,8 @@
       }
     },
     {
-      "name": "Invalid",
+      "name": "Invalid Python keyword name",
       "scope": [
-        "invalid.illegal",
-        "invalid.deprecated",
         "keyword.illegal.name.python"
       ],
       "settings": {
@@ -562,6 +552,7 @@
     "variable:python": "#B9B9B3",
     "variable.declaration:python": "#B9B9B3",
     "variable.readonly:python": "#8792D8",
+    "variable.declaration.readonly:python": "#8792D8",
     "variable.constant:python": "#8792D8",
     "enumMember:python": "#8792D8",
     "module:python": "#839B9D",
@@ -587,6 +578,8 @@
     "class.library.decorator:python": "#4D9376",
     "variable.classMember:python": "#B9B9B3",
     "variable.classMember.declaration:python": "#B9B9B3",
+    "variable.classMember.readonly:python": "#8792D8",
+    "variable.classMember.declaration.readonly:python": "#8792D8",
     "variable.builtin:python": "#9D86C4",
     "variable.builtin.classMember:python": "#9D86C4",
     "variable.builtin.callable:python": "#8792D8",

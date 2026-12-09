@@ -1,4 +1,4 @@
-#!/usr/bin/env python3 -I
+#!/usr/bin/env python3
 """Apply a hex->hex mapping (JSON file) to every src/*.json, then print contrast stats vs the editor bg."""
 import json, re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent

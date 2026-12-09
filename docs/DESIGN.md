@@ -8,7 +8,7 @@ Syntax philosophy borrowed (as ideas only; no palette or files copied) from eppz
 
 1. **Hue = meaning**, not syntax class (function = green, type = salmon, string = cyan, ...).
 2. **Brightness = ownership.** Your code is brightest; library/stdlib is one step dimmer;
-   builtins two steps dimmer. In Python this needs semantic tokens (`defaultLibrary`, `builtin`)
+   builtins two steps dimmer. In Python this needs semantic tokens (`library`, `builtin`)
    because TextMate alone can't tell user from library code.
 3. **Declaration brighter than use** (`def foo` / `class Foo` names brighter than calls / references).
 4. **Punctuation fades with nesting depth**: operator > punctuation > ( ) > [ ] > { }.
@@ -29,7 +29,7 @@ research notes in RESEARCH.md.
 | mint | callables | decl `#8BF0C6` · call defined in this file, its decorators `#71D1A8` · call from your project, other file `#61B18F` (extension.js) · external: stdlib, packages, builtins, their decorators, calls Pylance can't resolve `#4D9376` |
 | salmon | types | decl `#FFBDAA` · use/annotation, this file `#E1A691` · your project, other file `#BB8E7F` (extension.js) · external (`Optional`, `ABC`, `int`) and `None` in hints `#9E7064` |
 | gold | parameters | decl `#D3BE67` · use in body & keyword-argument names `#AFA46A` · self/cls `#8F8A66` · (keys in markup/config languages: HTML/JSX attributes, CSS properties, JS object keys, YAML/TOML/ini `#C9BC80`) |
-| cyan | strings | string `#5CC6DB` · docstring `#5E9EAD` (escapes/f-string slots are literal azure) |
+| cyan | strings | string `#5CC6DB` · docstring `#5E9EAD` (escapes/f-string slots are literal periwinkle) |
 | periwinkle | literals & string machinery | number, f-string `{}`, escapes, string prefixes `f b r rb`, regex `\d \w` and group names `#9AA5E6` · True/None/UPPER_CASE/enum `#8792D8` · css unit `#7A84C4` |
 | magenta | control flow | if/for/return/raise/await/match `#C681B4` · and/or/not/in/is `#9E6A8A` · TODO tags |
 | slate | structure keywords | def/class/lambda/async, preprocessor directives (`#define`, `#if`, `#pragma`) `#747A87` · import/from/modifiers `#6A707C` (near-grey; module names are grey-teal `#839B9D`, not slate) |
@@ -680,3 +680,70 @@ did every directive but `#define` and `#include` in C++, CUDA and Objective-C, a
   No other grammar uses the scopes (built-in, installed and sandbox extensions). Inventory: no new colours.
 - Evidence: screenshots/history/v20.6/directives-before.png, directives-after.png, directives-before-after.png
   (scripts/audit/fixtures/cuda/directives.cuh).
+
+## v20.7 — audit fixes across theme rules, ownership script, workbench icons, and tooling
+Codebase review across `src/`, `extension.js`, `package.json`, `scripts/`, and docs caught several rule leaks,
+language-server edge cases, and stale palette entries (0 new syntax colours; inventory remains 36 foregrounds).
+
+**Theme rules (`src/`):**
+- **Global `invalid.deprecated` leak**: `src/python.json` (merged last) listed unscoped `invalid.deprecated` in its
+  red `"Invalid"` rule, overriding `src/base.json`'s `#8E8F90` + `strikethrough` `"Deprecated"` rule in every language.
+  Now Python's rule scopes only `keyword.illegal.name.python`.
+- **Shell literals & keywords**: `constant.numeric.integer.shell` was inside `"Shell operators"` (`#949490`), turning
+  numeric arguments like `echo 42` / `exit 1` operator grey instead of periwinkle (R4; file descriptors like `2>&1` use
+  `keyword.operator.redirect.stderr.shell`). `storage.type.function.shell` and `keyword.other.shell` moved from
+  control-flow magenta to furniture slate `#747A87` (R2).
+- **Python class constants & pre-Pylance parameter declarations**: added `variable.classMember(.declaration).readonly:python`
+  and `variable.declaration.readonly:python` (`#8792D8`) so `class C: MAX_SIZE = 100` and `C.MAX_SIZE` keep constant
+  periwinkle instead of falling to `variable.classMember` foreground. Split `variable.parameter.function.language.python`
+  onto declaration gold `#D3BE67` (matching `parameter.declaration:python`), keeping `variable.parameter.function-call.python`
+  at `#AFA46A`.
+- **Ruby `self`**: Ruby LSP emits `self` as `variable.defaultLibrary`, which hit `base.json`'s `#949490`; now mapped to
+  dim gold `#8F8A66` (`variable.defaultLibrary:ruby`).
+- **Rust `logical`**: semantic `logical` moved from import slate `#6A707C` to operator grey `#949490`.
+- **C# brackets, generic angles & `extensionMethod`**: removed the global semantic `"punctuation": "#8E8F90"` rule
+  (only Roslyn emits it, flattening `( ) [ ] { }`), added C# TextMate rules for `[ ]` (`#75787E`), `{ }` (`#707379`),
+  and `< >` (`#9D86C4`), and added `extensionMethod:csharp` (`#71D1A8`) for LINQ and extension calls.
+- Removed shadowed duplicate scopes (`punctuation.accessor`, `variable.scss`, `variable.other.less`,
+  `keyword.other.crate.rust`) and redundant cross-file duplicates.
+
+**Ownership script (`extension.js`):**
+- **Java `var`**: jdtls emits `var` as a `class`/`interface` token of the inferred type, so `declaredElsewhere` painted
+  it salmon and shared one cache key (`name\0class\0var`) across every class-typed `var` in the file. Now painted
+  declaration-keyword slate (`serpentine.ownership.declarationKeyword` `#747A87`), no lookup, matching TextMate.
+- **C# `extensionMethod`**: added to `SERVER_LADDERS` so LINQ and extension calls step down by ownership.
+- **Modifier bitmask > 31**: replaced `modifierBits & (1 << bit)` (which wraps mod 32 in JS) with
+  `Math.floor(modifierBits / 2 ** bit) % 2`, matching `scripts/audit/semdump/extension.js`.
+- **Elixir**: `elixirIndex()` now splits lines once per file (was O(N²)), prefers open unsaved buffers, and clears its
+  cached promise on error; `elixirNames()` paints `Mod.t()` on `@type`/`@spec`/`@callback`/`@typep`/`@opaque` lines on
+  the type ladder (`alias`/`type`) instead of mint calls; disk create/change/delete and edits to `.ex`/`.exs` files
+  repaint visible Elixir editors (while ignoring `deps/`/`_build/`).
+- **`maskedLines`**: handles Elixir/Ruby character literals (`?"`, `?'`, `?#`), Ruby `/regex/` literals, and PHP/Ruby
+  heredocs so they no longer desynchronize masking.
+- **TS/JS**: `callableValues` no longer mistakes parameters with arrow defaults (`cb = () => {}`) for real functions or
+  multi-line destructured `const { onClick } = props` for parameters; `esImportBindings` preserves URL imports
+  (`"https://..."`), joins multi-line `}\nfrom "..."`, and skips painting `default` in `import { default as Foo }`.
+- **Go import quotes**: handles dot imports (`import . "fmt"`), trailing comments on `import (`, and comment lines
+  inside `import (...)`.
+- **Reliability & scoping**: removed bare `env` from `INSTALLED` (`site-packages`/`dist-packages` already catch `env/`
+  virtualenvs, while `src/env/` stays project) and scoped `vendor`/`deps`/`_build`/`target` to their ecosystems;
+  `declaredElsewhere` preserves qualifiers on qualified types (`std::io::Error` vs `crate::Error`); `SETTLING` runs once
+  per opened document instead of after every edit; transient provider rejections are evicted from `cache`; timers clear
+  on extension disposal; `paint()` drops O(N²) `candidates.indexOf`.
+
+**Workbench, manifest, build & tests:**
+- Aligned `symbolIcon.*`, `debugTokenExpression.*`, and stale git/SCM accents in `src/workbench.json` from pre-v9
+  colours to the current v20 palette; synced `package.json` `localType` dark default (`#CB9581` → `#E1A691`) and
+  descriptions; updated `README.md`.
+- `scripts/build.js` now fails on conflicting duplicate TextMate scopes and any `package.json`↔`src/workbench.json`
+  `serpentine.ownership.*` drift; `package.json` adds `npm test` and `npm run check`; `.github/workflows/check.yml`
+  runs `npm run check` in CI.
+- Fixed `scripts/ownership-harness.js` decoration-name mapping (reads `ThemeColor.id` directly), added assertions and
+  11 new unit/integration tests (25 total); fixed `scripts/recolor.py` shebang.
+- **Check & audit performance**: `scripts/capture-ports.sh` now captures each port in a single warm VS Code session
+  (via `semdump/extension.js` `shots`, skipping `.css`/`.scss`/`.md`/`.php`/`.ex`/`.exs` for token dumps, adding
+  `"delay": 120` for Rust, and running multiple ports in parallel via `JOBS=4`); `scripts/shot.sh` and
+  `scripts/audit/ownership/run.sh` use unique temp profiles, parameterized `DISPLAY_NUM`, readiness polling instead of
+  fixed sleeps, and early-exit once painted; `corpus.sh` and `samples/run-all.sh` run workspaces/ports concurrently;
+  `extension.js` keeps audit stats in memory and debounces `.requests` writes with atomic renames; `@vscode/vsce` is
+  pinned in `devDependencies` for offline packaging.

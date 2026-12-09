@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run every linkcheck port against docs/ and compare their summaries: each should find the same links.
-# Usage: samples/run-all.sh [port...]   (default: every port whose toolchain is installed)
+# Usage: [JOBS=6] samples/run-all.sh [port...]   (default: every port whose toolchain is installed)
 set -uo pipefail
 cd "$(dirname "$0")"
 DOCS="$PWD/docs"
@@ -22,14 +22,42 @@ declare -A RUN=(
 
 ports=("$@")
 [ ${#ports[@]} -gt 0 ] || ports=(python typescript javascript rust go java csharp c cpp php ruby elixir)
+JOBS="${JOBS:-6}"
+
+if [ "${#ports[@]}" -le 1 ] || [ "$JOBS" -le 1 ]; then
+  status=0
+  for port in "${ports[@]}"; do
+    [ -d "$port" ] || { echo "== $port: no such port"; status=1; continue; }
+    printf '== %s\n' "$port"
+    # the summary goes to stdout, progress to stderr; exit 1 only means broken links were found
+    (cd "$port" && bash -c "${RUN[$port]}" 2>/dev/null)
+    code=$?
+    [ "$code" -le 1 ] || { echo "   failed (exit $code)"; status=1; }
+  done
+  exit "$status"
+fi
+
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+pids=()
+for port in "${ports[@]}"; do
+  [ -d "$port" ] || continue
+  while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do sleep 0.1; done
+  (
+    cd "$port" && bash -c "${RUN[$port]}" >"$TMP/$port.out" 2>/dev/null
+    echo "$?" >"$TMP/$port.code"
+  ) &
+  pids+=("$!")
+done
+for pid in "${pids[@]}"; do wait "$pid" || true; done
 
 status=0
 for port in "${ports[@]}"; do
   [ -d "$port" ] || { echo "== $port: no such port"; status=1; continue; }
   printf '== %s\n' "$port"
-  # the summary goes to stdout, progress to stderr; exit 1 only means broken links were found
-  (cd "$port" && bash -c "${RUN[$port]}" 2>/dev/null)
-  code=$?
+  cat "$TMP/$port.out"
+  code="$(cat "$TMP/$port.code")"
   [ "$code" -le 1 ] || { echo "   failed (exit $code)"; status=1; }
 done
 exit "$status"

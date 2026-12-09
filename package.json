@@ -2,7 +2,7 @@
   "name": "serpentine-theme",
   "displayName": "Serpentine",
   "description": "A Python-first dark theme on the Dark Modern chrome. Hue marks meaning, brightness marks ownership (this file, your project, external).",
-  "version": "0.20.6",
+  "version": "0.20.7",
   "publisher": "kinyugo",
   "license": "MIT",
   "repository": {
@@ -46,8 +46,10 @@
   ],
   "scripts": {
     "build": "node scripts/build.js",
+    "test": "node scripts/ownership-harness.js extension.js",
+    "check": "npm run build && python3 -I scripts/inventory.py && npm test",
     "vscode:prepublish": "node scripts/build.js",
-    "package": "mkdir -p dist && npx --yes @vscode/vsce package --out dist/"
+    "package": "mkdir -p dist && vsce package --out dist/"
   },
   "contributes": {
     "themes": [
@@ -80,7 +82,7 @@
       },
       {
         "id": "serpentine.ownership.externalCall",
-        "description": "Functions and methods defined outside this project (installed packages), where the language server doesn't mark them (TypeScript, JavaScript).",
+        "description": "Functions and methods defined outside this project (stdlib, installed packages), where the language server doesn't mark them.",
         "defaults": {
           "dark": "#4D9376",
           "light": "#3D6B58",
@@ -98,18 +100,18 @@
       },
       {
         "id": "serpentine.ownership.externalType",
-        "description": "Types defined outside this project (stdlib, installed packages), where the language server doesn't mark them: Python type aliases it reports as plain variables, TypeScript and JavaScript types and JSX components.",
+        "description": "Types defined outside this project (stdlib, installed packages), where the language server doesn't mark them: Python plain-assignment type aliases, JSX components, and types in servers without ownership modifiers.",
         "defaults": {
           "dark": "#9E7064",
           "light": "#7A4E42",
-          "highContrast": "#C08A77"
+          "highContrast": "#E1A691"
         }
       },
       {
         "id": "serpentine.ownership.localType",
-        "description": "Type aliases defined in this file, where the language server reports them as plain variables.",
+        "description": "Types and plain-assignment type aliases defined in this file, where the language server or grammar doesn't mark them as types.",
         "defaults": {
-          "dark": "#CB9581",
+          "dark": "#E1A691",
           "light": "#8A4F3D",
           "highContrast": "#FFBDAA"
         }
@@ -125,7 +127,7 @@
       },
       {
         "id": "serpentine.ownership.constant",
-        "description": "ALL-CAPS names TypeScript, JavaScript and HTML scripts mark readonly (const MAX_ITEMS): constants by convention, as Pylance marks them in Python. The servers mark every const readonly, so the theme alone can't tell them from other const bindings.",
+        "description": "ALL-CAPS constants in languages whose servers don't distinguish them from other readonly or global bindings (TypeScript, JavaScript, HTML scripts, Java, C, C++, CUDA).",
         "defaults": {
           "dark": "#8792D8",
           "light": "#4A55A0",
@@ -134,7 +136,7 @@
       },
       {
         "id": "serpentine.ownership.module",
-        "description": "Objects used as modules in TypeScript and JavaScript, as Python's modules: namespace imports (import * as path) and globals like process.",
+        "description": "Objects used as modules in TypeScript and JavaScript (namespace imports like `import * as path` and globals like `process`), and Go import quotes.",
         "defaults": {
           "dark": "#839B9D",
           "light": "#4F6668",
@@ -176,6 +178,15 @@
           "light": "#6A707C",
           "highContrast": "#9DA3AE"
         }
+      },
+      {
+        "id": "serpentine.ownership.declarationKeyword",
+        "description": "Java's `var` local-variable keyword, which jdtls reports as the inferred class or interface token: declaration-keyword slate.",
+        "defaults": {
+          "dark": "#747A87",
+          "light": "#5A606D",
+          "highContrast": "#9DA3AE"
+        }
       }
     ],
     "configuration": {
@@ -184,12 +195,13 @@
         "serpentine.ownership.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "While Serpentine is the active theme, colour functions and types from other files of your project one step below this file's, and external ones (stdlib, installed packages) two steps below. Python, TypeScript, JavaScript, Rust, Go, Java, C#, C, C++, PHP, Ruby and Elixir (with each language's usual extension installed). In Python, also give plain-assignment type aliases (Name = A | B) the type colours."
+          "description": "While Serpentine is the active theme, colour functions and types from other files of your project one step below this file's, and external ones (stdlib, installed packages) two steps below. Covers Python, TypeScript, JavaScript, HTML scripts, Rust, Go, Java, C#, C, C++, CUDA, PHP, Ruby and Elixir (with each language's usual extension installed). In Python, also gives plain-assignment type aliases (Name = A | B) the type colours."
         }
       }
     }
   },
   "devDependencies": {
+    "@vscode/vsce": "^4.1.1",
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.2.0"
   }

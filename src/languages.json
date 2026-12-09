@@ -221,8 +221,6 @@
       "scope": [
         "variable.css",
         "variable.argument.css",
-        "variable.scss",
-        "variable.other.less",
         "variable.parameter.css",
         "support.type.custom-property.name.css",
         "support.type.custom-property.name.scss",
@@ -332,9 +330,7 @@
         "variable.language.super.js",
         "variable.language.super.ts",
         "variable.language.super.tsx",
-        "variable.language.super.jsx",
-        "variable.language.this",
-        "variable.language.super"
+        "variable.language.super.jsx"
       ],
       "settings": {
         "foreground": "#8F8A66"
@@ -461,9 +457,7 @@
         "storage.type.js.js",
         "storage.type.js.ts",
         "storage.type.js.tsx",
-        "storage.type.js.jsx",
-        "storage.type.ts",
-        "storage.type.tsx"
+        "storage.type.js.jsx"
       ],
       "settings": {
         "foreground": "#747A87"
@@ -613,9 +607,7 @@
         "punctuation.definition.template-expression.end.js",
         "punctuation.definition.template-expression.end.ts",
         "punctuation.definition.template-expression.end.tsx",
-        "punctuation.definition.template-expression.end.jsx",
-        "punctuation.definition.template-expression.begin.js",
-        "punctuation.definition.template-expression.end.js"
+        "punctuation.definition.template-expression.end.jsx"
       ],
       "settings": {
         "foreground": "#9AA5E6"
@@ -715,9 +707,7 @@
         "support.type.builtin.js",
         "support.type.builtin.ts",
         "support.type.builtin.tsx",
-        "support.type.builtin.jsx",
-        "support.type.primitive.ts",
-        "support.type.primitive.tsx"
+        "support.type.builtin.jsx"
       ],
       "settings": {
         "foreground": "#9E7064"
@@ -1724,17 +1714,25 @@
       }
     },
     {
-      "name": "Shell keywords",
+      "name": "Shell control keywords",
       "scope": [
         "keyword.control.shell",
         "keyword.control.case.shell",
         "keyword.control.if.shell",
-        "keyword.control.loop.shell",
+        "keyword.control.loop.shell"
+      ],
+      "settings": {
+        "foreground": "#C681B4"
+      }
+    },
+    {
+      "name": "Shell declaration / other keywords (furniture, R2)",
+      "scope": [
         "keyword.other.shell",
         "storage.type.function.shell"
       ],
       "settings": {
-        "foreground": "#C681B4"
+        "foreground": "#747A87"
       }
     },
     {
@@ -1773,8 +1771,7 @@
         "punctuation.separator.pipe-sign.shell",
         "keyword.operator.assignment.shell",
         "keyword.operator.herestring.shell",
-        "keyword.operator.heredoc.shell",
-        "constant.numeric.integer.shell"
+        "keyword.operator.heredoc.shell"
       ],
       "settings": {
         "foreground": "#949490"
@@ -1833,7 +1830,6 @@
         "keyword.other.from.sql",
         "keyword.other.where.sql",
         "keyword.other.join.sql",
-        "keyword.other.create.sql",
         "keyword.control.sql",
         "keyword.other.begin-end.sql",
         "keyword.other.unit.sql",
@@ -2058,7 +2054,6 @@
       "scope": [
         "entity.name.module.rust",
         "entity.name.namespace.rust",
-        "keyword.other.crate.rust",
         "storage.modifier.import.rust"
       ],
       "settings": {
@@ -3047,6 +3042,36 @@
       }
     },
     {
+      "name": "C# [ ]",
+      "scope": [
+        "punctuation.squarebracket.open.cs",
+        "punctuation.squarebracket.close.cs"
+      ],
+      "settings": {
+        "foreground": "#75787E"
+      }
+    },
+    {
+      "name": "C# { }",
+      "scope": [
+        "punctuation.curlybrace.open.cs",
+        "punctuation.curlybrace.close.cs"
+      ],
+      "settings": {
+        "foreground": "#707379"
+      }
+    },
+    {
+      "name": "C# generic angle brackets",
+      "scope": [
+        "punctuation.definition.typeparameters.begin.cs",
+        "punctuation.definition.typeparameters.end.cs"
+      ],
+      "settings": {
+        "foreground": "#9D86C4"
+      }
+    },
+    {
       "name": "C/C++ switch default: a case label",
       "scope": [
         "keyword.control.default.c",
@@ -3388,7 +3413,6 @@
     "builtinAttribute": "#9D86C4",
     "derive": "#9D86C4",
     "deriveHelper": "#9D86C4",
-    "macro": "#9D86C4",
     "procMacro": "#9D86C4",
     "boolean": "#8792D8",
     // rust-analyzer sends this for anything it hasn't resolved yet (std macros while it indexes): neutral, like Python's
@@ -3403,12 +3427,11 @@
     "angle": "#9D86C4",
     "comma": "#8E8F90",
     "semicolon": "#8E8F90",
-    "punctuation": "#8E8F90",
     "operator": "#949490",
     "arithmetic": "#949490",
     "bitwise": "#949490",
     "comparison": "#949490",
-    "logical": "#6A707C",
+    "logical": "#949490",
     "generic": "#9D86C4",
     "const": "#8792D8",
     "constParameter": "#8792D8",
@@ -3445,7 +3468,11 @@
     "property.declaration.readonly:java": "#B9B9B3",
     // Roslyn (C#) sends its own `constant` type, only for `const` (PascalCase, so no name rule is needed). Without a
     // rule it falls back to `variable.other.constant`, which the theme keeps foreground for TS `const`.
+    // Roslyn also emits `extensionMethod` for LINQ and other extension calls; extension.js lowers them by ownership.
     "constant:csharp": "#8792D8",
+    "extensionMethod:csharp": "#71D1A8",
+    // Ruby LSP emits `self` as `variable.defaultLibrary` (base maps that to operator grey).
+    "variable.defaultLibrary:ruby": "#8F8A66",
     // lib.d.ts globals (`console`, `Math`, `JSON`, `document`) are objects used as modules: Python's module grey-teal.
     "variable.defaultLibrary:typescript": "#839B9D",
     "variable.defaultLibrary:typescriptreact": "#839B9D",
