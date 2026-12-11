@@ -1,4 +1,4 @@
-# Serpentine
+# Serpentine Dark
 
 A dark theme for reading code. Colour tells you what a name is. Brightness tells you how much it matters and whose
 it is.
@@ -6,11 +6,11 @@ it is.
 <img src="images/hero.png" width="900" alt="Python code in Serpentine Dark: a dataclass and an async function. The names being defined are the brightest text, keywords are grey, and library calls are dimmer than the project's own.">
 
 Most time in an editor goes to reading: finding where something is defined, following a call, working out which
-parts are yours. Serpentine is built for that. It keeps the interface of VS Code's Dark Modern and changes the colours
-of the code.
+parts are yours. Serpentine Dark is built for that. It keeps the interface of VS Code's Dark Modern and changes the
+colours of the code.
 
 > **Early release.** Python and TypeScript have had the most testing; the other languages less. If a name shows in
-> the wrong colour, please [open an issue](https://github.com/Kinyugo/serpentine-theme/issues) with the language and
+> the wrong colour, please [open an issue](https://github.com/Kinyugo/serpentine-dark/issues) with the language and
 > a few lines that show it.
 
 ## How it reads
@@ -35,13 +35,13 @@ dimmer than the code they describe. Nothing is bold or italic.
 
 ## Next to Dark Modern
 
-The same lines in VS Code's default dark theme and in Serpentine:
+The same lines in VS Code's default dark theme and in Serpentine Dark:
 
 <img src="images/compare.png" width="900" alt="Two Python functions shown twice. In Default Dark Modern every token is about equally bright. In Serpentine Dark the two function names being defined stand out, and calls to the file's own functions are brighter than calls into the standard library.">
 
 ## Languages
 
-To tell your code from a library's, Serpentine asks the language server where each name is defined, so the three
+To tell your code from a library's, Serpentine Dark asks the language server where each name is defined, so the three
 brightness steps need the usual extension for your language. Each line below names the one it was checked with. Open
 a line to see that language.
 
@@ -133,30 +133,30 @@ HTML, CSS, SCSS, Less, shell, SQL, JSON, YAML, TOML and Markdown use the same co
 Install the extension, then choose **Serpentine Dark** under *Preferences: Color Theme*.
 
 - Leave `editor.semanticHighlighting.enabled` at its default. The theme turns semantic highlighting on for itself.
-- To turn the project and library steps off, set `"serpentine.ownership.enabled": false`.
-- Each of those steps is a theme colour named `serpentine.ownership.*`, so you can change one like any other:
+- To turn the project and library steps off, set `"serpentineDark.ownership.enabled": false`.
+- Each of those steps is a theme colour named `serpentineDark.ownership.*`, so you can change one like any other:
 
   ```json
   "workbench.colorCustomizations": {
-    "serpentine.ownership.externalCall": "#5FA98A"
+    "serpentineDark.ownership.externalCall": "#5FA98A"
   }
   ```
 
 ## Good to know
 
-- There is no light version yet.
+- There is no light version.
 - The project and library steps appear a moment after a file opens, once the language server has read it.
-- Serpentine is a theme and a small script. The script runs only while Serpentine is the active theme, asks the
+- Serpentine Dark is a theme and a small script. The script runs only while it is the active theme, asks the
   language server where names are defined, and makes no network requests.
 - In a diff, the old side usually has no project and library steps: language servers don't analyse it.
 
-Seen a name in the wrong colour? [Open an issue](https://github.com/Kinyugo/serpentine-theme/issues) with the
+Seen a name in the wrong colour? [Open an issue](https://github.com/Kinyugo/serpentine-dark/issues) with the
 language and a few lines that show it.
 
 ## Credits
 
 Colouring by meaning and dimming by ownership are ideas from
-[eppz_Code](https://github.com/Geri-Borbas/VSCode.Extension.eppz_Code). Other themes taught Serpentine the rest:
+[eppz_Code](https://github.com/Geri-Borbas/VSCode.Extension.eppz_Code). Other themes taught Serpentine Dark the rest:
 
 - [Alabaster](https://github.com/tonsky/vscode-theme-alabaster): highlight definitions, not every use.
 - [Vesper](https://github.com/raunofreiberg/vesper) and [Min](https://github.com/miguelsolorio/min-theme): keywords

@@ -5,7 +5,7 @@
 const vscode = require("vscode");
 const fs = require("fs");
 
-const STATS = process.env.SERPENTINE_OWNERSHIP_STATS;
+const STATS = process.env.SERPENTINE_DARK_OWNERSHIP_STATS;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const read = (file) => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : {});
 const delta = (before, after) =>

@@ -58,16 +58,16 @@ if (conflicts.length) {
   process.exit(1);
 }
 
-// Keep `package.json` contributes.colors and `src/workbench.json` `serpentine.ownership.*` in exact lockstep.
+// Keep `package.json` contributes.colors and `src/workbench.json` `serpentineDark.ownership.*` in exact lockstep.
 const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
 const contributed = new Map(
   (pkg.contributes?.colors ?? [])
-    .filter((c) => c.id.startsWith("serpentine.ownership."))
+    .filter((c) => c.id.startsWith("serpentineDark.ownership."))
     .map((c) => [c.id, c.defaults?.dark?.toUpperCase()])
 );
 const themed = new Map(
   Object.entries(workbench)
-    .filter(([k]) => k.startsWith("serpentine.ownership."))
+    .filter(([k]) => k.startsWith("serpentineDark.ownership."))
     .map(([k, v]) => [k, v.toUpperCase()])
 );
 const colourDrift = [];

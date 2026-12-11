@@ -7,7 +7,7 @@
 # SCALE=2 renders at two device pixels per CSS pixel (SCREEN stays in device pixels): with RESIZE= the sharpest capture.
 # THEME: the colour theme to capture (default Serpentine Dark). SETTINGS wins over every setting below but the last.
 # Parallelism: DISPLAY_NUM (default 9) selects the Xvfb display; profile dir is unique per run.
-# Early exit: when SERPENTINE_OWNERSHIP_STATS is set (and WAIT_EXACT!=1), stops waiting as soon as FILE is painted (+1.5 s settle).
+# Early exit: when SERPENTINE_DARK_OWNERSHIP_STATS is set (and WAIT_EXACT!=1), stops waiting as soon as FILE is painted (+1.5 s settle).
 # Session driver: when DONE_FILE is set (used by capture-ports.sh), waits for DONE_FILE and lets the helper take the screenshots.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -98,10 +98,10 @@ if [ -n "${DONE_FILE:-}" ]; then
   done
   [ -f "$DONE_FILE" ] || { echo "shot.sh: timed out waiting for $DONE_FILE after ${WAIT_S}s" >&2; exit 1; }
 else
-  if [ -n "${SERPENTINE_OWNERSHIP_STATS:-}" ] && [ "${WAIT_EXACT:-0}" != "1" ] && [[ "${EXTRA_ARGS:-}" != *semdump* ]]; then
+  if [ -n "${SERPENTINE_DARK_OWNERSHIP_STATS:-}" ] && [ "${WAIT_EXACT:-0}" != "1" ] && [[ "${EXTRA_ARGS:-}" != *semdump* ]]; then
     deadline=$(( $(date +%s) + WAIT_S ))
     while [ "$(date +%s)" -lt "$deadline" ]; do
-      if [ -f "$SERPENTINE_OWNERSHIP_STATS" ] && grep -qF "\"$ABS_FILE\"" "$SERPENTINE_OWNERSHIP_STATS" 2>/dev/null; then
+      if [ -f "$SERPENTINE_DARK_OWNERSHIP_STATS" ] && grep -qF "\"$ABS_FILE\"" "$SERPENTINE_DARK_OWNERSHIP_STATS" 2>/dev/null; then
         sleep 1.5
         break
       fi

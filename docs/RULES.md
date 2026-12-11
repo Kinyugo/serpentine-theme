@@ -1,4 +1,4 @@
-# Serpentine — rules for a theme built for *reading* code
+# Serpentine Dark — rules for a theme built for *reading* code
 
 Premise: most developer time is now spent scanning and reviewing code, not typing it. A theme for reading
 optimises for **finding things fast** and **not getting tired**, not for making every token pretty. Every rule
@@ -39,7 +39,7 @@ Each step must be perceptible (ΔE ≥ 6 between neighbours); a step nobody can 
 TextMate alone can't do any of this. Pylance's `library` modifier means only "declared in another file" (your
 modules included) and `builtin` marks builtins, so the theme's semantic rules give this-file vs external; the
 bundled `extension.js` asks where each `library` name is defined and paints workspace definitions with the
-project step (`serpentine.ownership.*` colours), only while Serpentine is the active theme.
+project step (`serpentineDark.ownership.*` colours), only while Serpentine Dark is the active theme.
 
 ### R6. Type annotations are a whisper.
 `: str`, `-> int`, `dict[str, int]` sit at 3.9–5.6:1. They are documentation for the type checker; a human

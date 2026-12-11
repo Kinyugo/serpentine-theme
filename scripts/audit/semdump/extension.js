@@ -11,7 +11,7 @@ const CONFIG = path.join(__dirname, "config.json");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function painted(file) {
-  const stats = process.env.SERPENTINE_OWNERSHIP_STATS;
+  const stats = process.env.SERPENTINE_DARK_OWNERSHIP_STATS;
   if (!stats || !fs.existsSync(stats)) return false;
   try {
     return file in JSON.parse(fs.readFileSync(stats, "utf8"));

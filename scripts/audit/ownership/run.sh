@@ -75,7 +75,7 @@ cat > "$UD/User/settings.json" <<J
 }
 J
 FILES_JSON="$(python3 -I -c 'import json, os, sys; print(json.dumps([os.path.join(sys.argv[1], f) for f in sys.argv[2:]]))' "$FOLDER" $FILES)"
-OWNERSHIP_FILES="$FILES_JSON" OWNERSHIP_DONE="$OUT.done" SERPENTINE_OWNERSHIP_STATS="$OUT" DISPLAY="$DISP" \
+OWNERSHIP_FILES="$FILES_JSON" OWNERSHIP_DONE="$OUT.done" SERPENTINE_DARK_OWNERSHIP_STATS="$OUT" DISPLAY="$DISP" \
   code --user-data-dir "$UD" --extensionDevelopmentPath="$EXT_ROOT" --extensionDevelopmentPath="$HERE/${HELPER:-walker}" \
   --disable-workspace-trust ${EXTRA_ARGS:-} -n "$FOLDER" >/dev/null 2>&1 &
 

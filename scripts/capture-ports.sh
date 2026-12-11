@@ -83,7 +83,7 @@ PY
 
   local total_timeout=$(( delay + wait_first + ${#files[@]} * 45 + 60 ))
   FOLDER="$dir" SCREEN=1800x2700 RESIZE= DISPLAY_NUM="$disp_num" SKIP_BUILD=1 \
-    SERPENTINE_OWNERSHIP_STATS="$stats_file" DONE_FILE="$done_file" \
+    SERPENTINE_DARK_OWNERSHIP_STATS="$stats_file" DONE_FILE="$done_file" \
     EXTRA_ARGS="--extensionDevelopmentPath=$dump" WAIT="$total_timeout" \
     scripts/shot.sh "ports/$port/session" "$dir/${files[0]}"
   echo "captured $port (${#files[@]} files)"

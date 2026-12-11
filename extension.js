@@ -1,11 +1,11 @@
-// Serpentine ownership: brightness = who owns a name, at three steps — this file, this project, external.
+// Serpentine Dark ownership: brightness = who owns a name, at three steps — this file, this project, external.
 // Pylance only says `library` ("declared in another file"), so it can't tell your other modules from the stdlib or
 // site-packages. A definition lookup can: this script asks where each `library` name is defined and, when that is
 // inside the workspace (and not an installed environment), paints it with the project step over the theme's colour.
 // It also gives plain-assignment type aliases the type colours Pylance doesn't (see `pylance` below). basedpyright and
 // the other Pyright builds have no `library` (see `pyright`), and TypeScript and JavaScript say even less (see
 // `ecmascript`): there both the project and external steps are painted.
-// It only paints while Serpentine is the active theme and `serpentine.ownership.enabled` is on.
+// It only paints while Serpentine Dark is the active theme and `serpentineDark.ownership.enabled` is on.
 const vscode = require("vscode");
 const fs = require("fs");
 
@@ -966,7 +966,7 @@ const decorations = Object.fromEntries(
     "punctuation",
   ].map((name) => [
     name,
-    vscode.window.createTextEditorDecorationType({ color: new vscode.ThemeColor(`serpentine.ownership.${name}`) }),
+    vscode.window.createTextEditorDecorationType({ color: new vscode.ThemeColor(`serpentineDark.ownership.${name}`) }),
   ])
 );
 
@@ -985,7 +985,7 @@ const generations = new Map();
 const outlines = new Map();
 const pending = new Map();
 const settled = new Set();
-const log = vscode.window.createOutputChannel("Serpentine Ownership");
+const log = vscode.window.createOutputChannel("Serpentine Dark Ownership");
 
 // Every language server request goes through here, counted for the stats hook. Writes are debounced (50 ms) and
 // flushed alongside `writeStats` and on disposal so audits don't pay thousands of synchronous disk writes while still
@@ -1002,19 +1002,19 @@ function writeAtomic(file, content) {
 function flushRequests() {
   clearTimeout(requestsTimer);
   requestsTimer = undefined;
-  const file = process.env.SERPENTINE_OWNERSHIP_STATS;
+  const file = process.env.SERPENTINE_DARK_OWNERSHIP_STATS;
   if (file) writeAtomic(`${file}.requests`, JSON.stringify(requests));
 }
 function request(command, ...args) {
   requests[command] = (requests[command] ?? 0) + 1;
-  if (process.env.SERPENTINE_OWNERSHIP_STATS && !requestsTimer) {
+  if (process.env.SERPENTINE_DARK_OWNERSHIP_STATS && !requestsTimer) {
     requestsTimer = setTimeout(flushRequests, 50);
   }
   return vscode.commands.executeCommand(command, ...args);
 }
 
 // The theme in use: with auto-detect on, VS Code picks the preferred theme for the OS colour scheme.
-function serpentineActive() {
+function serpentineDarkActive() {
   const workbench = vscode.workspace.getConfiguration("workbench");
   if (vscode.workspace.getConfiguration("window").get("autoDetectColorScheme")) {
     const kind = vscode.window.activeColorTheme.kind;
@@ -1025,7 +1025,7 @@ function serpentineActive() {
 }
 
 function enabled() {
-  return serpentineActive() && vscode.workspace.getConfiguration("serpentine.ownership").get("enabled", true);
+  return serpentineDarkActive() && vscode.workspace.getConfiguration("serpentineDark.ownership").get("enabled", true);
 }
 
 function ownerOfUri(target, document) {
@@ -1236,10 +1236,10 @@ async function paint(document, isCurrent, lastTry) {
   return true;
 }
 
-// Audit hook: with SERPENTINE_OWNERSHIP_STATS=<file>, record what was classified and how long it took.
+// Audit hook: with SERPENTINE_DARK_OWNERSHIP_STATS=<file>, record what was classified and how long it took.
 // Keeps the object in memory (seeded from disk once per path) to avoid O(files^2) read-parse-rewrite I/O on walks.
 function writeStats(document, candidates, verdicts, textOf, ms, targetsOf) {
-  const file = process.env.SERPENTINE_OWNERSHIP_STATS;
+  const file = process.env.SERPENTINE_DARK_OWNERSHIP_STATS;
   if (!file) return;
   if (statsCacheFile !== file) {
     statsCacheFile = file;
@@ -1393,7 +1393,7 @@ exports.activate = (context) => {
     vscode.window.onDidChangeActiveColorTheme(repaintAll),
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (
-        event.affectsConfiguration("serpentine.ownership") ||
+        event.affectsConfiguration("serpentineDark.ownership") ||
         event.affectsConfiguration("workbench.colorTheme") ||
         event.affectsConfiguration("workbench.preferredDarkColorTheme") ||
         event.affectsConfiguration("workbench.preferredLightColorTheme") ||

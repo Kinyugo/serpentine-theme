@@ -1,19 +1,19 @@
 {
-  "name": "serpentine-theme",
+  "name": "serpentine-dark",
   "displayName": "Serpentine Dark",
   "description": "A dark theme for reading code. Colour shows what a name is; brightness shows what matters and whether the code is yours or a library's.",
-  "version": "0.20.12",
+  "version": "0.20.13",
   "preview": true,
   "publisher": "kinyugo",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Kinyugo/serpentine-theme.git"
+    "url": "https://github.com/Kinyugo/serpentine-dark.git"
   },
   "bugs": {
-    "url": "https://github.com/Kinyugo/serpentine-theme/issues"
+    "url": "https://github.com/Kinyugo/serpentine-dark/issues"
   },
-  "homepage": "https://github.com/Kinyugo/serpentine-theme#readme",
+  "homepage": "https://github.com/Kinyugo/serpentine-dark#readme",
   "engines": {
     "vscode": "^1.100.0"
   },
@@ -72,7 +72,7 @@
     ],
     "grammars": [
       {
-        "scopeName": "serpentine.elixir.control.injection",
+        "scopeName": "serpentineDark.elixir.control.injection",
         "path": "./syntaxes/elixir-control.injection.json",
         "injectTo": [
           "source.elixir",
@@ -81,7 +81,7 @@
         ]
       },
       {
-        "scopeName": "serpentine.ruby.keywords.injection",
+        "scopeName": "serpentineDark.ruby.keywords.injection",
         "path": "./syntaxes/ruby-keywords.injection.json",
         "injectTo": [
           "source.ruby",
@@ -91,7 +91,7 @@
     ],
     "colors": [
       {
-        "id": "serpentine.ownership.projectCall",
+        "id": "serpentineDark.ownership.projectCall",
         "description": "Functions and methods defined in another file of this project.",
         "defaults": {
           "dark": "#61B18F",
@@ -100,7 +100,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.externalCall",
+        "id": "serpentineDark.ownership.externalCall",
         "description": "Functions and methods defined outside this project (stdlib, installed packages), where the language server doesn't mark them.",
         "defaults": {
           "dark": "#4D9376",
@@ -109,7 +109,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.projectType",
+        "id": "serpentineDark.ownership.projectType",
         "description": "Classes, types and JSX components defined in another file of this project.",
         "defaults": {
           "dark": "#BB8E7F",
@@ -118,7 +118,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.externalType",
+        "id": "serpentineDark.ownership.externalType",
         "description": "Types defined outside this project (stdlib, installed packages), where the language server doesn't mark them: Python plain-assignment type aliases, JSX components, and types in servers without ownership modifiers. Also `None` in a Python type hint under basedpyright.",
         "defaults": {
           "dark": "#9E7064",
@@ -127,7 +127,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.localType",
+        "id": "serpentineDark.ownership.localType",
         "description": "Types and plain-assignment type aliases defined in this file, where the language server or grammar doesn't mark them as types.",
         "defaults": {
           "dark": "#E1A691",
@@ -136,7 +136,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.typeDeclaration",
+        "id": "serpentineDark.ownership.typeDeclaration",
         "description": "The definition of a plain-assignment type alias (Name = A | B).",
         "defaults": {
           "dark": "#FFBDAA",
@@ -145,7 +145,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.constant",
+        "id": "serpentineDark.ownership.constant",
         "description": "ALL-CAPS constants in languages whose servers don't distinguish them from other readonly or global bindings (TypeScript, JavaScript, HTML scripts, Java, C, C++, CUDA).",
         "defaults": {
           "dark": "#8792D8",
@@ -154,7 +154,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.module",
+        "id": "serpentineDark.ownership.module",
         "description": "Objects used as modules in TypeScript and JavaScript (namespace imports like `import * as path` and globals like `process`), and Go import quotes.",
         "defaults": {
           "dark": "#839B9D",
@@ -163,7 +163,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.parameterDeclaration",
+        "id": "serpentineDark.ownership.parameterDeclaration",
         "description": "A TypeScript or JavaScript parameter that holds a function, where it is declared: the server reports it as a function definition.",
         "defaults": {
           "dark": "#D3BE67",
@@ -172,7 +172,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.parameter",
+        "id": "serpentineDark.ownership.parameter",
         "description": "Uses of a TypeScript or JavaScript parameter that holds a function: the server reports them as function calls.",
         "defaults": {
           "dark": "#AFA46A",
@@ -181,7 +181,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.variable",
+        "id": "serpentineDark.ownership.variable",
         "description": "A variable that holds a function value (TypeScript and JavaScript `const report = console.log`; Python `shout = lambda ...` under basedpyright): plain text, not a function.",
         "defaults": {
           "dark": "#B9B9B3",
@@ -190,7 +190,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.keyword",
+        "id": "serpentineDark.ownership.keyword",
         "description": "The `const` in TypeScript's `as const`, which the server reports as a type: the colour of the `as` before it.",
         "defaults": {
           "dark": "#6A707C",
@@ -199,7 +199,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.declarationKeyword",
+        "id": "serpentineDark.ownership.declarationKeyword",
         "description": "Declaration keywords a language server reports as something else: Java's `var` (jdtls: the inferred class or interface) and Python's `type` statement keyword (basedpyright: a keyword, which VS Code shows as control flow).",
         "defaults": {
           "dark": "#747A87",
@@ -208,7 +208,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.dunder",
+        "id": "serpentineDark.ownership.dunder",
         "description": "Python dunder names (`__name__`, a called `__init__`) where the language server reports them as plain variables and methods (basedpyright and other Pyright builds).",
         "defaults": {
           "dark": "#9D86C4",
@@ -217,7 +217,7 @@
         }
       },
       {
-        "id": "serpentine.ownership.punctuation",
+        "id": "serpentineDark.ownership.punctuation",
         "description": "The `@` of a Python decorator where the language server reports it as part of the decorator's name (basedpyright and other Pyright builds).",
         "defaults": {
           "dark": "#8E8F90",
@@ -227,12 +227,12 @@
       }
     ],
     "configuration": {
-      "title": "Serpentine",
+      "title": "Serpentine Dark",
       "properties": {
-        "serpentine.ownership.enabled": {
+        "serpentineDark.ownership.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "While Serpentine is the active theme, colour functions and types from other files of your project one step below this file's, and external ones (stdlib, installed packages) two steps below. Covers Python, TypeScript, JavaScript, HTML scripts, Rust, Go, Java, C#, C, C++, CUDA, PHP, Ruby and Elixir (with each language's usual extension installed; for Python, Pylance or basedpyright). In Python, also gives plain-assignment type aliases (Name = A | B) the type colours."
+          "description": "While Serpentine Dark is the active theme, colour functions and types from other files of your project one step below this file's, and external ones (stdlib, installed packages) two steps below. Covers Python, TypeScript, JavaScript, HTML scripts, Rust, Go, Java, C#, C, C++, CUDA, PHP, Ruby and Elixir (with each language's usual extension installed; for Python, Pylance or basedpyright). In Python, also gives plain-assignment type aliases (Name = A | B) the type colours."
         }
       }
     }

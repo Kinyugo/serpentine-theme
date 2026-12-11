@@ -3,6 +3,15 @@
 What changed for people using the theme, newest first. The palette and the decisions behind it are in
 [docs/DESIGN.md](docs/DESIGN.md).
 
+## 0.20.13 (2026-12-12)
+
+One name everywhere: Serpentine Dark.
+
+- The extension is now `kinyugo.serpentine-dark` (it was `kinyugo.serpentine-theme`) and its repository
+  `serpentine-dark`. Nothing changes in the editor.
+- The setting and the colour names now start with `serpentineDark.` (they started with `serpentine.`). If you set
+  `serpentine.ownership.enabled` or customised a `serpentine.ownership.*` colour, rename it in your settings.
+
 ## 0.20.12 (2026-12-12)
 
 - Listed as "Serpentine Dark": the Marketplace already has an extension named Serpentine. The theme's name in the

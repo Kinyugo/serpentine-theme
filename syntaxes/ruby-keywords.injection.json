@@ -1,6 +1,6 @@
 {
   "comment": "Serpentine: VS Code's Ruby grammar gives `end`/`then` the scope of `if`/`unless` (keyword.control.ruby), `raise`/`loop` the scope of `new`/`attr_reader` (keyword.other.special-method.ruby), and a bare class name the scope of a constant (variable.other.constant.ruby), so a theme can't tell them apart. This injection re-scopes those words to a child of the scope they had (other themes' rules still match: they look the same). Method calls (range.end), hash keys (end:), symbols (:end), instance and global variables, strings, comments and other languages in heredocs are left alone (code inside #{} is covered, one level deep); so is a class name before `.`, `::` or `[`, which the grammar already scopes support.class.ruby.",
-  "scopeName": "serpentine.ruby.keywords.injection",
+  "scopeName": "serpentineDark.ruby.keywords.injection",
   "injectionSelector": "L:source.ruby -comment -string -meta.embedded -constant.language.symbol, L:meta.embedded.line.ruby -comment -(meta.embedded.line.ruby string) -meta.embedded.block -constant.language.symbol",
   "patterns": [
     {

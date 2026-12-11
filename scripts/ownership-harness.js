@@ -92,7 +92,7 @@ function makeVscode(world) {
       },
       activeColorTheme: { kind: 2 },
       createTextEditorDecorationType: (options) => ({
-        name: options.color?.id?.replace(/^serpentine\.ownership\./, "") ?? "unknown",
+        name: options.color?.id?.replace(/^serpentineDark\.ownership\./, "") ?? "unknown",
         dispose() {},
       }),
       createOutputChannel: () => ({ appendLine() {}, dispose() {} }),

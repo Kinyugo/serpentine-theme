@@ -70,7 +70,7 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          vsix="dist/serpentine-theme-$VERSION.vsix"
+          vsix="dist/serpentine-dark-$VERSION.vsix"
           if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "$vsix" --clobber
           else
@@ -82,10 +82,10 @@ jobs:
         if: env.VSCE_PAT != ''
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: npx vsce publish --packagePath "dist/serpentine-theme-$VERSION.vsix" --skip-duplicate
+        run: npx vsce publish --packagePath "dist/serpentine-dark-$VERSION.vsix" --skip-duplicate
 
       - name: Publish to Open VSX
         if: env.OVSX_PAT != ''
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: npx --yes ovsx@1.5.0 publish "dist/serpentine-theme-$VERSION.vsix" --skip-duplicate
+        run: npx --yes ovsx@1.5.0 publish "dist/serpentine-dark-$VERSION.vsix" --skip-duplicate

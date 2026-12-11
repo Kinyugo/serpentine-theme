@@ -1,4 +1,4 @@
-# Serpentine — design
+# Serpentine Dark — design
 
 What the theme is today: the palette, how each colour reaches the screen, how the three ownership steps are decided
 in each language, and the decisions that shaped it. The rules every colour follows are in [RULES.md](RULES.md);
@@ -53,8 +53,8 @@ Three layers, each drawn over the one before:
 2. **Semantic token rules** (in the same files) colour what the language server reports: declarations, parameters,
    builtins, constants. Where a server's token type has no rule, VS Code uses the colour of that type's default scope.
 3. **The ownership script** (`extension.js`) paints what no token says: whether a name is defined in your project or
-   outside it. It draws editor decorations in theme colours named `serpentine.ownership.*`, only while Serpentine is
-   the active theme, and `serpentine.ownership.enabled` turns it off.
+   outside it. It draws editor decorations in theme colours named `serpentineDark.ownership.*`, only while Serpentine
+   Dark is the active theme, and `serpentineDark.ownership.enabled` turns it off.
 
 Two injection grammars ship with the theme because VS Code's grammars give one scope to words that mean different
 things: Ruby (`end` / `then`, `raise` / `loop`, bare class names) and Elixir (control-flow words, apart from

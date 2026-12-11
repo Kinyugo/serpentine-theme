@@ -46,7 +46,7 @@ if [ "$SERVER" = basedpyright ]; then
 fi
 node scripts/build.js >/dev/null
 FOLDER="$WORKSPACE" SCREEN=1800x2700 RESIZE= DISPLAY_NUM="$DISPLAY_NUM" SKIP_BUILD=1 \
-  SERPENTINE_OWNERSHIP_STATS="$OUT/stats-$NAME.json" DONE_FILE="$OUT/done-$NAME" \
+  SERPENTINE_DARK_OWNERSHIP_STATS="$OUT/stats-$NAME.json" DONE_FILE="$OUT/done-$NAME" \
   EXTRA_ARGS="$extra" SETTINGS="$settings" WAIT=420 \
   scripts/shot.sh "ports/python/servers/$NAME/session" "${FILES[0]}"
 echo "captured $NAME (${#FILES[@]} files)"
