@@ -444,5 +444,7 @@
   "serpentine.ownership.parameter": "#AFA46A",
   "serpentine.ownership.variable": "#B9B9B3",
   "serpentine.ownership.keyword": "#6A707C",
-  "serpentine.ownership.declarationKeyword": "#747A87"
+  "serpentine.ownership.declarationKeyword": "#747A87",
+  "serpentine.ownership.dunder": "#9D86C4",
+  "serpentine.ownership.punctuation": "#8E8F90"
 }

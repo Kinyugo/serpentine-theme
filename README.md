@@ -42,7 +42,7 @@ brightness steps need the usual extension for your language. Each line below nam
 a line to see that language.
 
 <details>
-<summary><b>Python</b> · Pylance</summary>
+<summary><b>Python</b> · Pylance, or basedpyright</summary>
 <br>
 <img src="images/python-fetch.png" width="900" alt="A Python class in Serpentine Dark with try and except blocks. Calls into urllib are dimmer than calls to the file's own functions.">
 </details>

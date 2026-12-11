@@ -36,6 +36,16 @@ node scripts/ownership-harness.js extension.js     # behaviour: retries, saves, 
 
 A change that should not alter colours must show 0 paint differences on every workspace.
 
+The same corpus under basedpyright (the server without `library`: every call and type is looked up):
+
+```sh
+EXTRA_ARGS="--extensions-dir /home/dev/.vscode-openvsx/extensions" SETTINGS='"python.languageServer": "None",' \
+  scripts/audit/ownership/corpus.sh /tmp/own/basedpyright
+```
+
+Its verdicts should agree with Pylance's wherever both look a name up (v20.10: 10,160 of 10,161 names; about a
+quarter more lookups, first paints no slower).
+
 TypeScript/JavaScript (v19) has no standing corpus: walk a real project's copy with `run.sh` (copy `src` and the
 tsconfigs, symlink `node_modules`, so nothing is written to the original) and read the verdicts in `OUT` name by name
 (`compare.py` works between two such runs). The Python corpus still has to show 0 differences.

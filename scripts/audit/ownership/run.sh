@@ -9,6 +9,9 @@
 #   HELPER      walker (default) | scenario
 #   TIMEOUT     seconds before giving up (default 600)
 #   DISPLAY_NUM Xvfb display number (default 9; vary when running multiple sessions in parallel)
+#   EXTRA_ARGS  more arguments for `code`; SETTINGS  extra settings.json members (each ending in a comma). Together
+#               they select another language server, e.g. basedpyright as Open VSX editors run it:
+#               EXTRA_ARGS="--extensions-dir /home/dev/.vscode-openvsx/extensions" SETTINGS='"python.languageServer": "None",'
 #
 # Writes OUT (the stats hook: verdicts and paint times per file), OUT.requests (language-server requests by command)
 # and OUT.done (the helper's report). Compare two runs with compare.py.
@@ -67,13 +70,14 @@ cat > "$UD/User/settings.json" <<J
   "security.workspace.trust.enabled": false,
   "python.analysis.typeCheckingMode": "off",
   "chat.disableAIFeatures": true,
+  ${SETTINGS:-}
   "workbench.secondarySideBar.defaultVisibility": "hidden"
 }
 J
 FILES_JSON="$(python3 -I -c 'import json, os, sys; print(json.dumps([os.path.join(sys.argv[1], f) for f in sys.argv[2:]]))' "$FOLDER" $FILES)"
 OWNERSHIP_FILES="$FILES_JSON" OWNERSHIP_DONE="$OUT.done" SERPENTINE_OWNERSHIP_STATS="$OUT" DISPLAY="$DISP" \
   code --user-data-dir "$UD" --extensionDevelopmentPath="$EXT_ROOT" --extensionDevelopmentPath="$HERE/${HELPER:-walker}" \
-  --disable-workspace-trust -n "$FOLDER" >/dev/null 2>&1 &
+  --disable-workspace-trust ${EXTRA_ARGS:-} -n "$FOLDER" >/dev/null 2>&1 &
 
 deadline=$(( $(date +%s) + ${TIMEOUT:-600} ))
 while [ "$(date +%s)" -lt "$deadline" ]; do

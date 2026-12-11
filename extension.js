@@ -2,8 +2,9 @@
 // Pylance only says `library` ("declared in another file"), so it can't tell your other modules from the stdlib or
 // site-packages. A definition lookup can: this script asks where each `library` name is defined and, when that is
 // inside the workspace (and not an installed environment), paints it with the project step over the theme's colour.
-// It also gives plain-assignment type aliases the type colours Pylance doesn't (see `python` below). TypeScript and
-// JavaScript say even less (see `ecmascript`): there both the project and external steps are painted.
+// It also gives plain-assignment type aliases the type colours Pylance doesn't (see `pylance` below). basedpyright and
+// the other Pyright builds have no `library` (see `pyright`), and TypeScript and JavaScript say even less (see
+// `ecmascript`): there both the project and external steps are painted.
 // It only paints while Serpentine is the active theme and `serpentine.ownership.enabled` is on.
 const vscode = require("vscode");
 const fs = require("fs");
@@ -34,6 +35,9 @@ const PAINT = {
     variable: { local: "variable" },
     keyword: { local: "keyword" },
     declarationKeyword: { local: "declarationKeyword" },
+    dunder: { local: "dunder" },
+    punctuation: { local: "punctuation" },
+    hint: { local: "externalType" },
   },
 };
 
@@ -41,62 +45,10 @@ const PAINT = {
 // also share its lookup: `key` (one lookup per key, not per occurrence) and `module` (a receiver module to resolve
 // first: an external module's members are external, with no lookup of their own).
 const LANGUAGES = {
-  python: (tokens, textOf, lineOf, lineCount) => {
-    // A bare name the imports bind one way means the same thing everywhere in the file; a module's member is the
-    // same member wherever it's written. The binding is part of the key, so editing an import changes the key.
-    const { bindings, importLines } = importBindings(lineOf, lineCount);
-    const shared = (token, index) => {
-      // In `from m import x as y`, x is m's name, not this file's: names in import statements aren't shared.
-      if (importLines.has(token.line)) return {};
-      if (lineOf(token.line)[token.char - 1] !== ".") {
-        const source = bindings.get(textOf(token));
-        return source ? { key: `name\u0000${textOf(token)}\u0000${source}` } : {};
-      }
-      // The receiver, if it is a chain of module tokens right before the dot: `torch.nn.functional` in `....relu`.
-      const chain = [];
-      for (let i = index - 1; i >= 0; i--) {
-        const next = chain[0] ?? token;
-        if (tokens[i].line !== token.line || tokens[i].type !== "module") break;
-        if (tokens[i].char + tokens[i].length !== next.char - 1) break;
-        chain.unshift(tokens[i]);
-      }
-      const source = chain.length && bindings.get(textOf(chain[0]));
-      if (!source) return {};
-      const path = chain.map(textOf).join(".");
-      return {
-        key: `member\u0000${path}.${textOf(token)}\u0000${source}`,
-        module: { token: chain.at(-1), key: `module\u0000${path}\u0000${source}` },
-      };
-    };
-    // Plain-assignment aliases (`Response = Success | Error`) are variables to Pylance: `variable` at the import,
-    // `variable.typeHint` in annotations, and no `library` even when imported. A name used as a type hint anywhere in
-    // the file, or assigned nothing but types, is an alias, and all of its occurrences take the type ladder.
-    // (`type X = ...` and `X: TypeAlias = ...` already arrive as classes.)
-    const aliases = new Set();
-    const declarations = new Set();
-    tokens.forEach((token, index) => {
-      if (token.type !== "variable" || token.modifiers.includes("readonly")) return;
-      if (token.modifiers.includes("typeHint")) aliases.add(textOf(token));
-      if (token.modifiers.includes("declaration") && assignsOnlyTypes(tokens, index, lineOf)) {
-        aliases.add(textOf(token));
-        declarations.add(token);
-      }
-    });
-    return tokens.flatMap((token, index) => {
-      if (declarations.has(token)) return [{ token, kind: "aliasDeclaration", ladder: "type" }];
-      if (token.type === "variable" && !token.modifiers.includes("readonly") && aliases.has(textOf(token))) {
-        return [{ token, kind: "alias", ladder: "type", ...shared(token, index) }];
-      }
-      if (!token.modifiers.includes("library")) return [];
-      if (token.type === "function" || token.type === "method") {
-        return [{ token, kind: "library", ladder: "call", ...shared(token, index) }];
-      }
-      if (token.type === "class" || token.type === "enum" || token.type === "type") {
-        return [{ token, kind: "library", ladder: "type", ...shared(token, index) }];
-      }
-      return [];
-    });
-  },
+  // Pylance marks a name declared in another file `library`. The other Pyright builds (basedpyright, and the forks
+  // editors ship where Pylance isn't licensed) have no such modifier in their legend.
+  python: (tokens, textOf, lineOf, lineCount, legend) =>
+    marksLibrary(legend) ? pylance(tokens, textOf, lineOf, lineCount) : pyright(tokens, textOf, lineOf, lineCount),
   typescript: (...context) => ecmascript(...context, { jsx: false }),
   typescriptreact: (...context) => ecmascript(...context, { jsx: true }),
   javascript: (...context) => ecmascript(...context, { jsx: true }),
@@ -136,6 +88,196 @@ const LANGUAGES = {
 // CUDA (`.cu`, `.cuh`): cpptools serves it as C++.
 LANGUAGES["cuda-cpp"] = LANGUAGES.cpp;
 
+const marksLibrary = (legend) => legend.tokenModifiers.includes("library");
+
+// The lookup a Python name can share with its other occurrences. A bare name the imports bind one way means the same
+// thing everywhere in the file; a module's member is the same member wherever it's written. The binding is part of the
+// key, so editing an import changes the key.
+const pythonShared = (tokens, textOf, lineOf, bindings, importLines) => (token, index) => {
+  // In `from m import x as y`, x is m's name, not this file's: names in import statements aren't shared.
+  if (importLines.has(token.line)) return {};
+  if (lineOf(token.line)[token.char - 1] !== ".") {
+    const source = bindings.get(textOf(token));
+    return source ? { key: `name\u0000${textOf(token)}\u0000${source}` } : {};
+  }
+  // The receiver, if it is a chain of module tokens right before the dot: `torch.nn.functional` in `....relu`.
+  // (Pylance's type for a module is `module`, Pyright's `namespace`.)
+  const chain = [];
+  for (let i = index - 1; i >= 0; i--) {
+    const next = chain[0] ?? token;
+    if (tokens[i].line !== token.line || !["module", "namespace"].includes(tokens[i].type)) break;
+    if (tokens[i].char + tokens[i].length !== next.char - 1) break;
+    chain.unshift(tokens[i]);
+  }
+  const source = chain.length && bindings.get(textOf(chain[0]));
+  if (!source) return {};
+  const path = chain.map(textOf).join(".");
+  return {
+    key: `member\u0000${path}.${textOf(token)}\u0000${source}`,
+    module: { token: chain.at(-1), key: `module\u0000${path}\u0000${source}` },
+  };
+};
+
+// Pylance: a `library` name is declared in another file, yours or not, so only those are looked up.
+function pylance(tokens, textOf, lineOf, lineCount) {
+  const { bindings, importLines } = importBindings(lineOf, lineCount);
+  const shared = pythonShared(tokens, textOf, lineOf, bindings, importLines);
+  // Plain-assignment aliases (`Response = Success | Error`) are variables to Pylance: `variable` at the import,
+  // `variable.typeHint` in annotations, and no `library` even when imported. A name used as a type hint anywhere in
+  // the file, or assigned nothing but types, is an alias, and all of its occurrences take the type ladder.
+  // (`type X = ...` and `X: TypeAlias = ...` already arrive as classes.)
+  const aliases = new Set();
+  const declarations = new Set();
+  tokens.forEach((token, index) => {
+    if (token.type !== "variable" || token.modifiers.includes("readonly")) return;
+    if (token.modifiers.includes("typeHint")) aliases.add(textOf(token));
+    if (token.modifiers.includes("declaration") && assignsOnlyTypes(tokens, index, lineOf)) {
+      aliases.add(textOf(token));
+      declarations.add(token);
+    }
+  });
+  return tokens.flatMap((token, index) => {
+    if (declarations.has(token)) return [{ token, kind: "aliasDeclaration", ladder: "type" }];
+    if (token.type === "variable" && !token.modifiers.includes("readonly") && aliases.has(textOf(token))) {
+      return [{ token, kind: "alias", ladder: "type", ...shared(token, index) }];
+    }
+    if (!token.modifiers.includes("library")) return [];
+    if (token.type === "function" || token.type === "method") {
+      return [{ token, kind: "library", ladder: "call", ...shared(token, index) }];
+    }
+    if (token.type === "class" || token.type === "enum" || token.type === "type") {
+      return [{ token, kind: "library", ladder: "type", ...shared(token, index) }];
+    }
+    return [];
+  });
+}
+
+// basedpyright and the other Pyright builds say which names are builtins and which tokens are declarations, nothing
+// more: an imported name arrives like one defined here. So every call and type use this file doesn't declare is looked
+// up, as in TS, and both the project and external steps are painted. They also say more than Pylance in places (a
+// plain-assignment alias is a `type`, a parameter holding a function is `function.parameter`), which the theme's rules
+// colour; what no rule can tell apart is given its role here:
+//   - a variable assigned a function (`shout = lambda ...`) arrives as `function` at every use: a variable, as
+//     Pylance has it
+//   - `__name__`, `__dict__` and a called `__init__` arrive as plain variables, properties and methods: dunder purple
+//     (not the ones this file assigns or imports, `__all__`, `__version__`: Pylance leaves those plain too)
+//   - an alias or class made by assignment (`Number = int | float`, `type Pair = ...`, `Point = namedtuple(...)`) has
+//     no `declaration` on its name: the type-declaration colour
+//   - an ALL-CAPS name that is assigned twice isn't `readonly`: a constant by its name, as Pylance has it
+//   - a decorator's `@` is a `decorator` token like the name after it: punctuation grey
+//   - the soft keyword `type` (`type Pair = ...`) is a `keyword`, which VS Code maps to control flow: declaration slate
+//   - `None` gets no token, so the grammar's constant colour shows: in a type hint it is a builtin type (`hintedNones`)
+const PYRIGHT_LADDERS = {
+  function: "call",
+  method: "call",
+  decorator: "call",
+  class: "type",
+  enum: "type",
+  type: "type",
+};
+const PYRIGHT_MARKED = ["declaration", "definition", "builtin", "defaultLibrary"];
+const DUNDER = /^__\w+__$/;
+function pyright(tokens, textOf, lineOf, lineCount) {
+  const { bindings, importLines } = importBindings(lineOf, lineCount);
+  const shared = pythonShared(tokens, textOf, lineOf, bindings, importLines);
+  const member = (token) => lineOf(token.line)[token.char - 1] === ".";
+  // The name a statement assigns: first on its line (after `type`), then `=`, `: T =` or `[T] =`.
+  const assigned = (token) =>
+    /^\s*(type\s+)?$/.test(lineOf(token.line).slice(0, token.char)) &&
+    /^\s*(\[[^\]]*\]\s*)?(:[^=]*)?=(?!=)/.test(lineOf(token.line).slice(token.char + token.length));
+  const declared = new Set(
+    tokens
+      .filter((token) => token.modifiers.includes("declaration") && ["function", "class", "enum"].includes(token.type))
+      .map(textOf)
+  );
+  const assignedNames = (types) =>
+    new Set(tokens.filter((token) => types.includes(token.type) && assigned(token)).map(textOf));
+  // (a name this file also defines with `def` stays a function everywhere: the two can't be told apart by name)
+  const callableVariables = new Set([...assignedNames(["function"])].filter((name) => !declared.has(name)));
+  const assignedDunders = assignedNames(["variable", "property"]);
+  const names = tokens.flatMap((token, index) => {
+    const text = textOf(token);
+    if (token.type === "keyword") {
+      return text === "type" ? [{ token, kind: "role", ladder: "declarationKeyword" }] : [];
+    }
+    if (["declaration", "definition", "parameter"].some((modifier) => token.modifiers.includes(modifier))) return [];
+    if (DUNDER.test(text)) {
+      const called = ["function", "method"].includes(token.type);
+      const builtin = ["variable", "property"].includes(token.type) && !assignedDunders.has(text) && !bindings.has(text);
+      return called || builtin ? [{ token, kind: "role", ladder: "dunder" }] : [];
+    }
+    if (["variable", "property"].includes(token.type)) {
+      const constant = !token.modifiers.includes("readonly") && ALL_CAPS.test(text);
+      return constant ? [{ token, kind: "constant", ladder: "value" }] : [];
+    }
+    if (token.type === "decorator" && text === "@") return [{ token, kind: "role", ladder: "punctuation" }];
+    const ladder = PYRIGHT_LADDERS[token.type];
+    if (!ladder || PYRIGHT_MARKED.some((modifier) => token.modifiers.includes(modifier))) return [];
+    if (ladder === "type" && assigned(token)) return [{ token, kind: "aliasDeclaration", ladder: "type" }];
+    if (token.type === "function") {
+      // An attribute holding a function (`self.on_done`) and an ALL-CAPS name holding one: the theme's
+      // `function.classMember` and `function.readonly` rules, nothing to look up.
+      if (token.modifiers.includes("classMember") || token.modifiers.includes("readonly")) return [];
+      if (!member(token) && callableVariables.has(text)) return [{ token, kind: "role", ladder: "variable" }];
+    }
+    if (member(token) || importLines.has(token.line)) {
+      return [{ token, kind: "unmarked", ladder, ...shared(token, index) }];
+    }
+    // A bare name: this file's own, an import's (shared by its binding), or something else in scope.
+    if (declared.has(text)) return [];
+    const key = bindings.has(text) ? shared(token, index).key : `global\u0000${ladder}\u0000${text}`;
+    return [{ token, kind: "unmarked", ladder, key }];
+  });
+  return [...names, ...hintedNones(tokens, lineOf, lineCount)];
+}
+
+// Every `None` written in a type hint: after `->`, or in the annotation of a parameter or of a variable a statement
+// declares (`name: int | None = None`: the first `None`, not the second). Each is read leftwards through the rest of
+// the annotation (names, dots, `|`, subscripts) to what introduces it. A `=` or any other operator means a value. A
+// `:` means a hint only if the name before it is a parameter being declared, or a variable that starts a statement:
+// not a dict key, a slice bound or a lambda's parameter.
+const PYTHON_SYNTAX = { lineComments: ["#"], blockComments: [], quotes: ['"""', "'''", '"', "'"] };
+function hintedNones(tokens, lineOf, lineCount) {
+  const lines = maskedLines(lineOf, lineCount, PYTHON_SYNTAX);
+  const tokenAt = new Map(tokens.map((token) => [`${token.line}:${token.char}`, token]));
+  const hints = [];
+  let open = 0; // brackets still open from earlier lines: inside them a line doesn't start a statement
+  lines.forEach((text, line) => {
+    const statement = open === 0;
+    for (const char of text) open = Math.max(0, open + ("([{".includes(char) ? 1 : ")]}".includes(char) ? -1 : 0));
+    const annotates = (colon) => {
+      if (/\blambda\b/.test(text.slice(0, colon))) return false;
+      const name = text.slice(0, colon).match(/\b[A-Za-z_]\w*(?=\s*$)/);
+      const token = name && tokenAt.get(`${line}:${name.index}`);
+      if (!token) return false;
+      if (token.modifiers.includes("declaration") && token.modifiers.includes("parameter")) return true;
+      const starts = /^\s*(self\.)?$/.test(text.slice(0, name.index));
+      return statement && starts && ["variable", "property"].includes(token.type);
+    };
+    const hinted = (start) => {
+      let depth = 0; // closed brackets passed on the way left
+      for (let i = start - 1; i >= 0; i--) {
+        const char = text[i];
+        if (")]}".includes(char)) depth++;
+        else if ("([{".includes(char)) {
+          if (depth > 0) depth--;
+          else if (char !== "[") return false; // an argument or a literal's element; a subscript reads on
+        } else if (depth > 0) continue;
+        else if (char === ":") return annotates(i);
+        else if (char === ">" && text[i - 1] === "-") return true;
+        else if (!/[\w\s.,|]/.test(char)) return false;
+      }
+      return false;
+    };
+    for (const none of text.matchAll(/(?<![\w.])None\b/g)) {
+      if (!hinted(none.index)) continue;
+      const token = { line, char: none.index, length: 4, type: "hint", modifiers: [] };
+      hints.push({ token, kind: "role", ladder: "hint" });
+    }
+  });
+  return hints;
+}
+
 // Servers that send no semantic tokens (Intelephense, ElixirLS) or almost none (Ruby LSP): the names are found in the
 // text, with strings and comments blanked out, and looked up like any other (Elixir's from the source instead: see
 // `elixirNames`). A name nothing defines keeps its colour.
@@ -148,13 +290,14 @@ const TEXT_LANGUAGES = {
 // TS (and the HTML server) mark every `const` binding readonly, so the theme can't tell `BOX_THRESHOLD` from `node`;
 // the name can. ALL-CAPS readonly names are constants by convention, as Pylance marks them in Python. cpptools sends
 // no readonly at all (`variable.global` for a `constexpr` and a mutable global alike), so there the name alone decides.
+const ALL_CAPS = /^_*[A-Z][A-Z0-9_]*$/;
 const constants = (tokens, textOf, { readonly = true } = {}) =>
   tokens
     .filter(
       (token) =>
         ["variable", "property"].includes(token.type) &&
         (!readonly || token.modifiers.includes("readonly")) &&
-        /^_*[A-Z][A-Z0-9_]*$/.test(textOf(token))
+        ALL_CAPS.test(textOf(token))
     )
     .map((token) => ({ token, kind: "constant", ladder: "value" }));
 
@@ -819,6 +962,8 @@ const decorations = Object.fromEntries(
     "variable",
     "keyword",
     "declarationKeyword",
+    "dunder",
+    "punctuation",
   ].map((name) => [
     name,
     vscode.window.createTextEditorDecorationType({ color: new vscode.ThemeColor(`serpentine.ownership.${name}`) }),
@@ -911,7 +1056,7 @@ async function semanticTokens(uri) {
       modifiers: legend.tokenModifiers.filter((_, bit) => Math.floor(modifierBits / 2 ** bit) % 2),
     });
   }
-  return decoded;
+  return { legend, tokens: decoded };
 }
 
 // Pylance can return several definitions: an override comes after the base it overrides (`clf.forward` → torch's
@@ -1017,15 +1162,15 @@ async function paint(document, isCurrent, lastTry) {
   const version = document.version;
   const started = Date.now();
   // A text language has no tokens to wait for: whether its server is ready shows in the lookups (below).
-  const tokens = textual ? [] : await semanticTokens(document.uri);
+  const semantic = textual ? null : await semanticTokens(document.uri);
   // Edited meanwhile: these tokens no longer fit the text, and the edit has scheduled a newer paint.
   if (!isCurrent() || document.version !== version) return true;
-  if (!tokens) return false;
+  if (!textual && !semantic) return false;
   const lineOf = (line) => document.lineAt(line).text;
   const textOf = (token) => lineOf(token.line).slice(token.char, token.char + token.length);
   const candidates = textual
     ? await textual(lineOf, document.lineCount)
-    : candidatesOf(tokens, textOf, lineOf, document.lineCount);
+    : candidatesOf(semantic.tokens, textOf, lineOf, document.lineCount, semantic.legend);
   // Its own definitions changed (an alias moved out, an override deleted): unchanged lines' lookups may be stale here,
   // and in other documents that point into this one.
   if (await definitionsChanged(document, false)) {
@@ -1038,8 +1183,11 @@ async function paint(document, isCurrent, lastTry) {
   const cache = lookups.get(uri);
   // A name nothing defines: for Pylance and the TS server, something they know but can't place (external, measured on
   // the corpus); elsewhere a server still parsing (cpptools answers empty until it has), or, found in the text, maybe
-  // not a name at all: left as it is.
-  const unknown = UNKNOWN_IS_EXTERNAL.has(document.languageId) ? "external" : null;
+  // not a name at all: left as it is. So too for the other Pyright builds, which nothing has measured.
+  const placed =
+    UNKNOWN_IS_EXTERNAL.has(document.languageId) &&
+    (document.languageId !== "python" || marksLibrary(semantic.legend));
+  const unknown = placed ? "external" : null;
   const owner = async (token, key) => (await ownerOf(document, token, cache, key)) ?? unknown;
   // cpptools answers a definition request with nothing while another is in flight: one at a time there.
   const lanes = ["c", "cpp", "cuda-cpp"].includes(document.languageId) ? 1 : 8;

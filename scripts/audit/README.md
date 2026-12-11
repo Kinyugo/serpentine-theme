@@ -17,6 +17,26 @@ server) updates. Python first; other languages below.
    for tokens, and the capture closes VS Code after `WAIT`.
 4. Delete `config.json` afterwards so the extension stays inert.
 
+## Python as Open VSX editors see it (basedpyright)
+Pylance isn't published on Open VSX, so VSCodium, Cursor and Windsurf users run the Python extension with
+basedpyright (or a fork of it). The image keeps that pair in its own extensions directory
+(`/home/dev/.vscode-openvsx/extensions`), so nothing else loads it. Re-run this when basedpyright updates (its
+version is pinned in the Dockerfile):
+
+    DISPLAY_NUM=21 scripts/sandbox/run.sh scripts/audit/pyright/capture.sh pylance &
+    DISPLAY_NUM=22 scripts/sandbox/run.sh scripts/audit/pyright/capture.sh basedpyright & wait
+    python3 -I scripts/audit/pyright/pixels.py pylance basedpyright
+
+`capture.sh <server> [fixtures|probe] [tag]` captures the showcase files and `fixtures/coverage.py` (or the probe
+project in `fixtures/pyright/`) under one server and dumps its tokens and extension.js's verdicts. `pixels.py` reads
+the colour each token was drawn in from the two captures and lists where they differ: the only check that sees the
+theme's rules, VS Code's fallback for a token type without a rule, and the ownership paint together (`resolve.py`
+models the first only: it missed that a `decorator` token falls back to `entity.name.function`).
+Expected today: 620 of 626 fixture tokens and 204 of 205 probe tokens drawn the same; AGENTS.md lists the rest.
+For any other capture, add to the usual variables:
+`EXTRA_ARGS="... --extensions-dir /home/dev/.vscode-openvsx/extensions" SETTINGS='"python.languageServer": "None",'`,
+and resolve with basedpyright's manifest (`/home/dev/.vscode-openvsx/extensions/detachhead.basedpyright-*/package.json`).
+
 ## TextMate layer (no editor needed)
 `npm install` once, then:
 - `node scripts/audit/textmate.js --line 'def f[T](x) -> T: ...'` — one line: text, resolved colour, family, scopes.

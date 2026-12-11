@@ -586,11 +586,30 @@
     "magicFunction.builtin:python": "#9D86C4",
     "builtinConstant:python": "#8792D8",
     "builtinConstant.typeHint:python": "#9E7064",
+    // The C# extension registers a `constant` type under `variable`, and Pylance's `builtinConstant` is under
+    // `constant`: with both installed, True/False/None are variables too, and `variable.builtin` (dunder purple) and
+    // `variable.readonly.typeHint` outscore the two rules above. Pylance sends `builtin.readonly` on every one.
+    "builtinConstant.builtin.readonly:python": "#8792D8",
+    "builtinConstant.builtin.readonly.typeHint:python": "#9E7064",
     "variable.readonly.typeHint:python": "#9D86C4",
     "variable.callable:python": "#B9B9B3",
     "variable.callable.declaration:python": "#B9B9B3",
     "variable.callable.readonly:python": "#8792D8",
     "variable.callable.declaration.readonly:python": "#8792D8",
-    "property.decorator:python": "#B9B9B3"
+    "property.decorator:python": "#B9B9B3",
+    // basedpyright and the other Pyright builds (Pylance sends none of these combinations). A `@property` is
+    // `readonly` and so hit base.json's constant rule; a class constant is `readonly.static`. A parameter holding a
+    // function is a `function` with a `parameter` modifier, as is a keyword argument that takes one (`key=len`); an
+    // attribute holding one (`self.on_done`) is `function.classMember` (a method is a `method`), and an ALL-CAPS
+    // name holding one `function.readonly`. A bare decorator (`@decorate`) is a `decorator` token, `@` included:
+    // without a rule VS Code falls back to `entity.name.function`, the declaration step.
+    "property.readonly:python": "#B9B9B3",
+    "property.declaration.readonly:python": "#B9B9B3",
+    "property.readonly.static:python": "#8792D8",
+    "function.parameter:python": "#AFA46A",
+    "function.declaration.parameter:python": "#D3BE67",
+    "function.classMember:python": "#B9B9B3",
+    "function.readonly:python": "#8792D8",
+    "decorator:python": "#71D1A8"
   }
 }

@@ -3,6 +3,18 @@
 What changed for people using the theme, newest first. The reason behind every colour is in
 [docs/DESIGN.md](docs/DESIGN.md).
 
+## 0.20.10 (2026-12-12)
+
+Python without Pylance.
+
+- The three brightness steps now work with basedpyright, the Python server of editors that install from Open VSX
+  (VSCodium, Cursor, Windsurf), where Pylance isn't available. Before, every imported name looked like one defined
+  in the file you were reading.
+- With basedpyright, properties, keyword arguments, dunder names, decorators and `None` in type hints get the
+  colours they have with Pylance.
+- With Pylance and the C# extension both installed, `True`, `False` and `None` were purple. They are the constant
+  colour again, and `None` in a type hint is dim.
+
 ## 0.20.9 (2026-12-11)
 
 - The theme stays on in a folder you haven't trusted (Restricted Mode). Before, VS Code turned the whole extension

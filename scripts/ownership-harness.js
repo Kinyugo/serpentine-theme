@@ -748,6 +748,106 @@ const tests = {
     assert.strictEqual(world.editors[0].painted.projectCall, 1);
     return "ok";
   },
+
+  // --- v20.10: Python servers without `library` (basedpyright and other Pyright builds) --------------------------
+
+  async "Pyright legend: calls and types looked up, roles painted, this file's names left alone"() {
+    const types = ["namespace", "type", "class", "function", "method", "variable", "decorator", "parameter", "keyword"];
+    const modifiers = ["declaration", "builtin", "defaultLibrary", "parameter"];
+    const lines = [
+      "from b import helper, Helper",
+      "import os",
+      "Number = int | float",
+      "def local(): ...",
+      "helper()",
+      "os.getcwd()",
+      "Helper().work()",
+      "local()",
+      "shout = lambda: 1",
+      "shout()",
+      "print(__name__, FLAGS)",
+      "@helper",
+      "def later(wait: int | None = None) -> None: ...",
+      "pairs = {wait: None}",
+      "type Pair = tuple[int, None]",
+    ];
+    const token = (line, word, type, ...mods) => ({
+      line,
+      char: lines[line].indexOf(word),
+      length: word.length,
+      typeIdx: types.indexOf(type),
+      modBits: mods.reduce((bits, mod) => bits + 2 ** modifiers.indexOf(mod), 0),
+    });
+    const builtin = ["builtin", "defaultLibrary"];
+    const world = {
+      calls: {},
+      lookedUp: [],
+      ready: true,
+      legend: { tokenTypes: types, tokenModifiers: modifiers },
+      definitions: {
+        helper: ["/proj/b.py"],
+        Helper: ["/proj/b.py"],
+        work: ["/proj/b.py"],
+        os: ["/usr/lib/python3.12/os.py"],
+        getcwd: ["/usr/lib/python3.12/os.py"],
+      },
+      symbols: { "/proj/a.py": [] },
+      doc: makeDoc(lines, "python"),
+      other: makeDoc([], "python"),
+      encode: () =>
+        encodeTokens([
+          token(0, "b", "namespace"),
+          token(0, "helper", "function"),
+          token(0, "Helper", "class"),
+          token(1, "os", "namespace"),
+          token(2, "Number", "type"),
+          token(2, "int", "class", ...builtin),
+          token(2, "float", "class", ...builtin),
+          token(3, "local", "function", "declaration"),
+          token(4, "helper", "function"),
+          token(5, "os", "namespace"),
+          token(5, "getcwd", "function"),
+          token(6, "Helper", "class"),
+          token(6, "work", "method"),
+          token(7, "local", "function"),
+          token(8, "shout", "function"),
+          token(9, "shout", "function"),
+          token(10, "print", "function", ...builtin),
+          token(10, "__name__", "variable"),
+          token(10, "FLAGS", "variable"),
+          token(11, "@", "decorator"),
+          token(11, "helper", "decorator"),
+          token(12, "later", "function", "declaration"),
+          token(12, "wait", "parameter", "declaration", "parameter"),
+          token(12, "int", "class", ...builtin),
+          token(13, "pairs", "variable"),
+          token(13, "wait", "variable"),
+          token(14, "type", "keyword"),
+          token(14, "Pair", "class"),
+          token(14, "tuple", "class", ...builtin),
+          token(14, "int", "class", ...builtin),
+        ]),
+    };
+    world.editors = [editor(world.doc)];
+    load(world).ext.activate({ subscriptions: [] });
+    await advance(2000);
+    const painted = world.editors[0].painted;
+    assert.strictEqual(painted.projectCall, 4); // helper: imported, called, as a decorator; work
+    assert.strictEqual(painted.projectType, 2); // Helper: imported, used
+    assert.strictEqual(painted.externalCall, 1); // os.getcwd
+    assert.strictEqual(painted.typeDeclaration, 2); // Number, Pair
+    assert.strictEqual(painted.declarationKeyword, 1); // the `type` of `type Pair = ...`
+    // None as a hint: the parameter's annotation and the return type; not the default, the dict value or the alias's
+    assert.strictEqual(painted.externalType, 2);
+    assert.strictEqual(painted.variable, 2); // shout
+    assert.strictEqual(painted.dunder, 1); // __name__
+    assert.strictEqual(painted.constant, 1); // FLAGS
+    assert.strictEqual(painted.punctuation, 1); // the decorator's @
+    // os.getcwd is external because `os` is: one lookup for the module, none for the member or for this file's names.
+    for (const name of ["getcwd", "local", "shout", "print", "int", "Number"]) assert.ok(!world.lookedUp.includes(name), name);
+    assert.strictEqual(world.lookedUp.filter((name) => name === "helper").length, 2); // the import line, then shared
+    return `ok (looked up: ${world.lookedUp.join(", ")})`;
+  },
 };
 
 (async () => {

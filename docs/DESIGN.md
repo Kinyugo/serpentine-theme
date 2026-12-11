@@ -802,3 +802,63 @@ Not a colour change. Gaps found while checking the package for publishing.
   so it reads as an S, not a 2, every run bright on the left), then all nine families along the line (rejected: the
   quiet families make a grey bottom run, and per-family steps are noise at 42 px).
   Evidence: screenshots/comparisons/icon/sheet.png, d-gradients/sheet.png, nine-hues/sheet.png, d6-final/sheet.png.
+
+## v20.10 — Python under basedpyright (Open VSX editors); `True`/`None` with the C# extension installed
+**Problem.** Pylance is not published on Open VSX, so VSCodium, Cursor and Windsurf run the Python extension with
+basedpyright (or a fork). Its legend has no `library` modifier and no `typeHint`: an imported name arrives as a plain
+`function`/`class`, exactly like one defined in the file. The ownership script keyed everything on `library`, so it
+painted nothing, and every call and type sat on the brightest step: the theme's main idea was missing for anyone
+installing from Open VSX. Measured before the change (pixels of real captures, same files under each server): 427 of
+626 tokens drawn as under Pylance.
+
+**Ownership script.** `LANGUAGES.python` picks by the legend: `library` present → `pylance` (the old body, unchanged),
+absent → `pyright`. The Pyright path works as TypeScript's does: every call and type use not marked
+`declaration`/`definition`/`builtin`/`defaultLibrary` and not declared in this file is looked up and painted project
+or external. It also restores what Pylance's tokens say and basedpyright's don't:
+- a plain-assignment alias and a class made by assignment (`Number = int | float`, `type Pair = ...`,
+  `Point = namedtuple(...)`) get the type-declaration colour where they are assigned (no `declaration` is sent);
+- dunder names (`__name__`, a called `__init__`) → `serpentine.ownership.dunder` (the theme's dunder purple), unless
+  the file assigns or imports them (`__version__`);
+- a variable holding a lambda arrives as `function` at every use → variable colour (v17.5's rule: a callable object
+  is a variable);
+- ALL-CAPS variables and attributes that aren't `readonly` (reassigned somewhere) → constant, by name, as for TS;
+- a decorator's `@` → `serpentine.ownership.punctuation`; the soft keyword `type` → declaration-keyword slate;
+- `None` in a type hint → the dim type step. There is no token and no `typeHint`, so `hintedNones` reads the text
+  (strings and comments masked): after `->`, or after the `:` of a parameter or of a variable that starts a
+  statement, with no `=` or operator between. Misses a few forms (after a `lambda` default on the same line); a miss
+  leaves the constant colour.
+An unanswered lookup stays unpainted under Pyright builds (and the paint retries), as for every language but Pylance
+Python and TS: there, "no answer" really means external; here it would dim your own code while the server indexes.
+
+**Theme rules** (`src/python.json`), for combinations only basedpyright sends: `property.readonly` (a `@property`:
+foreground, not constant periwinkle), `property.readonly.static` (a class constant: periwinkle), `function.parameter`
+/ `function.declaration.parameter` (a parameter or keyword argument holding a function: the parameter golds),
+`function.classMember` (an attribute holding one: foreground), `function.readonly` (an ALL-CAPS one: constant),
+`decorator` (use-step mint; without a rule the type falls back to `entity.name.function`, the declaration step).
+
+**A Pylance bug found on the way.** In the sandbox `True`, `False` and `None` were dunder purple under Pylance. Token
+types are one registry across all installed extensions: Pylance declares `builtinConstant` with supertype `constant`,
+which nothing defines, until the C# extension declares `constant` with supertype `variable`. Then `builtinConstant` is
+a variable too, and `variable.builtin:python` outscored `builtinConstant:python`. New rules name Pylance's full
+combination (`builtinConstant.builtin.readonly`, and with `typeHint`), which outscores it. An editor with Pylance
+alone never showed this; the sandbox (and anyone with both extensions) did. 19 tokens changed on the fixtures, and
+the README's Python pictures were re-rendered (previous ones kept in `screenshots/readme/before-v20.10/`).
+
+**Two new colours**, `serpentine.ownership.dunder` (`#9D86C4`) and `.punctuation` (`#8E8F90`): the values the theme's
+own rules already use for those roles, so nothing new enters the palette.
+
+**Measured** (sandbox; basedpyright 1.40.2 pinned in the image, in its own extensions directory):
+- Pixels, Pylance vs basedpyright (`scripts/audit/pyright/capture.sh`, `pixels.py`): 620 of 626 tokens on the
+  showcase files and `coverage.py` drawn the same; 204 of 205 on the probe project (`fixtures/pyright/`). Left:
+  `NotImplemented` (no token: plain), a library's `__init__` called through `super()` (purple; Pylance: external
+  mint), an alias's name on an import line (type colour; Pylance: plain), `metaclass=` (grammar). Not the theme's:
+  basedpyright strikes through deprecated names and doesn't fade an unused `**extra`.
+- Pylance corpus (79 files, 10,253 names), v20.9 script vs this one: 0 paint differences, same lookup counts.
+- The same corpus under basedpyright: owners agree with Pylance on 10,160 of 10,161 names both look up (the one:
+  `proxy_bypass` in requests, defined in an `if` and imported in its `else`). About a quarter more lookups
+  (86/988/597/3680 vs 77/764/477/3105); first-paint medians 67/76/14/54 ms vs 106/84/30/81 ms; 14 lookups unanswered
+  (optional imports that don't resolve), left unpainted.
+- Harness: a Pyright-legend test (26 tests).
+Captures: `screenshots/ports/python/servers/`, `screenshots/ports/python/openvsx-audit/` (before and after).
+
+Not audited: Cursor's and Windsurf's own Pyright forks. They take the `pyright` path if their legend has no `library`.

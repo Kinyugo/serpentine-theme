@@ -7,7 +7,7 @@ hue = what kind of thing, brightness = how much to look at it / who owns it.
 Read before changing colours:
 - **docs/RULES.md** — the 12 rules that govern every change. R10 (a ladder step may change importance, never meaning)
   and R12 (verify against real tokens, not assumptions) were learned the hard way.
-- **docs/DESIGN.md** — current palette table (families + ladders) and a changelog v0–v20.8 with the reason for every change.
+- **docs/DESIGN.md** — current palette table (families + ladders) and a changelog v0–v20.10 with the reason for every change.
 - **docs/RESEARCH.md** — what eppz does and why, VS Code theming facts, what was borrowed from other themes.
 
 ## Layout
@@ -19,6 +19,9 @@ Read before changing colours:
   runs it in CI).
 - `extension.js` — bundled ownership script (regression harness: `npm test` / `node scripts/ownership-harness.js extension.js`).
   Python: definition lookup splits Pylance `library` names into your project vs external, paints project ones.
+  Under basedpyright and other Pyright builds (no `library` in the legend, v20.10) every call and type use is
+  looked up and both steps painted; dunders, `None` in hints, callable variables and a decorator's `@` get their
+  role (`pyright`, `hintedNones`).
   TS/JS (`ecmascript`, v19): the server marks nothing but builtins, so every other call/type use (and imported JSX
   tags, found in the text) is looked up and painted project or external; v20: names on import lines take their uses'
   colour, callable parameters/variables their real role, namespace imports and globals like `process` the module
@@ -123,6 +126,11 @@ Read before changing colours:
   notebook, chat code blocks, terminal), so it gets **no** semantic tokens and no ownership colours under any theme —
   TextMate only (e.g. `eval` in `from eval.x import` shows as the builtin). The modified side (`file:`) gets both.
   Fixable only by a proxy semantic-tokens provider (copy to a hidden untitled doc); judged not worth it.
+- **Token types are one registry across all extensions.** Pylance declares `builtinConstant` under `constant`, which
+  nothing defines; the C# extension declares `constant` under `variable`. With both installed, `True`/`False`/`None`
+  are variables too, and `variable.builtin:python` (dunder purple) outscored `builtinConstant:python` until v20.10
+  added rules naming Pylance's full combination (`builtinConstant.builtin.readonly`). The sandbox has both, so its
+  captures showed it; an editor with Pylance alone never did. `resolve.py` reads one manifest and can't see this.
 - Other modifiers seen: `typeHint`, `classMember`, `callable`, `overridden`, `abstract`, `static`, `async`, `readonly`,
   `keywordArgument`. Types: `module`, `selfParameter`, `clsParameter`, `magicFunction`, `builtinConstant`,
   `typeParameter`, `enumMember`, `property`. Declared but never emitted: parenthesis/bracket/curlybrace/colon/arrow.
@@ -133,6 +141,40 @@ Read before changing colours:
   starting with `*` green (its "important" tag), e.g. `*(f(x) for x in xs)` on its own line in a call.
   The sandbox has none of these; on your own VS Code, `EXTRA_ARGS=--disable-extensions` isolates the theme (and
   disables the language servers with it).
+
+## Verified facts, Python on basedpyright 1.40.2 (what Open VSX editors run; supported since v20.10)
+- Pylance is not on Open VSX (404); the Python extension and basedpyright are. The sandbox keeps that pair in
+  `/home/dev/.vscode-openvsx/extensions` (scripts/audit/README.md: `pyright/capture.sh`, `pyright/pixels.py`).
+- Legend: types `namespace` (not `module`), `class`, `enum`, `function`, `method`, `property`, `variable`,
+  `parameter`, `selfParameter`, `clsParameter`, `typeParameter`, `enumMember`, `decorator`, `keyword`, `type`;
+  modifiers `declaration`, `definition`, `readonly`, `static`, `async`, `defaultLibrary`, `builtin`, `classMember`,
+  `parameter`. **No `library`, no `typeHint`**, no `magicFunction`, `builtinConstant`, `keywordArgument`, `callable`.
+  extension.js tells the two servers apart by `library` in the legend (`pylance` / `pyright`).
+- An imported name (stdlib, a package, your own other file) is a plain `function`/`class`/`method.classMember`; only
+  builtins are marked (`builtin.defaultLibrary`). So `pyright` looks every call and type use up, as for TS.
+- `declaration` is sent for functions, classes, methods and parameters, **not variables** (`counter = 0` is plain
+  `variable`), nor for a class made by assignment (`type Pair = ...`, `X: TypeAlias = ...`, `Point = namedtuple(...)`
+  are `class`). A plain-assignment alias (`Number = int | float`) is `type`, where it is defined, used and imported.
+- Class attributes are `property.static.classMember`; a class constant adds `readonly`; a `@property` is
+  `property.readonly.classMember` (no `static`). Module ALL-CAPS names are `variable.readonly` only if never
+  reassigned.
+- A parameter holding a function is `function.declaration.parameter` / `function.parameter`, and so is a keyword
+  argument that takes one (`key=len`); other keyword arguments are `parameter.parameter`. An attribute holding a
+  function is `function.classMember`; a variable assigned a lambda is plain `function` at every use; an ALL-CAPS one
+  `function.readonly`.
+- A bare decorator (`@decorate`, `@property`) is two `decorator` tokens, the `@` and the name; with a call or a dot
+  (`@wraps(fn)`, `@other.register`) the name is `function` and only the `@` is `decorator`. A token type without a
+  theme rule falls back to its default scope's colour: `decorator` to `entity.name.function` (declaration mint),
+  `keyword` to `keyword.control` (magenta). The soft keyword `type` is the only `keyword` token seen (not
+  `match`/`case`).
+- `None`/`True`/`False`, string escapes and `metaclass=` get no token (TextMate shows). `__name__`/`__file__` are
+  plain `variable`, `__dict__` a `property`, a called `__init__` a plain method.
+- Still different from Pylance after v20.10 (pixels.py): `NotImplemented` is plain text; a library's `__init__`
+  called through `super()` is dunder purple (Pylance: external mint); an alias's own name on an import line gets its
+  type colour (Pylance: plain). Not the theme's: basedpyright strikes through deprecated names (`Optional`), turns
+  inlay hints on by default, and doesn't fade an unused `**extra`.
+- Definition lookups agree with Pylance's: 10,160 of 10,161 owners on the corpus (the one: `proxy_bypass`, defined
+  in an `if` and imported in its `else`). About a quarter more lookups than Pylance; first paints no slower.
 
 ## Verified facts, other languages (v18: TS server, rust-analyzer 0.3.3097, gopls; others TextMate only)
 - Hovers get **TextMate colours only**. Pylance's class hover `class Config(name: str, lr: float = 0.1)` parses as a
@@ -236,6 +278,8 @@ Read before changing colours:
   image has it). Captures from a new extension: check the screenshot shows the file.
 
 ## Known gaps
+- Cursor's and Windsurf's own Pyright forks are unaudited: they take the `pyright` path if their legend has no
+  `library`, as basedpyright's (audited) doesn't.
 - Vue/Svelte unaudited (`:vue`/`:svelte` readonly twins, TS ownership).
 - Native JSX tags at `#9E7064` may read too dim; TS lookup latency on big files is unmeasured beyond the corpus.
 - Ownership perf: first paint is mostly Pylance analysing the opened file (2k lines ≈ 0.8 s warm). Next idea if it

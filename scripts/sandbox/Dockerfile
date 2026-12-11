@@ -108,3 +108,19 @@ RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/geist.zip \
     && mkdir -p ~/.local/share/fonts \
     && cp /tmp/geist/geist-font/GeistMono/otf/GeistMono-*.otf ~/.local/share/fonts/ \
     && rm -rf /tmp/geist /tmp/geist.zip && fc-cache -f && fc-match "Geist Mono"
+
+# The Python setup of editors that install from Open VSX (VSCodium, Cursor, Windsurf): Pylance isn't published there,
+# so they run the Python extension with basedpyright (the Python extension brings Pylance along: removed again). It
+# lives in its own extensions directory, so nothing above loads it; a capture opts in (see scripts/audit/README.md):
+#   EXTRA_ARGS="--extensions-dir /home/dev/.vscode-openvsx/extensions" SETTINGS='"python.languageServer": "None",'
+ARG BASEDPYRIGHT_VERSION=1.40.2
+RUN code --extensions-dir /home/dev/.vscode-openvsx/extensions \
+      --install-extension ms-python.debugpy@2026.6.0 \
+      --install-extension ms-python.vscode-python-envs@1.40.0 \
+    && code --extensions-dir /home/dev/.vscode-openvsx/extensions \
+      --install-extension ms-python.python@2026.10.0 \
+      --install-extension detachhead.basedpyright@${BASEDPYRIGHT_VERSION} \
+    && code --extensions-dir /home/dev/.vscode-openvsx/extensions --uninstall-extension ms-python.vscode-pylance \
+    && rm -rf /home/dev/.vscode-openvsx/extensions/ms-python.vscode-pylance-* \
+    && code --extensions-dir /home/dev/.vscode-openvsx/extensions --list-extensions --show-versions \
+    && ! code --extensions-dir /home/dev/.vscode-openvsx/extensions --list-extensions | grep -i pylance
