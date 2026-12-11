@@ -68,7 +68,11 @@ Read before changing colours:
   captures at two device pixels per CSS pixel in Geist Mono, with no line numbers or indent guides, cropped by line
   number, labels drawn with ImageMagick. Re-run it after
   a colour change; the legend's colours and the labelled lines are listed in the script.
+  `images/icon.svg` is the icon's source and `images/icon.png` the only picture that ships (`!images/icon.png` in
+  `.vscodeignore`): `inkscape images/icon.svg --export-type=png -w 256 --export-filename=images/icon.png`.
 - `dist/` — packaged `.vsix` files (not tracked).
+- `CHANGELOG.md` — what changed for users, per version (ships in the package; the Marketplace shows it). Short and
+  plain: the reasons stay in docs/DESIGN.md.
 - `screenshots/` (not tracked) — `ports/<language>/` captures of the showcase ports (`shot.sh ports/python/check
   ...`), `history/vN/` per-version captures the DESIGN.md changelog cites, `comparisons/` option sheets behind design
   decisions, `evolution/`, `probes/` (debugging), and `compare-dark-modern.png` from `compare.sh`. Keep captures;
@@ -79,10 +83,15 @@ Read before changing colours:
 2. Edit `src/`, `npm run build`, `python3 -I scripts/inventory.py` (check contrast; look for two meanings on one hue).
 3. Screenshot the same lines before/after: `WAIT=30 LINE=40 scripts/sandbox/run.sh scripts/shot.sh <label> [file]`.
 4. For Python token changes, re-run the audit (scripts/audit/README.md) — confirm the intended rule wins.
-5. Add a docs/DESIGN.md entry (what + why); bump `package.json` version; commit and tag the release (`git tag vN`).
+5. Add a docs/DESIGN.md entry (what + why) and a CHANGELOG.md entry (what users will notice); bump `package.json`
+   version; commit and tag the release (`git tag vN`).
    To compare with an older version: `git diff vN -- src/`, `git show vN:extension.js > /tmp/old.js`.
-6. Package: `npm run package` → `dist/serpentine-theme-<version>.vsix` (only theme, extension.js, syntaxes,
-   package.json, README, LICENSE ship).
+6. Release: `git push origin main vN`. `.github/workflows/release.yml` runs on the tag: it fails unless the tag matches
+   `package.json` (`v20.9` ↔ `0.20.9`) and CHANGELOG.md has that version's entry, then makes the GitHub release
+   (the `.vsix`, notes from the entry) and publishes to the Marketplace and Open VSX when the `VSCE_PAT`/`OVSX_PAT`
+   repository secrets are set.
+7. Package by hand: `npm run package` → `dist/serpentine-theme-<version>.vsix` (only theme, extension.js, syntaxes,
+   package.json, README, CHANGELOG, LICENSE ship).
 
 ## Proposing colour changes
 - Judge colours in a real editor, not from screenshots alone: antialiasing and upscaling shift hue and weight.

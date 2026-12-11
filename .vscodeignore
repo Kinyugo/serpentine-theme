@@ -4,6 +4,7 @@ scripts/**
 samples/**
 screenshots/**
 images/**
+!images/icon.png
 snapshots/**
 docs/**
 dist/**

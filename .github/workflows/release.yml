@@ -1,0 +1,91 @@
+name: release
+
+# Pushing a version tag (`git push origin v20.9`) checks, packages and releases that commit:
+# a GitHub release with the .vsix and the version's CHANGELOG.md entry, then the Marketplace and Open VSX
+# when their tokens are set as repository secrets (VSCE_PAT, OVSX_PAT). Without a token that step is skipped.
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      OVSX_PAT: ${{ secrets.OVSX_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # Tags drop the leading zero: v20.9 is package version 0.20.9, v21 is 0.21.0. A three-part tag is the version.
+      - name: Tag matches package.json
+        id: version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          case "$tag" in
+            *.*.*) expected="$tag" ;;
+            *.*) expected="0.$tag" ;;
+            *) expected="0.$tag.0" ;;
+          esac
+          actual="$(node -p 'require("./package.json").version')"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::tag $GITHUB_REF_NAME means version $expected, but package.json says $actual"
+            exit 1
+          fi
+          echo "version=$actual" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run package
+
+      - name: Release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # GitHub keeps line breaks in release notes, so wrapped lines are joined back into paragraphs and bullets.
+          awk -v heading="## $VERSION " '
+            function flush() { if (text != "") print text; text = "" }
+            index($0, heading) == 1 { found = 1; next }
+            found && /^## / { exit }
+            !found { next }
+            /^$/ { flush(); print; next }
+            /^- / { flush(); text = $0; next }
+            { sub(/^ +/, ""); text = (text == "" ? $0 : text " " $0) }
+            END { flush() }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::CHANGELOG.md has no entry for $VERSION"
+            exit 1
+          fi
+
+      - name: GitHub release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          vsix="dist/serpentine-theme-$VERSION.vsix"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$vsix" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$vsix" --verify-tag \
+              --title "$(git log -1 --format=%s)" --notes-file notes.md
+          fi
+
+      - name: Publish to the VS Code Marketplace
+        if: env.VSCE_PAT != ''
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: npx vsce publish --packagePath "dist/serpentine-theme-$VERSION.vsix" --skip-duplicate
+
+      - name: Publish to Open VSX
+        if: env.OVSX_PAT != ''
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: npx --yes ovsx@1.5.0 publish "dist/serpentine-theme-$VERSION.vsix" --skip-duplicate

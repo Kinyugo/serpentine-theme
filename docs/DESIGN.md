@@ -780,3 +780,25 @@ type.
   grammar rule loses its start or end). That run caught two leaks, since closed: a string inside `#{}` inside a
   string, and HTML in a heredoc. `npm run check` passes (25 tests). Inventory: no new colours.
 - Evidence: screenshots/history/v20.8/ruby-check-before.png, ruby-check-after.png, ruby-fetch.png.
+
+## v20.9 — ready for a Marketplace listing: Restricted Mode, changelog, icon, release workflow
+Not a colour change. Gaps found while checking the package for publishing.
+- **Restricted Mode**: the package has a `main` script and declared nothing about Workspace Trust, so VS Code
+  disabled the whole extension in an untrusted folder, theme included (the Workspace Trust guide: an extension with
+  a `main` and no declaration "will be disabled when a workspace is in Restricted Mode"). `package.json` now declares
+  `capabilities.untrustedWorkspaces.supported: true`. That is accurate: extension.js runs nothing from the workspace.
+  It reads semantic tokens, asks the language server for definitions, reads `.ex`/`.exs` files, and has one boolean
+  setting. `virtualWorkspaces` is left undeclared: enabled is already the default, and it is untested there.
+- **CHANGELOG.md** (ships in the package; the Marketplace and Open VSX show it on the listing): what changed for
+  users per version from 0.18, one line for everything before. Kept short on purpose; the reasons stay here.
+- **Releases** were made by hand (`gh release create`), and stopped after v20.4. `.github/workflows/release.yml` now
+  runs on a pushed `v*` tag: checks the tag against `package.json` and CHANGELOG.md, runs `npm run check`, packages,
+  creates the GitHub release, and publishes to the Marketplace and Open VSX when their tokens are set as secrets.
+- **Icon** (`images/icon.svg` → `images/icon.png`, 256 px; `galleryBanner` `#1F1F1F`): one winding line that reads as
+  an S, in three runs. Each run is a family's own ladder, brightest on the left: mint `#8BF0C6`→`#4D9376`, salmon
+  `#FFBDAA`→`#9E7064`, gold `#D3BE67`→`#8F8A66`. So it shows both rules: hue is the kind, brightness the step. The
+  colour changes with a clean cut halfway round each turn: hues never blend (one hue, one meaning). Chosen by the
+  user from three sheets: six ideas (picked D, the winding line in three kinds), then gradients (picked D6: mirrored
+  so it reads as an S, not a 2, every run bright on the left), then all nine families along the line (rejected: the
+  quiet families make a grey bottom run, and per-family steps are noise at 42 px).
+  Evidence: screenshots/comparisons/icon/sheet.png, d-gradients/sheet.png, nine-hues/sheet.png, d6-final/sheet.png.

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Serpentine's icon. One winding line, drawn three times: each run is a family's ladder from docs/DESIGN.md
+       (functions, types, parameters), brightest on the left. Render: see AGENTS.md. -->
+  <defs>
+    <linearGradient id="mint" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="196" y2="0">
+      <stop offset="0" stop-color="#8BF0C6"/>
+      <stop offset=".333" stop-color="#71D1A8"/>
+      <stop offset=".667" stop-color="#61B18F"/>
+      <stop offset="1" stop-color="#4D9376"/>
+    </linearGradient>
+    <linearGradient id="salmon" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="196" y2="0">
+      <stop offset="0" stop-color="#FFBDAA"/>
+      <stop offset=".333" stop-color="#E1A691"/>
+      <stop offset=".667" stop-color="#BB8E7F"/>
+      <stop offset="1" stop-color="#9E7064"/>
+    </linearGradient>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="60" y1="0" x2="196" y2="0">
+      <stop offset="0" stop-color="#D3BE67"/>
+      <stop offset=".5" stop-color="#AFA46A"/>
+      <stop offset="1" stop-color="#8F8A66"/>
+    </linearGradient>
+    <!-- The colour changes halfway round each turn: y = 102 and y = 154. -->
+    <clipPath id="above-second-turn"><rect width="256" height="154"/></clipPath>
+    <clipPath id="above-first-turn"><rect width="256" height="102"/></clipPath>
+    <path id="line" d="M 196 76 H 86 A 26 26 0 0 0 86 128 H 170 A 26 26 0 0 1 170 180 H 60"/>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="#1F1F1F"/>
+  <g fill="none" stroke-width="28" stroke-linecap="round">
+    <use href="#line" stroke="url(#gold)"/>
+    <use href="#line" stroke="url(#salmon)" clip-path="url(#above-second-turn)"/>
+    <use href="#line" stroke="url(#mint)" clip-path="url(#above-first-turn)"/>
+  </g>
+</svg>

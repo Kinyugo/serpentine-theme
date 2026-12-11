@@ -2,7 +2,7 @@
   "name": "serpentine-theme",
   "displayName": "Serpentine",
   "description": "A dark theme for reading code. Colour shows what a name is; brightness shows what matters and whether the code is yours or a library's.",
-  "version": "0.20.8",
+  "version": "0.20.9",
   "publisher": "kinyugo",
   "license": "MIT",
   "repository": {
@@ -16,6 +16,11 @@
   "engines": {
     "vscode": "^1.100.0"
   },
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#1F1F1F",
+    "theme": "dark"
+  },
   "categories": [
     "Themes"
   ],
@@ -26,6 +31,11 @@
     "semantic highlighting"
   ],
   "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "activationEvents": [
     "onLanguage:python",
     "onLanguage:typescript",
