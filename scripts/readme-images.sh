@@ -17,7 +17,7 @@ trap 'rm -rf "$TMP"' EXIT
 # lenses, hints or squiggles (the pictures show parts of files, so a line number says nothing). The screens are taller
 # than the lines we keep, so a notification in the window's corner never lands on them. The C# extension opens the
 # Output panel over the bottom third of its window: keep that port's lines in the top half (compose checks).
-CLEAN='"editor.fontLigatures": "\u0027ss11\u0027", "editor.lineNumbers": "off", "editor.glyphMargin": false, "editor.folding": false,
+CLEAN='"scm.diffDecorations": "none", "editor.fontLigatures": "\u0027ss11\u0027", "editor.lineNumbers": "off", "editor.glyphMargin": false, "editor.folding": false,
   "editor.guides.indentation": false, "editor.guides.bracketPairs": false, "editor.rulers": [],
   "editor.minimap.enabled": false, "editor.stickyScroll.enabled": false, "editor.renderLineHighlight": "none",
   "editor.cursorBlinking": "solid", "workbench.colorCustomizations": {"editorCursor.foreground": "#00000000"},

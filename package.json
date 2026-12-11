@@ -2,7 +2,7 @@
   "name": "serpentine-theme",
   "displayName": "Serpentine",
   "description": "A dark theme for reading code. Colour shows what a name is; brightness shows what matters and whether the code is yours or a library's.",
-  "version": "0.20.7",
+  "version": "0.20.8",
   "publisher": "kinyugo",
   "license": "MIT",
   "repository": {
@@ -67,6 +67,14 @@
           "source.elixir",
           "text.elixir",
           "text.html.elixir"
+        ]
+      },
+      {
+        "scopeName": "serpentine.ruby.keywords.injection",
+        "path": "./syntaxes/ruby-keywords.injection.json",
+        "injectTo": [
+          "source.ruby",
+          "text.html.erb"
         ]
       }
     ],

@@ -393,8 +393,9 @@ function phpNames(lines) {
 
 const RUBY_WORDS = new Set(
   ("if unless elsif else case when while until for in do end def class module return yield begin rescue ensure " +
-    "raise then and or not super self nil true false puts warn require require_relative include extend private " +
-    "protected public attr_reader attr_writer attr_accessor module_function loop lambda proc new").split(" ")
+    "raise fail throw catch loop then and or not super self nil true false puts warn require require_relative " +
+    "include extend private protected public attr_reader attr_writer attr_accessor module_function lambda proc " +
+    "new").split(" ")
 );
 // Ruby: calls (`recv.m`, `Const.m`, `m(`) and constants (CamelCase classes and modules; ALL-CAPS ones are values).
 function rubyNames(lines) {

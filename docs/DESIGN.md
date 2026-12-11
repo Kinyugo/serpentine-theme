@@ -747,3 +747,36 @@ language-server edge cases, and stale palette entries (0 new syntax colours; inv
   fixed sleeps, and early-exit once painted; `corpus.sh` and `samples/run-all.sh` run workspaces/ports concurrently;
   `extension.js` keeps audit stats in memory and debounces `.requests` writes with atomic renames; `@vscode/vsce` is
   pinned in `devDependencies` for offline packaging.
+
+## v20.8 — Ruby keywords say what they are
+Reading problem (README capture of `samples/ruby/lib/linkcheck/check.rb`): `def`, `do` and `end` were control-flow
+magenta, so the frame of every method and block was as loud as `unless`; `raise` was furniture slate, quieter than
+the `unless` beside it; and `UsageError` after `raise` was constant periwinkle while `Report` two lines down was a
+type.
+- Cause: the grammar, not the server (it was loaded: the ownership stats show `UsageError` looked up and found in
+  this file). VS Code's Ruby grammar scopes every keyword `keyword.control.*`; `end`/`then` share one scope with
+  `if`/`unless`/`case`. `raise` shares `keyword.other.special-method.ruby` with `new` and `attr_reader`. A bare
+  capitalised name is `variable.other.constant.ruby`, class or constant; only before `.`, `::` or `[` is it
+  `support.class.ruby`. The theme had no Ruby rules, so all of it fell to the generic ones.
+- **`def` / `class` / `module` / `do` / `end` / `then`**: declaration slate `#747A87`, the step Elixir's
+  `def`/`do`/`end` have (R2). The first four have scopes of their own; `end`/`then` are split out by a new injection
+  grammar, `syntaxes/ruby-keywords.injection.json` (`keyword.control.ruby.block`). `begin` stays control flow, as
+  `try` is elsewhere.
+- **`raise` / `fail` / `throw` / `catch` / `loop`**: control-flow magenta (`keyword.other.special-method.ruby.flow`).
+  extension.js no longer looks `fail`/`throw`/`catch` up as calls (`raise` and `loop` were already skipped).
+- **Bare CamelCase names** (`raise UsageError`, `rescue StandardError`, `Response = Data.define`): the type family
+  (`variable.other.constant.ruby.class`, `#E1A691`). ALL-CAPS names stay constants. The ownership steps paint over it
+  as before, so a this-file class is the bright step and a library's the dim one.
+- The injected scopes are children of the scope the grammar gave (`keyword.control.ruby.block`, not
+  `keyword.control.block.ruby`): another theme's rule for the parent still matches, so with Serpentine installed but
+  not active Ruby looks as it did. Method calls (`range.end`), hash keys (`end:`), symbols, `@end`/`$end`, strings,
+  comments and other languages in heredocs are left alone; code inside `#{}` is covered, one level deep.
+- Not changed, recorded: `alias`, `undef`, `super`, `yield`, `return` share `keyword.control.pseudo-method.ruby` and
+  stay magenta. The last name of a path (`Linkcheck::Parse`) gets the bright type step whoever owns it: extension.js
+  looks up only the first. Acronym classes (`URI(url)`) are ALL-CAPS, so constants, unless the lookup paints them.
+- Verified: `textmate.js --range` on a probe covering each case above; real-editor captures of `check.rb` and
+  `fetch.rb`. About 1,700 Ruby files (the standard library and installed gems) tokenised with and without the
+  injection: 302,942 characters change scope, every one to a child of the scope it had, none anywhere else (so no
+  grammar rule loses its start or end). That run caught two leaks, since closed: a string inside `#{}` inside a
+  string, and HTML in a heredoc. `npm run check` passes (25 tests). Inventory: no new colours.
+- Evidence: screenshots/history/v20.8/ruby-check-before.png, ruby-check-after.png, ruby-fetch.png.

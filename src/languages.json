@@ -3346,6 +3346,43 @@
       }
     },
     {
+      // VS Code's Ruby grammar calls every keyword control flow. def/class/module/do have scopes of their own;
+      // syntaxes/ruby-keywords.injection.json splits end/then out of keyword.control.ruby (if/unless/case/while).
+      "name": "Ruby def / class / module / do / end / then: structure, as Elixir's def/do/end (R2)",
+      "scope": [
+        "keyword.control.def.ruby",
+        "keyword.control.class.ruby",
+        "keyword.control.module.ruby",
+        "keyword.control.start-block.ruby",
+        "keyword.control.ruby.block"
+      ],
+      "settings": {
+        "foreground": "#747A87"
+      }
+    },
+    {
+      // The grammar scopes these with new/include/attr_reader (keyword.other.special-method.ruby: furniture); the
+      // injection splits them out.
+      "name": "Ruby raise / fail / throw / catch / loop: control flow",
+      "scope": [
+        "keyword.other.special-method.ruby.flow"
+      ],
+      "settings": {
+        "foreground": "#C681B4"
+      }
+    },
+    {
+      // A bare capitalised name is variable.other.constant.ruby (periwinkle) whether it is MAX_SIZE or UsageError;
+      // only before `.`/`::`/`[` does the grammar say support.class. The injection marks the CamelCase ones.
+      "name": "Ruby CamelCase names: classes and modules (the type family; ALL-CAPS stay constants)",
+      "scope": [
+        "variable.other.constant.ruby.class"
+      ],
+      "settings": {
+        "foreground": "#E1A691"
+      }
+    },
+    {
       "name": "CSS @: punctuation (the word after it carries the meaning)",
       "scope": [
         "punctuation.definition.keyword.css",

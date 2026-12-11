@@ -152,7 +152,20 @@ language and a few lines that show it.
 ## Credits
 
 Colouring by meaning and dimming by ownership are ideas from
-[eppz_Code](https://github.com/Geri-Borbas/VSCode.Extension.eppz_Code). No colours or files were taken from it.
+[eppz_Code](https://github.com/Geri-Borbas/VSCode.Extension.eppz_Code). Other themes taught Serpentine the rest:
+
+- [Alabaster](https://github.com/tonsky/vscode-theme-alabaster): highlight definitions, not every use.
+- [Vesper](https://github.com/raunofreiberg/vesper) and [Min](https://github.com/miguelsolorio/min-theme): keywords
+  can almost disappear and the code still reads.
+- [Nord](https://github.com/nordtheme/visual-studio-code), [Kanagawa](https://github.com/rebelot/kanagawa.nvim) and
+  [Everforest](https://github.com/sainnhe/everforest): low saturation stays comfortable for hours.
+- [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme) and Kanagawa: parameters get a colour of
+  their own.
+- [One Dark Pro](https://github.com/Binaryify/OneDark-Pro), [Night Owl](https://github.com/sdras/night-owl-vscode-theme),
+  [Ayu](https://github.com/ayu-theme/vscode-ayu) and [Dracula](https://github.com/dracula/visual-studio-code): the
+  small rules, such as a separate colour for `self`, decorators and f-string braces, and dim docstrings.
+
+These are ideas only. No colours or files were taken from any of them.
 
 The reason behind every colour is written down in [docs/DESIGN.md](docs/DESIGN.md), and the rules they follow in
 [docs/RULES.md](docs/RULES.md). MIT licence.

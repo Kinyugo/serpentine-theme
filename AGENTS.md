@@ -7,7 +7,7 @@ hue = what kind of thing, brightness = how much to look at it / who owns it.
 Read before changing colours:
 - **docs/RULES.md** — the 12 rules that govern every change. R10 (a ladder step may change importance, never meaning)
   and R12 (verify against real tokens, not assumptions) were learned the hard way.
-- **docs/DESIGN.md** — current palette table (families + ladders) and a changelog v0–v20.7 with the reason for every change.
+- **docs/DESIGN.md** — current palette table (families + ladders) and a changelog v0–v20.8 with the reason for every change.
 - **docs/RESEARCH.md** — what eppz does and why, VS Code theming facts, what was borrowed from other themes.
 
 ## Layout
@@ -32,6 +32,10 @@ Read before changing colours:
   `serpentine.ownership.declarationKeyword` (`#747A87`). Colours `serpentine.ownership.*` (set in
   `src/workbench.json`). Runs only while Serpentine is active. `SERPENTINE_OWNERSHIP_STATS=<file>` makes it dump what
   it classified (audit hook). `shot.sh` loads it automatically (the repo is the dev extension).
+- `syntaxes/ruby-keywords.injection.json` — injection grammar (v20.8): re-scopes Ruby `end`/`then`, `raise`/`fail`/
+  `throw`/`catch`/`loop` and bare CamelCase names to a child of the scope the grammar gave them
+  (`keyword.control.ruby.block`, `keyword.other.special-method.ruby.flow`, `variable.other.constant.ruby.class`), so
+  other themes' rules still match.
 - `syntaxes/elixir-control.injection.json` — injection grammar (v19): re-scopes Elixir control words out of
   `keyword.control.elixir` (to `keyword.control.flow/.operator.logical.elixir`, still `keyword.control.*` for other
   themes). Ships in the package; `textmate.js` loads it.
@@ -178,6 +182,13 @@ Read before changing colours:
 - Intelephense (PHP) and ElixirLS send **no** semantic tokens: TextMate only. Ruby LSP sends few (`class`, `namespace`,
   `method` for receiverless calls such as `attr_reader`s, `parameter`, `variable`, `self` as `variable.defaultLibrary`,
   which `variable.defaultLibrary:ruby` maps to dim gold `#8F8A66`, v20.7).
+- VS Code's Ruby grammar calls every keyword control flow: `end`/`then`/`begin` share `keyword.control.ruby` with
+  `if`/`unless`/`case`; `def`, `class`, `module`, `do` have their own (`keyword.control.def.ruby`, `.start-block.ruby`).
+  `raise`/`loop` share `keyword.other.special-method.ruby` with `new`/`include`/`attr_reader`. A bare capitalised
+  name is `variable.other.constant.ruby` whether `MAX_SIZE` or `UsageError`; only before `.`/`::`/`[` is it
+  `support.class.ruby`. Ruby LSP sends `class` tokens for declarations and superclasses, not for other uses. Hence
+  the injection grammar (v20.8). An `L:` injection wins over a grammar rule starting at the same character, so it
+  must not match where a multi-token rule starts (hash keys `end:`, `class Name`, `Name.`).
 - Mutable bindings underlined in Rust are rust-analyzer's own default style (`*.mutable`), not the theme.
 - CUDA (`.cu`, `.cuh`, language `cuda-cpp`): VS Code's grammar is an older copy of the C++ one with every scope suffixed
   `.cuda-cpp`, so each `.cpp` scope in `src/` needs a `.cuda-cpp` twin (v20.5; `build.js` checks). Its own differences:
