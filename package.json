@@ -2,7 +2,8 @@
   "name": "serpentine-theme",
   "displayName": "Serpentine",
   "description": "A dark theme for reading code. Colour shows what a name is; brightness shows what matters and whether the code is yours or a library's.",
-  "version": "0.20.10",
+  "version": "0.20.11",
+  "preview": true,
   "publisher": "kinyugo",
   "license": "MIT",
   "repository": {

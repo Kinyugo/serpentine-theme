@@ -3,6 +3,10 @@
 What changed for people using the theme, newest first. The palette and the decisions behind it are in
 [docs/DESIGN.md](docs/DESIGN.md).
 
+## 0.20.11 (2026-12-12)
+
+- Marked as a preview on its listing page: this is an early release. Nothing changes in the editor.
+
 ## 0.20.10 (2026-12-12)
 
 Python without Pylance.

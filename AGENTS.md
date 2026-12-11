@@ -9,9 +9,9 @@ Read before changing colours:
   and R12 (verify against real tokens, not assumptions) were learned the hard way.
 - **docs/DESIGN.md** — the current design only: palette table (families + ladders), how the ownership steps are
   decided per language, the decisions behind it, known limits. No per-version history.
-- **notes/design-log.md** (not tracked, may be absent in a fresh clone) — the working log: one entry per version
-  with the reading problem, measurements and evidence. Local code, local paths and who asked for what belong
-  there or nowhere, never in a tracked file.
+- **notes/design-log.md** (not tracked, kept out of the package by `.vscodeignore`, may be absent in a fresh clone)
+  — the working log: one entry per version with the reading problem, measurements and evidence. Local code, local
+  paths and who asked for what belong there or nowhere, never in a tracked file.
 - **docs/RESEARCH.md** — what eppz does and why, VS Code theming facts, what was borrowed from other themes.
 
 ## Layout

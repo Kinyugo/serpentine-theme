@@ -9,6 +9,10 @@ Most time in an editor goes to reading: finding where something is defined, foll
 parts are yours. Serpentine is built for that. It keeps the interface of VS Code's Dark Modern and changes the colours
 of the code.
 
+> **Early release.** Python and TypeScript have had the most testing; the other languages less. If a name shows in
+> the wrong colour, please [open an issue](https://github.com/Kinyugo/serpentine-theme/issues) with the language and
+> a few lines that show it.
+
 ## How it reads
 
 **Colour is the kind of thing.** Functions are mint, types salmon, parameters gold, strings cyan, and so on. A kind
