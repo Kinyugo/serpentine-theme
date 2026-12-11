@@ -54,6 +54,7 @@ export class Fetcher {
    */
   async head(url) {
     await this.#acquire();
+
     try {
       const reply = await fetch(url, {
         method: "HEAD",
@@ -76,13 +77,17 @@ export class Fetcher {
       this.#active++;
       return;
     }
+
     await new Promise((resolve) => this.#waiting.push(resolve));
   }
 
   // hand the slot straight to the next waiter, if any
   #release() {
     const next = this.#waiting.shift();
-    if (next) next();
-    else this.#active--;
+    if (next) {
+      next();
+    } else {
+      this.#active--;
+    }
   }
 }

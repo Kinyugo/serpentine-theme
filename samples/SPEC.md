@@ -18,7 +18,7 @@ Three units (modules, packages, namespaces or classes, whatever the language use
 - **fetch**: a `LinkStatus` enum (ok, redirect, broken, error), a `Response` record (url, code, status), a `Prober`
   interface with `head(url)`, and `Fetcher`, which implements it with a concurrency limit and a timeout.
 - **check**: the entry point. A `Report` (checked count, broken responses, `add`), `check(root, prober)`,
-  `summary(report)`, `main`. **This is the file screenshots show**: its first 40 lines must fit 80 columns and show
+  `summary(report)`, `main`. **This is the file screenshots show**: its first 45 lines must fit 80 columns and show
   every colour family.
 
 ## Rules
@@ -32,6 +32,9 @@ Three units (modules, packages, namespaces or classes, whatever the language use
    the canonical command.
 4. **Lines of 80 columns or fewer** where the formatter allows, so captures don't clip.
 5. **Small**: about 150–250 lines per port. Cover the checklist, not the whole language.
+6. **Room to breathe**: a blank line between the steps of a function (guard, setup, loop, result) and braces
+   around a loop or branch body instead of a one-liner. Formatters leave this to you, and a dense block reads badly
+   in a capture.
 
 ## Checklist (every port)
 

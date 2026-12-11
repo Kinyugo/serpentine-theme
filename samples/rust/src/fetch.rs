@@ -24,6 +24,7 @@ impl fmt::Display for LinkStatus {
             Self::Broken => "broken",
             Self::Error => "error",
         };
+
         f.write_str(name)
     }
 }
@@ -65,6 +66,7 @@ impl Fetcher {
             .timeout_global(Some(timeout))
             .http_status_as_error(false)
             .build();
+
         Self {
             agent: config.into(),
         }
@@ -80,6 +82,7 @@ impl Prober for Fetcher {
             }
             Err(_) => (None, LinkStatus::Error),
         };
+
         Response {
             url: url.to_string(),
             code,
@@ -95,26 +98,31 @@ pub fn probe_all<P: Prober>(
     limit: usize,
 ) -> Vec<Response> {
     let next = AtomicUsize::new(0);
+
     let mut results: Vec<(usize, Response)> = thread::scope(|scope| {
         let workers: Vec<_> = (0..limit.min(links.len()))
             .map(|_| {
                 // each worker takes the next unclaimed link until none are left
                 scope.spawn(|| {
                     let mut done = Vec::new();
+
                     loop {
                         let index = next.fetch_add(1, Ordering::Relaxed);
                         let Some(url) = links.get(index) else { break };
                         done.push((index, prober.head(url)));
                     }
+
                     done
                 })
             })
             .collect();
+
         workers
             .into_iter()
             .flat_map(|worker| worker.join().expect("worker panicked"))
             .collect()
     });
+
     results.sort_by_key(|(index, _)| *index);
     results.into_iter().map(|(_, response)| response).collect()
 }

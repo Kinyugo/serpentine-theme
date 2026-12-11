@@ -1,7 +1,7 @@
 {
   "name": "serpentine-theme",
   "displayName": "Serpentine",
-  "description": "A Python-first dark theme on the Dark Modern chrome. Hue marks meaning, brightness marks ownership (this file, your project, external).",
+  "description": "A dark theme for reading code. Colour shows what a name is; brightness shows what matters and whether the code is yours or a library's.",
   "version": "0.20.7",
   "publisher": "kinyugo",
   "license": "MIT",

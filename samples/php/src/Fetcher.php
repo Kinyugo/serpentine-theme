@@ -19,18 +19,23 @@ final class Fetcher implements Prober
     {
         $multi = curl_multi_init();
         $responses = [];
+
         foreach (array_chunk($urls, $this->limit, preserve_keys: true) as $batch) {
             $handles = array_map(fn(string $url) => $this->start($multi, $url), $batch);
+
             do {
                 curl_multi_exec($multi, $running);
                 curl_multi_select($multi);
             } while ($running > 0);
+
             foreach ($handles as $index => $handle) {
                 $responses[$index] = $this->finish($multi, $handle, $batch[$index]);
             }
         }
+
         curl_multi_close($multi);
         ksort($responses);
+
         return array_values($responses);
     }
 
@@ -43,6 +48,7 @@ final class Fetcher implements Prober
             CURLOPT_RETURNTRANSFER => true,
         ]);
         curl_multi_add_handle($multi, $handle);
+
         return $handle;
     }
 
@@ -50,6 +56,7 @@ final class Fetcher implements Prober
     {
         $code = curl_getinfo($handle, CURLINFO_RESPONSE_CODE);
         curl_multi_remove_handle($multi, $handle);
+
         return $code > 0
             ? new Response($url, $code, LinkStatus::classify($code))
             : new Response($url, null, LinkStatus::Error);

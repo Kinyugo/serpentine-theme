@@ -22,6 +22,7 @@ export function htmlLinks(text) {
 /** @param {string} root */
 export async function markdownFiles(root) {
   const names = await readdir(root, { recursive: true });
+
   return names
     .filter((name) => name.endsWith(".md"))
     .sort()
@@ -36,8 +37,10 @@ export async function markdownFiles(root) {
  */
 export function* unique(items) {
   const seen = new Set();
+
   for (const item of items) {
     if (seen.has(item)) continue;
+
     seen.add(item);
     yield item;
   }

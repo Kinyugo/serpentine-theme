@@ -99,3 +99,12 @@ RUN code --install-extension rust-lang.rust-analyzer@0.3.3097 \
       --install-extension Shopify.ruby-lsp@0.10.8 \
       --install-extension JakeBecker.elixir-ls@0.31.1 \
     && code --list-extensions --show-versions
+
+# Geist Mono, the font of the README's pictures (scripts/readme-images.sh). Other captures stay on JetBrains Mono.
+ARG GEIST_VERSION=1.10.0
+RUN curl -fsSL --retry 5 --retry-all-errors -o /tmp/geist.zip \
+      "https://github.com/vercel/geist-font/releases/download/v${GEIST_VERSION}/geist-font-v${GEIST_VERSION}.zip" \
+    && python3 -m zipfile -e /tmp/geist.zip /tmp/geist \
+    && mkdir -p ~/.local/share/fonts \
+    && cp /tmp/geist/geist-font/GeistMono/otf/GeistMono-*.otf ~/.local/share/fonts/ \
+    && rm -rf /tmp/geist /tmp/geist.zip && fc-cache -f && fc-match "Geist Mono"

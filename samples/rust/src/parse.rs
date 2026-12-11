@@ -33,6 +33,7 @@ pub fn markdown_files(root: &Path) -> io::Result<Vec<PathBuf>> {
             files.push(path);
         }
     }
+
     files.sort();
     Ok(files)
 }
@@ -42,6 +43,7 @@ pub fn unique<T: Eq + Hash + Clone>(
     items: impl IntoIterator<Item = T>,
 ) -> Vec<T> {
     let mut seen = HashSet::new();
+
     items
         .into_iter()
         .filter(|item| seen.insert(item.clone()))

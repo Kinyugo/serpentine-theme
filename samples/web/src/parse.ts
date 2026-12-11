@@ -21,6 +21,7 @@ export function markdownFiles(): [string, Loader][] {
     query: '?raw',
     import: 'default',
   })
+
   return Object.entries(files).sort(([a], [b]) => a.localeCompare(b))
 }
 

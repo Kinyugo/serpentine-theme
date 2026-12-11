@@ -33,16 +33,22 @@ export class UsageError extends Error {
  */
 export async function check(root, prober) {
   const info = await stat(root).catch(() => null);
-  if (!info?.isDirectory()) throw new UsageError(`${root} is not a directory`);
+  if (!info?.isDirectory()) {
+    throw new UsageError(`${root} is not a directory`);
+  }
+
   const report = new Report();
   for (const path of await markdownFiles(root)) {
     const text = await readFile(path, "utf8");
     const links = [...unique([...findLinks(text), ...htmlLinks(text)])];
+
     // one request per unique link; the prober limits how many run at once
     const responses = await Promise.all(links.map((url) => prober.head(url)));
     responses.forEach((response) => report.add(response));
+
     console.error(`${basename(path)}: ${links.length} links`);
   }
+
   return report;
 }
 
@@ -50,11 +56,14 @@ export async function check(root, prober) {
 export function summary(report) {
   const statuses = Map.groupBy(report.broken, (response) => response.status);
   const lines = [`${report.checked} links, ${report.broken.length} broken`];
+
   for (const [status, responses] of statuses) {
     lines.push(`  ${status}: ${responses.length}`);
   }
+
   const sorted = report.broken.toSorted((a, b) => a.url.localeCompare(b.url));
   for (const { code, url } of sorted) lines.push(`  ${code ?? "---"} ${url}`);
+
   return lines.join("\n");
 }
 
@@ -63,7 +72,9 @@ async function main() {
     allowPositionals: true,
     options: { concurrency: { type: "string", short: "c" } },
   });
+
   const limit = Number(values.concurrency ?? MAX_CONCURRENCY);
+
   try {
     const report = await check(positionals[0] ?? "docs", new Fetcher(limit));
     console.log(summary(report));

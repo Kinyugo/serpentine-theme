@@ -67,6 +67,7 @@ func NewFetcher() *Fetcher {
 			return http.ErrUseLastResponse
 		},
 	}
+
 	return &Fetcher{Client: client}
 }
 
@@ -76,11 +77,13 @@ func (f *Fetcher) Head(ctx context.Context, url string) Response {
 	if err != nil {
 		return Response{URL: url, Status: Error}
 	}
+
 	reply, err := f.Client.Do(req)
 	if err != nil {
 		return Response{URL: url, Status: Error}
 	}
 	defer reply.Body.Close()
+
 	return Response{
 		URL:    url,
 		Code:   reply.StatusCode,
@@ -95,6 +98,7 @@ func ProbeAll(
 	responses := make([]Response, len(urls))
 	slots := make(chan struct{}, limit)
 	var wg sync.WaitGroup
+
 	for i, url := range urls {
 		wg.Add(1)
 		go func() {
@@ -104,6 +108,7 @@ func ProbeAll(
 			responses[i] = p.Head(ctx, url)
 		}()
 	}
+
 	wg.Wait()
 	return responses
 }

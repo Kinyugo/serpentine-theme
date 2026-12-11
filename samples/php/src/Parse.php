@@ -29,6 +29,7 @@ final class Parse
     {
         $page = new DOMDocument();
         @$page->loadHTML($text, LIBXML_NOERROR); // Markdown isn't valid HTML
+
         $links = [];
         foreach ($page->getElementsByTagName('a') as $anchor) {
             $href = $anchor->getAttribute('href');
@@ -36,6 +37,7 @@ final class Parse
                 $links[] = $href;
             }
         }
+
         return $links;
     }
 
@@ -44,11 +46,13 @@ final class Parse
     {
         $files = [];
         $walk = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
+
         foreach ($walk as $file) {
             if ($file->isFile() && $file->getExtension() === 'md') {
                 $files[] = $file->getPathname();
             }
         }
+
         sort($files);
         return $files;
     }

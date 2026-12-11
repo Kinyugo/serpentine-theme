@@ -34,13 +34,16 @@ Response Fetcher::head(const std::string &url) {
     std::unique_ptr<CURL, decltype(&curl_easy_cleanup)> curl{curl_easy_init(),
                                                              curl_easy_cleanup};
     if (!curl) return {url, std::nullopt, LinkStatus::Error};
+
     curl_easy_setopt(curl.get(), CURLOPT_URL, url.c_str());
     curl_easy_setopt(curl.get(), CURLOPT_NOBODY, 1L);
     curl_easy_setopt(curl.get(), CURLOPT_TIMEOUT, long(timeout_.count()));
     curl_easy_setopt(curl.get(), CURLOPT_NOSIGNAL, 1L);
+
     if (curl_easy_perform(curl.get()) != CURLE_OK) {
         return {url, std::nullopt, LinkStatus::Error};
     }
+
     long code = 0;
     curl_easy_getinfo(curl.get(), CURLINFO_RESPONSE_CODE, &code);
     return {url, code, classify(code)};
@@ -51,6 +54,7 @@ std::vector<Response> probe_all(Prober &prober,
                                 std::size_t limit) {
     std::vector<Response> responses(urls.size());
     std::counting_semaphore<> slots(static_cast<std::ptrdiff_t>(limit));
+
     {
         std::vector<std::jthread> threads;
         for (std::size_t i = 0; i < urls.size(); ++i) {
@@ -61,6 +65,7 @@ std::vector<Response> probe_all(Prober &prober,
             });
         }
     } // jthreads join here
+
     return responses;
 }
 

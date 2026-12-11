@@ -16,6 +16,7 @@ export function htmlLinks(text: string): string[] {
 
 export async function markdownFiles(root: string): Promise<string[]> {
   const names = await readdir(root, { recursive: true });
+
   return names
     .filter((name) => name.endsWith(".md"))
     .sort()

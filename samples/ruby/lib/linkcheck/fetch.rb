@@ -22,9 +22,11 @@ module Linkcheck
       queue = Queue.new
       urls.each_with_index { |url, index| queue << [url, index] }
       queue.close
+
       responses = Array.new(urls.size)
       workers = Array.new([limit, urls.size].min) { worker(queue, responses) }
       workers.each(&:join)
+
       responses
     end
 
@@ -52,9 +54,11 @@ module Linkcheck
       uri = URI(url)
       options = { use_ssl: uri.scheme == "https", open_timeout: @timeout,
                   read_timeout: @timeout }
+
       code = Net::HTTP.start(uri.host, uri.port, **options) do |http|
         http.head(uri).code.to_i
       end
+
       Response.new(url:, code:, status: classify(code))
     rescue StandardError
       Response.new(url:, code: nil, status: :error)

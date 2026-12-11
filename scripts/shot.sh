@@ -4,6 +4,8 @@
 # Launches real VS Code (isolated profile, theme as dev extension), captures the screen, closes it.
 # SETTINGS: extra settings.json members, e.g. '"workbench.colorCustomizations": {...},' (variant sheets).
 # Font: FONT_FAMILY (JSON string, default JetBrains Mono), FONT_SIZE, LINE_HEIGHT, ZOOM. RESIZE= (empty) keeps native pixels (crisp glyphs).
+# SCALE=2 renders at two device pixels per CSS pixel (SCREEN stays in device pixels): with RESIZE= the sharpest capture.
+# THEME: the colour theme to capture (default Serpentine Dark). SETTINGS wins over every setting below but the last.
 # Parallelism: DISPLAY_NUM (default 9) selects the Xvfb display; profile dir is unique per run.
 # Early exit: when SERPENTINE_OWNERSHIP_STATS is set (and WAIT_EXACT!=1), stops waiting as soon as FILE is painted (+1.5 s settle).
 # Session driver: when DONE_FILE is set (used by capture-ports.sh), waits for DONE_FILE and lets the helper take the screenshots.
@@ -40,19 +42,18 @@ for _ in $(seq 1 100); do
 done
 
 mkdir -p "$UD/User/globalStorage"
-W="${SCREEN:-1800x1100}"; SW="${W%x*}"; SH="${W#*x}"
+W="${SCREEN:-1800x1100}"; SW="${W%x*}"; SH="${W#*x}"; SCALE="${SCALE:-1}"
 cat > "$UD/User/globalStorage/storage.json" <<S
-{"windowsState":{"lastActiveWindow":{"folder":null,"uiState":{"mode":1,"x":0,"y":0,"width":$SW,"height":$SH,"zoomLevel":0}},"openedWindows":[]}}
+{"windowsState":{"lastActiveWindow":{"folder":null,"uiState":{"mode":1,"x":0,"y":0,"width":$((SW / SCALE)),"height":$((SH / SCALE)),"zoomLevel":0}},"openedWindows":[]}}
 S
 FONT_FAMILY="${FONT_FAMILY:-\"'JetBrains Mono', monospace\"}"
 FONT_LINE="\"editor.fontFamily\": $FONT_FAMILY, \"editor.fontLigatures\": true,"
 cat > "$UD/User/settings.json" <<S
 {
-  "workbench.colorTheme": "Serpentine Dark",
+  "workbench.colorTheme": "${THEME:-Serpentine Dark}",
   "window.newWindowDimensions": "inherit",
   "window.zoomLevel": ${ZOOM:-1},
   $FONT_LINE
-  ${SETTINGS:-}
   "editor.fontSize": ${FONT_SIZE:-15},
   "editor.lineHeight": ${LINE_HEIGHT:-24},
   "editor.minimap.enabled": true,
@@ -81,11 +82,12 @@ cat > "$UD/User/settings.json" <<S
   "dotnet.dotnetPath": "/usr/local/dotnet",
   "rubyLsp.rubyVersionManager": {"identifier": "none"},
   "java.import.maven.offline.enabled": true,
+  ${SETTINGS:-}
   "java.configuration.updateBuildConfiguration": "automatic"
 }
 S
 
-DISPLAY="$DISP" code --user-data-dir "$UD" --extensionDevelopmentPath="$ROOT" --disable-workspace-trust ${EXTRA_ARGS:-} -n ${FOLDER:+"$FOLDER"} -g "$FILE:${LINE:-1}" >/dev/null 2>&1 &
+DISPLAY="$DISP" code --user-data-dir "$UD" --extensionDevelopmentPath="$ROOT" --disable-workspace-trust --force-device-scale-factor="$SCALE" ${EXTRA_ARGS:-} -n ${FOLDER:+"$FOLDER"} -g "$FILE:${LINE:-1}" >/dev/null 2>&1 &
 
 WAIT_S="${WAIT:-25}"
 if [ -n "${DONE_FILE:-}" ]; then

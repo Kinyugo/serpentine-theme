@@ -56,18 +56,22 @@ pub fn check(root: &Path, prober: &impl Prober) -> Result<Report, CheckError> {
     if !root.is_dir() {
         return Err(CheckError::NotADirectory(root.to_path_buf()));
     }
+
     let mut report = Report::default();
     for path in markdown_files(root)? {
         let text = fs::read_to_string(&path)?;
         let links =
             unique(find_links(&text).into_iter().chain(html_links(&text)));
+
         // one request per unique link; at most MAX_CONCURRENCY run at once
         for response in probe_all(prober, &links, MAX_CONCURRENCY) {
             report.add(response);
         }
+
         let name = path.file_name().unwrap_or_default().to_string_lossy();
         eprintln!("{name}: {} links", links.len());
     }
+
     Ok(report)
 }
 
@@ -77,6 +81,7 @@ pub fn summary(report: &Report) -> String {
     for response in &report.broken {
         *statuses.entry(response.status).or_insert(0) += 1;
     }
+
     let mut lines = vec![format!(
         "{} links, {} broken",
         report.checked,
@@ -87,17 +92,20 @@ pub fn summary(report: &Report) -> String {
             .iter()
             .map(|(status, count)| format!("  {status}: {count}")),
     );
+
     let mut sorted: Vec<&Response> = report.broken.iter().collect();
     sorted.sort_by(|a, b| a.url.cmp(&b.url));
     for Response { code, url, .. } in sorted {
         let code = code.map_or("---".to_string(), |code| code.to_string());
         lines.push(format!("  {code} {url}"));
     }
+
     lines.join("\n")
 }
 
 fn main() -> ExitCode {
     let root = env::args().nth(1).unwrap_or_else(|| "docs".to_string());
+
     match check(Path::new(&root), &Fetcher::new(TIMEOUT)) {
         Ok(report) => {
             println!("{}", summary(&report));

@@ -29,6 +29,7 @@ func submatches(pattern *regexp.Regexp, text string) []string {
 	for _, match := range pattern.FindAllStringSubmatch(text, -1) {
 		urls = append(urls, match[1])
 	}
+
 	return urls
 }
 
@@ -39,11 +40,14 @@ func MarkdownFiles(root string) ([]string, error) {
 		if err != nil {
 			return err
 		}
+
 		if !entry.IsDir() && strings.HasSuffix(path, ".md") {
 			files = append(files, path)
 		}
+
 		return nil
 	}
+
 	err := filepath.WalkDir(root, visit)
 	slices.Sort(files)
 	return files, err
@@ -53,11 +57,13 @@ func MarkdownFiles(root string) ([]string, error) {
 func Unique[T comparable](items []T) []T {
 	seen := make(map[T]bool, len(items))
 	var kept []T
+
 	for _, item := range items {
 		if !seen[item] {
 			seen[item] = true
 			kept = append(kept, item)
 		}
 	}
+
 	return kept
 }

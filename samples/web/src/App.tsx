@@ -25,22 +25,29 @@ class NoFilesError extends Error {
 
 async function check(prober: Prober): Promise<Report> {
   const files = markdownFiles()
-  if (files.length === 0) throw new NoFilesError('no Markdown files in docs/')
+  if (files.length === 0) {
+    throw new NoFilesError('no Markdown files in docs/')
+  }
+
   const report = new Report()
   for (const [path, load] of files) {
     const text = await load()
     const links = unique([...findLinks(text), ...htmlLinks(text)])
+
     // one request per unique link; the prober limits how many run at once
     const responses = await Promise.all(links.map((url) => prober.head(url)))
     responses.forEach((response) => report.add(response))
+
     console.info(`${path}: ${links.length} links`)
   }
+
   return report
 }
 
 function Summary({ report }: { report: Promise<Report> }) {
   const { checked, broken } = use(report)
   const sorted = broken.toSorted((a, b) => a.url.localeCompare(b.url))
+
   return (
     <section className={styles.summary}>
       <h2>

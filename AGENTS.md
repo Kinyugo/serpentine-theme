@@ -59,6 +59,11 @@ Read before changing colours:
   `scripts/audit/ownership/` — measures extension.js in a real editor: corpus walk (verdicts, lookups, paint times),
   editing scenario, `compare.py` (see its README; `setup.sh` makes its pinned venv first). Any extension.js
   change: 0 paint differences on the corpus.
+- `images/` — the README's pictures (tracked; not shipped: `vsce` rewrites the README's relative paths to GitHub
+  URLs, so they load only while the repo is public). Made by `scripts/sandbox/run.sh scripts/readme-images.sh`: real
+  captures at two device pixels per CSS pixel in Geist Mono, with no line numbers or indent guides, cropped by line
+  number, labels drawn with ImageMagick. Re-run it after
+  a colour change; the legend's colours and the labelled lines are listed in the script.
 - `dist/` — packaged `.vsix` files (not tracked).
 - `screenshots/` (not tracked) — `ports/<language>/` captures of the showcase ports (`shot.sh ports/python/check
   ...`), `history/vN/` per-version captures the DESIGN.md changelog cites, `comparisons/` option sheets behind design
@@ -200,7 +205,9 @@ Read before changing colours:
 - The editor restores old scroll positions, so `LINE=` is unreliable. Use a small probe file, or a tall
   `SCREEN=1800x4200` and crop.
 - Captures are true 24-bit (solid bg samples exactly `#1F1F1F`), but glyphs are antialiased and `shot.sh` upscales
-  1800→2000, so judge hue/weight from crops; a real editor is the final word.
+  1800→2000, so judge hue/weight from crops; a real editor is the final word. For a sharp capture, `SCALE=2 RESIZE=`
+  renders two device pixels per CSS pixel with no resampling (`SCREEN` stays in device pixels); `THEME=` captures
+  another theme.
 - To find which rule Pylance tokens hit, probe: set candidate selectors to loud colours (`#FF0000`, `#00FFFF`, ...),
   capture a probe file, restore `src/`.
 - A crash notice in a capture means a previous run was killed: just rerun.

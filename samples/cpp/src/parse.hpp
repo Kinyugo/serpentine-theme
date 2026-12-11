@@ -24,9 +24,11 @@ markdown_files(const std::filesystem::path &root);
 template <typename T> std::vector<T> unique(const std::vector<T> &items) {
     std::unordered_set<T> seen;
     std::vector<T> kept;
+
     for (const auto &item : items) {
         if (seen.insert(item).second) kept.push_back(item);
     }
+
     return kept;
 }
 

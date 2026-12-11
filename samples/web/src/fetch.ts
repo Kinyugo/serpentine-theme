@@ -54,6 +54,7 @@ export class Fetcher implements Prober {
   async head(url: string): Promise<Response> {
     await this.#acquire()
     const signal = AbortSignal.timeout(this.timeoutMs)
+
     try {
       const reply = await fetch(url, { method: 'HEAD', signal })
       return { url, code: reply.status, status: classify(reply.status) }
@@ -73,13 +74,17 @@ export class Fetcher implements Prober {
       this.#active++
       return
     }
+
     await new Promise<void>((resolve) => this.#waiting.push(resolve))
   }
 
   // hand the slot straight to the next waiter, if any
   #release(): void {
     const next = this.#waiting.shift()
-    if (next) next()
-    else this.#active--
+    if (next) {
+      next()
+    } else {
+      this.#active--
+    }
   }
 }

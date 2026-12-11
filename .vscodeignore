@@ -3,6 +3,7 @@ src/**
 scripts/**
 samples/**
 screenshots/**
+images/**
 snapshots/**
 docs/**
 dist/**

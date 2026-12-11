@@ -54,6 +54,7 @@ class Fetcher:
 
     def _head(self, url: str) -> Response:
         request = urllib.request.Request(url, method="HEAD")
+
         try:
             with urllib.request.urlopen(request, timeout=self.timeout) as reply:
                 return Response(url, reply.status, classify(reply.status))

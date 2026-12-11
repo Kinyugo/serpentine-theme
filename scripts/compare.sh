@@ -54,8 +54,8 @@ J
   kill $xpid 2>/dev/null || true
 }
 
-pane() {  # <capture.png> <label> <label colour> <out.png>: crop to code lines 1-41, label above
-  convert "$1" -crop 1180x1440+352+84 +repage -bordercolor '#2B2B2B' -border 1 \
+pane() {  # <capture.png> <label> <label colour> <out.png>: crop to code lines 1-45, label above
+  convert "$1" -crop 1180x1580+352+84 +repage -bordercolor '#2B2B2B' -border 1 \
     \( -background '#141414' -fill "$3" -font "$FONT" -pointsize 44 label:"$2" -gravity west -extent 1182x90 \) \
     +swap -background '#141414' -append +repage "$4"
 }

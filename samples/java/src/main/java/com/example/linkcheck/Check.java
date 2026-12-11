@@ -43,19 +43,28 @@ public final class Check {
     if (!Files.isDirectory(root)) {
       throw new UsageException(root + " is not a directory");
     }
+
     var report = new Report();
     for (Path path : markdownFiles(root)) {
       String text = Files.readString(path);
-      var links =
-          unique(Stream.concat(findLinks(text).stream(), htmlLinks(text).stream()).toList());
+      var found = Stream.concat(findLinks(text).stream(), htmlLinks(text).stream());
+      var links = unique(found.toList());
+
       // a virtual thread per link; the prober limits how many run at once
-      List<Future<Response>> futures;
+      var futures = new ArrayList<Future<Response>>();
       try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
-        futures = links.stream().map(url -> executor.submit(() -> prober.head(url))).toList();
+        for (var url : links) {
+          futures.add(executor.submit(() -> prober.head(url)));
+        }
       } // close() waits for every task
-      for (var future : futures) report.add(future.resultNow());
+
+      for (var future : futures) {
+        report.add(future.resultNow());
+      }
+
       System.err.printf("%s: %d links%n", path.getFileName(), links.size());
     }
+
     return report;
   }
 
@@ -63,9 +72,11 @@ public final class Check {
     Map<LinkStatus, Long> statuses =
         report.broken.stream()
             .collect(Collectors.groupingBy(Response::status, TreeMap::new, Collectors.counting()));
+
     var lines = new ArrayList<String>();
     lines.add("%d links, %d broken".formatted(report.checked, report.broken.size()));
     statuses.forEach((status, count) -> lines.add("  %s: %d".formatted(status, count)));
+
     report.broken.stream()
         .sorted(Comparator.comparing(Response::url))
         .forEach(
@@ -73,11 +84,13 @@ public final class Check {
                 lines.add(
                     "  %s %s"
                         .formatted(r.code().isPresent() ? r.code().getAsInt() : "---", r.url())));
+
     return String.join("\n", lines);
   }
 
   public static void main(String[] args) throws IOException {
     var root = Path.of(args.length > 0 ? args[0] : "docs");
+
     try {
       var report = check(root, new Fetcher(MAX_CONCURRENCY));
       System.out.println(summary(report));

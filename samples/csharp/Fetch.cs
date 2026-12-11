@@ -32,10 +32,12 @@ public sealed class Fetcher(int limit) : IProber, IDisposable
         string url, CancellationToken cancel = default)
     {
         await _slots.WaitAsync(cancel);
+
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Head, url);
             using var reply = await _client.SendAsync(request, cancel);
+
             var code = (int)reply.StatusCode;
             return new Response(url, code, Classify(code));
         }

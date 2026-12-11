@@ -8,6 +8,7 @@ function initialScheme(): Scheme {
   // index.html applies the saved choice before React loads
   const saved = document.documentElement.dataset.scheme
   if (saved === 'light' || saved === 'dark') return saved
+
   return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
 }
 
@@ -21,6 +22,7 @@ export function SchemeToggle() {
   }, [scheme])
 
   const next = scheme === 'light' ? 'dark' : 'light'
+
   return (
     <button type="button" onClick={() => setScheme(next)}>
       Use {next} scheme

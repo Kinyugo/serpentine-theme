@@ -5,6 +5,7 @@ require "test_helper"
 class TestLinkcheck < Minitest::Test
   def test_finds_markdown_and_html_links
     text = '[a](https://a.example) <a href="https://b.example">b</a>'
+
     assert_equal ["https://a.example"], Linkcheck::Parse.find_links(text)
     assert_equal ["https://b.example"], Linkcheck::Parse.html_links(text)
   end

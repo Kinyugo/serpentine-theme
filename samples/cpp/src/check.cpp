@@ -40,35 +40,42 @@ std::expected<Report, std::string> check(const fs::path &root, Prober &prober) {
         return std::unexpected{
             std::format("{} is not a directory", root.string())};
     }
+
     Report report;
     for (const auto &path : markdown_files(root)) {
         auto text = read_file(path);
         auto found = find_links(text);
         std::ranges::copy(html_links(text), std::back_inserter(found));
         auto links = unique(found);
+
         // one request per unique link, at most MAX_CONCURRENCY at once
         for (auto &response : probe_all(prober, links, MAX_CONCURRENCY)) {
             report.add(std::move(response));
         }
+
         std::cerr << std::format("{}: {} links\n", path.filename().string(),
                                  links.size());
     }
+
     return report;
 }
 
 std::string summary(Report report) {
     auto text = std::format("{} links, {} broken\n", report.checked,
                             report.broken.size());
+
     std::map<LinkStatus, int> counts;
     for (const auto &response : report.broken) ++counts[response.status];
     for (const auto &[status, count] : counts) {
         text += std::format("  {}: {}\n", to_string(status), count);
     }
+
     std::ranges::sort(report.broken, {}, &Response::url);
     for (const auto &[url, code, status] : report.broken) {
         auto shown = code ? std::to_string(*code) : "---";
         text += std::format("  {} {}\n", shown, url);
     }
+
     return text;
 }
 
@@ -78,10 +85,12 @@ int main(int argc, char *argv[]) {
     Fetcher fetcher;
     auto report = check(root, fetcher);
     curl_global_cleanup();
+
     if (!report) {
         std::cerr << report.error() << '\n';
         return 2;
     }
+
     std::cout << summary(*report);
     return report->broken.empty() ? 0 : 1;
 }

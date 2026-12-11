@@ -28,11 +28,13 @@ public final class Parse {
   /** The href of every {@code <a>} tag, read by the JDK's HTML parser. */
   public static List<String> htmlLinks(String text) {
     var collector = new AnchorCollector();
+
     try {
       new ParserDelegator().parse(new StringReader(text), collector, true);
     } catch (IOException e) {
       throw new IllegalStateException(e); // a StringReader can't fail
     }
+
     return collector.links;
   }
 
@@ -53,6 +55,7 @@ public final class Parse {
     @Override
     public void handleStartTag(HTML.Tag tag, MutableAttributeSet attrs, int pos) {
       if (tag != HTML.Tag.A) return;
+
       if (attrs.getAttribute(HTML.Attribute.HREF) instanceof String href
           && href.matches("https?://.+")) {
         links.add(href);

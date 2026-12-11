@@ -34,6 +34,7 @@ defmodule Linkcheck do
   defp check_file(path, report, prober) do
     text = File.read!(path)
     links = unique(find_links(text) ++ html_links(text))
+
     IO.puts(:stderr, "#{Path.basename(path)}: #{length(links)} links")
 
     # one request per unique link, at most @max_concurrency at once

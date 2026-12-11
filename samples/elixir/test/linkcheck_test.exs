@@ -5,6 +5,7 @@ defmodule LinkcheckTest do
 
   test "finds Markdown and HTML links" do
     text = ~s|[a](https://a.example) <a href="https://b.example">b</a>|
+
     assert Parse.find_links(text) == ["https://a.example"]
     assert Parse.html_links(text) == ["https://b.example"]
   end

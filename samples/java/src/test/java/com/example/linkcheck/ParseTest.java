@@ -9,6 +9,7 @@ class ParseTest {
   @Test
   void findsMarkdownAndHtmlLinks() {
     var text = "[a](https://a.example) <a href=\"https://b.example\">b</a>";
+
     assertEquals(List.of("https://a.example"), Parse.findLinks(text));
     assertEquals(List.of("https://b.example"), Parse.htmlLinks(text));
   }

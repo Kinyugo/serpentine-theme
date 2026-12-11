@@ -44,26 +44,32 @@ func check(ctx context.Context, root string, p fetch.Prober) (*Report, error) {
 	if !info.IsDir() {
 		return nil, fmt.Errorf("check %s: %w", root, ErrNotDir)
 	}
+
 	files, err := parse.MarkdownFiles(root)
 	if err != nil {
 		return nil, err
 	}
+
 	report := &Report{}
 	for _, path := range files {
 		data, err := os.ReadFile(path)
 		if err != nil {
 			return nil, err
 		}
+
 		text := string(data)
 		found := append(parse.FindLinks(text), parse.HTMLLinks(text)...)
 		links := parse.Unique(found)
+
 		// one request per unique link; ProbeAll limits how many run at once
 		for _, response := range fetch.ProbeAll(ctx, p, links, maxConcurrency) {
 			report.add(response)
 		}
+
 		name := filepath.Base(path)
 		fmt.Fprintf(os.Stderr, "%s: %d links\n", name, len(links))
 	}
+
 	return report, nil
 }
 
@@ -72,15 +78,18 @@ func summary(report *Report) string {
 	for _, response := range report.Broken {
 		counts[response.Status]++
 	}
+
 	lines := []string{
 		fmt.Sprintf("%d links, %d broken", report.Checked, len(report.Broken)),
 	}
+
 	for status := fetch.OK; status <= fetch.Error; status++ {
 		if counts[status] > 0 {
 			line := fmt.Sprintf("  %v: %d", status, counts[status])
 			lines = append(lines, line)
 		}
 	}
+
 	byURL := func(a, b fetch.Response) int { return cmp.Compare(a.URL, b.URL) }
 	sorted := slices.SortedFunc(slices.Values(report.Broken), byURL)
 	for _, r := range sorted {
@@ -90,6 +99,7 @@ func summary(report *Report) string {
 		}
 		lines = append(lines, fmt.Sprintf("  %s %s", code, r.URL))
 	}
+
 	return strings.Join(lines, "\n")
 }
 
@@ -105,11 +115,13 @@ func main() {
 	} else if err != nil {
 		panic(err)
 	}
+
 	if *asJSON {
 		json.NewEncoder(os.Stdout).Encode(report)
 	} else {
 		fmt.Println(summary(report))
 	}
+
 	if len(report.Broken) > 0 {
 		os.Exit(1)
 	}

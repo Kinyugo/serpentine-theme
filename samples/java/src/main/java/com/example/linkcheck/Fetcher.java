@@ -28,6 +28,7 @@ public final class Fetcher implements Prober {
             .method("HEAD", HttpRequest.BodyPublishers.noBody())
             .timeout(TIMEOUT)
             .build();
+
     try {
       slots.acquire();
       try {

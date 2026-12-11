@@ -17,6 +17,7 @@ static std::vector<std::string> captures(const std::regex &pattern,
          it != end; ++it) {
         found.push_back((*it)[1]);
     }
+
     return found;
 }
 
@@ -35,6 +36,7 @@ std::vector<fs::path> markdown_files(const fs::path &root) {
             files.push_back(entry.path());
         }
     }
+
     std::ranges::sort(files);
     return files;
 }
