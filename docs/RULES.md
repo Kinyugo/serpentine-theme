@@ -76,7 +76,7 @@ Don't reason about what Pylance or an extension *should* emit. `scripts/audit/` 
 resolves each one with VS Code's selector scoring; unknown scopes get probed with temporary loud colours. Assumptions
 made from docs were wrong three times (decorator is a modifier; `library` exists; `defaultLibrary` is never sent).
 Also check what installed extensions inject: grammars (pgsql) and decorations (shebang) change what you see.
-`scripts/shot.sh <label>` renders the real editor with Pylance in a nested display. Judge the ladder on a
+`scripts/shot.sh <label>` renders the real editor with Pylance in a headless display. Judge the ladder on a
 real screen, not from hex values — perceived brightness of saturated hues (magenta, cyan) runs higher than
 WCAG contrast suggests.
 
@@ -96,4 +96,4 @@ WCAG contrast suggests.
 2. Find the family and ladder step involved. Move brightness first; change hue only if R10 says the meaning
    has no family yet.
 3. Run inventory, build, screenshot the same lines, compare to the previous release (`git diff vN -- src/`).
-4. Record the change and its reading rationale in `DESIGN.md`.
+4. Say what readers will notice in `CHANGELOG.md`, and update `DESIGN.md` where the design itself changed.

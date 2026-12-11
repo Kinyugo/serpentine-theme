@@ -1,6 +1,6 @@
 # Changelog
 
-What changed for people using the theme, newest first. The reason behind every colour is in
+What changed for people using the theme, newest first. The palette and the decisions behind it are in
 [docs/DESIGN.md](docs/DESIGN.md).
 
 ## 0.20.10 (2026-12-12)

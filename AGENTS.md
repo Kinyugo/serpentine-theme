@@ -7,7 +7,11 @@ hue = what kind of thing, brightness = how much to look at it / who owns it.
 Read before changing colours:
 - **docs/RULES.md** — the 12 rules that govern every change. R10 (a ladder step may change importance, never meaning)
   and R12 (verify against real tokens, not assumptions) were learned the hard way.
-- **docs/DESIGN.md** — current palette table (families + ladders) and a changelog v0–v20.10 with the reason for every change.
+- **docs/DESIGN.md** — the current design only: palette table (families + ladders), how the ownership steps are
+  decided per language, the decisions behind it, known limits. No per-version history.
+- **notes/design-log.md** (not tracked, may be absent in a fresh clone) — the working log: one entry per version
+  with the reading problem, measurements and evidence. Local code, local paths and who asked for what belong
+  there or nowhere, never in a tracked file.
 - **docs/RESEARCH.md** — what eppz does and why, VS Code theming facts, what was borrowed from other themes.
 
 ## Layout
@@ -75,9 +79,9 @@ Read before changing colours:
   `.vscodeignore`): `inkscape images/icon.svg --export-type=png -w 256 --export-filename=images/icon.png`.
 - `dist/` — packaged `.vsix` files (not tracked).
 - `CHANGELOG.md` — what changed for users, per version (ships in the package; the Marketplace shows it). Short and
-  plain: the reasons stay in docs/DESIGN.md.
+  plain: the lasting reasons go in docs/DESIGN.md's Decisions.
 - `screenshots/` (not tracked) — `ports/<language>/` captures of the showcase ports (`shot.sh ports/python/check
-  ...`), `history/vN/` per-version captures the DESIGN.md changelog cites, `comparisons/` option sheets behind design
+  ...`), `history/vN/` per-version captures the design log cites, `comparisons/` option sheets behind design
   decisions, `evolution/`, `probes/` (debugging), and `compare-dark-modern.png` from `compare.sh`. Keep captures;
   don't delete them to tidy up.
 
@@ -86,7 +90,9 @@ Read before changing colours:
 2. Edit `src/`, `npm run build`, `python3 -I scripts/inventory.py` (check contrast; look for two meanings on one hue).
 3. Screenshot the same lines before/after: `WAIT=30 LINE=40 scripts/sandbox/run.sh scripts/shot.sh <label> [file]`.
 4. For Python token changes, re-run the audit (scripts/audit/README.md) — confirm the intended rule wins.
-5. Add a docs/DESIGN.md entry (what + why) and a CHANGELOG.md entry (what users will notice); bump `package.json`
+5. Add a CHANGELOG.md entry (what users will notice). Update docs/DESIGN.md where the design itself changed (a
+   palette value, an ownership rule, a decision, a known limit): it describes the present, so edit it in place.
+   Put the working detail (measurements, probes, evidence paths) in notes/design-log.md. Bump `package.json`
    version; commit and tag the release (`git tag vN`).
    To compare with an older version: `git diff vN -- src/`, `git show vN:extension.js > /tmp/old.js`.
 6. Release: `git push origin main vN`. `.github/workflows/release.yml` runs on the tag: it fails unless the tag matches

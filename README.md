@@ -167,5 +167,5 @@ Colouring by meaning and dimming by ownership are ideas from
 
 These are ideas only. No colours or files were taken from any of them.
 
-The reason behind every colour is written down in [docs/DESIGN.md](docs/DESIGN.md), and the rules they follow in
-[docs/RULES.md](docs/RULES.md). MIT licence.
+The palette and the decisions behind it are written down in [docs/DESIGN.md](docs/DESIGN.md), and the rules they
+follow in [docs/RULES.md](docs/RULES.md). MIT licence.

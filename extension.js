@@ -287,7 +287,7 @@ const TEXT_LANGUAGES = {
   elixir: (lineOf, lineCount) => elixirNames(maskedLines(lineOf, lineCount, ELIXIR_SYNTAX)),
 };
 
-// TS (and the HTML server) mark every `const` binding readonly, so the theme can't tell `BOX_THRESHOLD` from `node`;
+// TS (and the HTML server) mark every `const` binding readonly, so the theme can't tell `MAX_RETRIES` from `node`;
 // the name can. ALL-CAPS readonly names are constants by convention, as Pylance marks them in Python. cpptools sends
 // no readonly at all (`variable.global` for a `constexpr` and a mutable global alike), so there the name alone decides.
 const ALL_CAPS = /^_*[A-Z][A-Z0-9_]*$/;

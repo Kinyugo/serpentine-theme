@@ -17,3 +17,6 @@ snapshots/
 
 # Sandbox package caches (scripts/sandbox/run.sh)
 .cache/
+
+# Working notes: the per-version design log (docs/DESIGN.md holds the current design only)
+notes/

@@ -1,7 +1,7 @@
-# Research notes (2026-10-11)
+# Research notes
 
-Condensed from the research done before v0. The raw reports were in a session scratchpad and are gone; this is what
-mattered.
+What the research before the first version found: what eppz_Code does, how VS Code themes work, and what other
+themes do well.
 
 ## eppz_Code (github.com/Geri-Borbas/VSCode.Extension.eppz_Code, CC BY-NC 4.0 — ideas only, nothing copied)
 - **Hue = category of meaning, not syntax class.** Functions green, types salmon/red, variables yellow, control keywords
@@ -16,7 +16,7 @@ mattered.
 
 ## VS Code theming facts
 - Dark Modern = `colors` only; it includes Dark+ (token colours) which includes Dark VS. Source in the VS Code install:
-  `/usr/share/code/resources/app/extensions/theme-defaults/themes/dark_modern.json` (+ `dark_plus.json`, `dark_vs.json`).
+  `resources/app/extensions/theme-defaults/themes/dark_modern.json` (+ `dark_plus.json`, `dark_vs.json`).
 - Theme keys: `$schema`, `name`, `type`, `colors`, `tokenColors`, `semanticHighlighting`, `semanticTokenColors`. JSONC ok.
 - Semantic selector: `(*|type)(.modifier)*(:language)?`. VS Code scoring: language +10, type match +100 (minus
   supertype depth), each modifier +100; all selector modifiers must be present. No semantic match → the provider's
@@ -27,7 +27,7 @@ mattered.
 - **Alabaster (tonsky):** highlight definitions, not usages; almost nothing else coloured. → R3.
 - **Vesper / monochrome themes:** keywords can nearly vanish and code stays readable. → R2.
 - **Nord, Kanagawa, Everforest:** low saturation stays calm over hours. → desaturated keywords, magenta.
-- **Tokyo Night, Kanagawa:** parameters get their own colour (nothing else marks them in a body). → v14.
+- **Tokyo Night, Kanagawa:** parameters get their own colour (nothing else marks them in a body). → gold parameters.
 - **One Dark, Night Owl, Ayu, Dracula:** distinct self/cls, decorators, f-string braces, dim docstrings, reset call
   arguments to foreground so call colour doesn't leak.
 - **Dark Modern itself:** the anti-pattern — nearly every token at a flat 6–8:1, so nothing leads the eye.
