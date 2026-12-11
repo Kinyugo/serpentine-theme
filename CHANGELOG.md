@@ -3,6 +3,11 @@
 What changed for people using the theme, newest first. The palette and the decisions behind it are in
 [docs/DESIGN.md](docs/DESIGN.md).
 
+## 0.20.12 (2026-12-12)
+
+- Listed as "Serpentine Dark": the Marketplace already has an extension named Serpentine. The theme's name in the
+  colour theme picker was Serpentine Dark already, so nothing changes in the editor.
+
 ## 0.20.11 (2026-12-12)
 
 - Marked as a preview on its listing page: this is an early release. Nothing changes in the editor.
