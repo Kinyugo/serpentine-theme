@@ -84,8 +84,9 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: npx vsce publish --packagePath "dist/serpentine-dark-$VERSION.vsix" --skip-duplicate
 
+      # Runs even when the Marketplace step failed: one store's refusal must not keep the other from publishing.
       - name: Publish to Open VSX
-        if: env.OVSX_PAT != ''
+        if: ${{ !cancelled() && env.OVSX_PAT != '' }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: npx --yes ovsx@1.5.0 publish "dist/serpentine-dark-$VERSION.vsix" --skip-duplicate

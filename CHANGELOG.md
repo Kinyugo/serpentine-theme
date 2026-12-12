@@ -3,6 +3,11 @@
 What changed for people using the theme, newest first. The palette and the decisions behind it are in
 [docs/DESIGN.md](docs/DESIGN.md).
 
+## 0.20.14 (2026-12-12)
+
+- The listing is titled "Serpentine Dark Theme": the Marketplace keeps the title "Serpentine Dark" reserved for the
+  listing this one replaced. In the colour theme picker the theme is still Serpentine Dark.
+
 ## 0.20.13 (2026-12-12)
 
 One name everywhere: Serpentine Dark.

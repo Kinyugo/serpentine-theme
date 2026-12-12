@@ -261,6 +261,11 @@ Read before changing colours:
   furniture; control flow must be `keyword.control`.
 
 ## Gotchas
+- **Marketplace names are never freed.** A display name must be unique against listed, unpublished *and removed*
+  extensions, and a removed extension's id is reserved for good, even for its own publisher. The first listing
+  (`kinyugo.serpentine-theme`, "Serpentine Dark") was removed for the v20.13 rename, so the title "Serpentine Dark" is
+  gone: `displayName` is "Serpentine Dark Theme" (v20.14). Never unpublish or remove a listing to free a name, and
+  never change `name` in `package.json` again. Open VSX has no such rule.
 - **Never capture the real desktop, never pop up windows.** `shot.sh` runs VS Code in a headless Xvfb display
   (`DISPLAY_NUM`, default `:9`) with a unique isolated temp profile per run. Xephyr was dropped: its window popped up
   over other work. Never `import -window root` on `:0`: it grabs whatever is on screen. Run outside the sandbox, the
